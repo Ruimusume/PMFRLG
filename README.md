@@ -1,5 +1,5 @@
 # Switch Pokémon Fire Red / Leaf Green Datebase Cheats
-
+![Github latest downloads](https://img.shields.io/github/downloads/Ruimusume/PMFRLG/total.svg)
 <div align="center"><img height="256" alt="image" src="https://github.com/Ruimusume/PMFRLG/blob/main/icon/logo.png?raw=true" />
   <table>
     <tr>
