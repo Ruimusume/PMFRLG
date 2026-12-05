@@ -84,7 +84,7 @@ No.	Area_id	分列1	分列2	hex	JP_name	EN_name	CN_name
 83	1-77	1	77	4D01	ポケモンリーグ（ゴースト）	POKéMON LEAGUE(GHOST)	精灵联盟（幽灵）
 84	1-78	1	78	4E01	ポケモンリーグ（ドラゴン）	POKéMON LEAGUE(DRAGON)	精灵联盟（龙）
 85	1-79	1	79	4F01	ポケモンリーグ（相手）	POKéMON LEAGUE(RIVALS)	精灵联盟（对手）
-86	1-80	1	80	5001	ポケモンリーグ 殿堂入り	POKéMON LEAGUE (Hall of Fame)	精灵联盟（名人堂内）
+86	1-80	1	80	5001	ポケモンリーグ 殿堂入り	POKéMON LEAGUE (Hall of Fame)	精灵联盟（名人堂）
 87	1-81	1	81	5101	イワヤマトンネル　1F	ROCK TUNNEL 1F	岩山隧道 1F
 88	1-82	1	82	5201	イワヤマトンネル　B1F	ROCK TUNNEL B1F	岩山隧道 B1F
 89	1-83	1	83	5301	ふだごじま　1F	SEAFOAM ISLANDS 1F	双子岛 1F
@@ -132,11 +132,11 @@ No.	Area_id	分列1	分列2	hex	JP_name	EN_name	CN_name
 131	2-2	2	2	0202	トレーナータワー　2F	TRAINER TOWER 2F	训练家之塔 2F
 132	2-3	2	3	0302	トレーナータワー　3F	TRAINER TOWER 3F	训练家之塔 3F
 133	2-4	2	4	0402	トレーナータワー　4F	TRAINER TOWER 4F	训练家之塔 4F
-134	2-5	2	5	0502	トレーナータワー 　おくじょう	TRAINER TOWER	训练家之塔 屋顶
-135	2-6	2	6	0602	トレーナータワー	TRAINER TOWER	训练家之塔
-136	2-7	2	7	0702	トレーナータワー	TRAINER TOWER	训练家之塔
-137	2-8	2	8	0802	トレーナータワー	TRAINER TOWER	训练家之塔
-138	2-9	2	9	0902	トレーナータワー	TRAINER TOWER	训练家之塔
+134	2-5	2	5	0502	トレーナータワー 　おくじょう	TRAINER TOWER ROOF	训练家之塔 屋顶
+135	2-6	2	6	0602	トレーナータワー　5F	TRAINER TOWER 5F	训练家之塔 5F
+136	2-7	2	7	0702	トレーナータワー　6F	TRAINER TOWER 6F	训练家之塔 6F
+137	2-8	2	8	0802	トレーナータワー　7F	TRAINER TOWER 7F	训练家之塔 7F
+138	2-9	2	9	0902	トレーナータワー　8F	TRAINER TOWER 8F	训练家之塔 8F
 139	2-10	2	10	0A02	トレーナータワー　B1　受付	TRAINER TOWER B1Reception	训练家之塔 B1前台
 140	2-11	2	11	0B02	トレーナータワー　エレベーター	TRAINER TOWER ELEVATOR	训练家之塔 电梯
 141	2-12	2	12	0C02	かえらずのあな	LOST CAVE	不归之穴
