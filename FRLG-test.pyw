@@ -38,8 +38,12 @@ FEATURES = [
     {
         "name": "全国图鉴",
         "patches": [
-            {"expr": "[[main+041F8688]+4AD0]+10739B", "off": "D1", "on": "E0"},
-            {"expr": "[[main+041F8688]+4AD0]+12B141", "off": "D1", "on": "E0"},
+            {"expr": "[[main+041F8688]+4AD0]+10739B", "off": "D1", "on": "E0", "ver": "fr"},
+            {"expr": "[[main+041F8688]+4AD0]+12B141", "off": "D1", "on": "E0", "ver": "fr"},
+            {"expr": "[[main+041F8688]+4AD0]+13A50F", "off": "D1", "on": "E0", "ver": "fr"},
+            {"expr": "[[main+041F8688]+4AD0]+107373", "off": "D1", "on": "E0", "ver": "lg"},
+            {"expr": "[[main+041F8688]+4AD0]+12B119", "off": "D1", "on": "E0", "ver": "lg"},
+            {"expr": "[[main+041F8688]+4AD0]+13A4E7", "off": "D1", "on": "E0", "ver": "lg"},
         ]
     },
     {
@@ -58,7 +62,13 @@ FEATURES = [
         "expr": "[[main+041F8688]+49A0]+37002", "on": "03"},
     {
         "name": "室内骑车&跑步",
-        "expr": "[[main+041F8688]+4AD0]+58D70", "off": "7E00", "on": "2001"},
+        "patches": [
+            {"expr": "[[main+041F8688]+4AD0]+C1F70", "off": "08", "on": "00",
+             "ver": "fr"},
+            {"expr": "[[main+041F8688]+4AD0]+C1F44", "off": "08", "on": "00",
+             "ver": "lg"},
+            {"expr": "[[main+041F8688]+4AD0]+58D70", "off": "7E00", "on": "2001"},
+        ]},
     {
         # 锁定型：持续回写 00
         "name": "降低遭遇",
@@ -66,10 +76,16 @@ FEATURES = [
         "expr": "[[main+041F8688]+49A0]+38620", "on": "00"},
     {
         "name": "不遭遇",
-        "expr": "[[main+041F8688]+4AD0]+867C8", "off": "0600", "on": "2000"},
+        "patches": [
+            {"expr": "[[main+041F8688]+4AD0]+867C8", "off": "0600", "on": "2000", "ver": "fr"},
+            {"expr": "[[main+041F8688]+4AD0]+8679C", "off": "0600", "on": "2000", "ver": "lg"},
+        ]},
     {
-        "name": "跳过训练家战斗",
-        "expr": "[[main+041F8688]+4AD0]+84FBE", "off": "D019", "on": "E019"},
+        "name": "无视训练家",
+        "patches": [
+            {"expr": "[[main+041F8688]+4AD0]+84FBE", "off": "D019", "on": "E019", "ver": "fr"},
+            {"expr": "[[main+041F8688]+4AD0]+84F92", "off": "D019", "on": "E019", "ver": "lg"},
+        ]},
 
     # ================= 第二栏（从「经验共享」开始） =================
     {
@@ -80,15 +96,23 @@ FEATURES = [
         "expr": "[[main+041F8688]+4AD0]+20424", "off": "0600", "on": "2001"},
     {
         "name": "无条件学习TM/HM",
-        "expr": "[[main+041F8688]+4AD0]+124F22", "off": "D00F", "on": "46C0"},
+        "patches": [
+            {"expr": "[[main+041F8688]+4AD0]+124F22", "off": "D00F", "on": "46C0", "ver": "fr"},
+            {"expr": "[[main+041F8688]+4AD0]+124EFA", "off": "D00F", "on": "46C0", "ver": "lg"},
+        ]},
     {
         "name": "无条件用秘传",
-        "expr": "[[main+041F8688]+4AD0]+128B68", "off": "0E00", "on": "2001"},
+        "patches": [
+            {"expr": "[[main+041F8688]+4AD0]+128B68", "off": "0E00", "on": "2001", "ver": "fr"},
+            {"expr": "[[main+041F8688]+4AD0]+128B40", "off": "0E00", "on": "2001", "ver": "lg"},
+        ]},
     {
         "name": "室内可飞天",
         "patches": [
-            {"expr": "[[main+041F8688]+4AD0]+128FD4", "off": "0E00", "on": "2001"},
-            {"expr": "[[main+041F8688]+4AD0]+C9C1A", "off": "0E00", "on": "2001"},
+            {"expr": "[[main+041F8688]+4AD0]+128FD4", "off": "0E00", "on": "2001", "ver": "fr"},
+            {"expr": "[[main+041F8688]+4AD0]+C9C1A", "off": "0E00", "on": "2001", "ver": "fr"},
+            {"expr": "[[main+041F8688]+4AD0]+128FAC", "off": "0E00", "on": "2001", "ver": "lg"},
+            {"expr": "[[main+041F8688]+4AD0]+C9BEE", "off": "0E00", "on": "2001", "ver": "lg"},
         ]
     },
     {
@@ -99,20 +123,39 @@ FEATURES = [
         "expr": "[[main+041F8688]+4AD0]+45E50", "off": "5F94", "on": "4F93"},
     {
         "name": "免通讯进化",
-        "expr": "[[main+041F8688]+4AD0]+45E58", "off": "5F94", "on": "5FA2"},
+        "patches": [
+            {"expr": "[[main+041F8688]+4AD0]+45E58", "off": "5F94", "on": "5FA2", "ver": "fr"},
+            {"expr": "[[main+041F8688]+4AD0]+45E5C", "off": "5F94", "on": "5FA2", "ver": "fr"},
+            {"expr": "[[main+041F8688]+4AD0]+D336D", "off": "DD", "on": "E0", "ver": "fr"},
+            {"expr": "[[main+041F8688]+4AD0]+12B161", "off": "D9", "on": "E0", "ver": "fr"},
+            {"expr": "[[main+041F8688]+4AD0]+45E58", "off": "5F94", "on": "5FA2", "ver": "lg"},
+            {"expr": "[[main+041F8688]+4AD0]+45E5C", "off": "5F94", "on": "5FA2", "ver": "lg"},
+            {"expr": "[[main+041F8688]+4AD0]+D3341", "off": "DD", "on": "E0", "ver": "lg"},
+            {"expr": "[[main+041F8688]+4AD0]+12B139", "off": "D9", "on": "E0", "ver": "lg"},
+        ]},
     {
         "name": "第7岛住宅移除箱子",
         "patches": [
-            {"expr": "[[main+041F8688]+4AD0]+37B90C", "off": "00010004", "on": "FFFFFFFF"},
-            {"expr": "[[main+041F8688]+4AD0]+37B910", "off": "00000000", "on": "FFFFFFFF"},
-            {"expr": "[[main+041F8688]+4AD0]+37B914", "off": "08192709", "on": "FFFFFFFF"},
-            {"expr": "[[main+041F8688]+4AD0]+37B91B", "off": "01", "on": "00"},
-            {"expr": "[[main+041F8688]+4AD0]+37B928", "off": "0837B90C", "on": "00000000"},
-            {"expr": "[[main+041F8688]+4AD0]+30BC1C", "off": "05810581", "on": "316B057E"},
-            {"expr": "[[main+041F8688]+4AD0]+30BC20", "off": "81", "on": "77"},
-            {"expr": "[[main+041F8688]+4AD0]+30BC32", "off": "82", "on": "11"},
-            {"expr": "[[main+041F8688]+4AD0]+30BC34", "off": "82", "on": "11"},
-            {"expr": "[[main+041F8688]+4AD0]+30BC36", "off": "82", "on": "11"},
+            {"expr": "[[main+041F8688]+4AD0]+37B90C", "off": "00010004", "on": "FFFFFFFF", "ver": "fr"},
+            {"expr": "[[main+041F8688]+4AD0]+37B910", "off": "00000000", "on": "FFFFFFFF", "ver": "fr"},
+            {"expr": "[[main+041F8688]+4AD0]+37B914", "off": "08192709", "on": "FFFFFFFF", "ver": "fr"},
+            {"expr": "[[main+041F8688]+4AD0]+37B91B", "off": "01", "on": "00", "ver": "fr"},
+            {"expr": "[[main+041F8688]+4AD0]+37B928", "off": "0837B90C", "on": "00000000", "ver": "fr"},
+            {"expr": "[[main+041F8688]+4AD0]+30BC1C", "off": "05810581", "on": "316B057E", "ver": "fr"},
+            {"expr": "[[main+041F8688]+4AD0]+30BC20", "off": "81", "on": "77", "ver": "fr"},
+            {"expr": "[[main+041F8688]+4AD0]+30BC32", "off": "82", "on": "11", "ver": "fr"},
+            {"expr": "[[main+041F8688]+4AD0]+30BC34", "off": "82", "on": "11", "ver": "fr"},
+            {"expr": "[[main+041F8688]+4AD0]+30BC36", "off": "82", "on": "11", "ver": "fr"},
+            {"expr": "[[main+041F8688]+4AD0]+37B8EC", "off": "00010004", "on": "FFFFFFFF", "ver": "lg"},
+            {"expr": "[[main+041F8688]+4AD0]+37B8F0", "off": "00000000", "on": "FFFFFFFF", "ver": "lg"},
+            {"expr": "[[main+041F8688]+4AD0]+37B8F4", "off": "081926E5", "on": "FFFFFFFF", "ver": "lg"},
+            {"expr": "[[main+041F8688]+4AD0]+37B8FB", "off": "01", "on": "00", "ver": "lg"},
+            {"expr": "[[main+041F8688]+4AD0]+37B908", "off": "0837B8EC", "on": "00000000", "ver": "lg"},
+            {"expr": "[[main+041F8688]+4AD0]+30BBFC", "off": "05810581", "on": "316B057E", "ver": "lg"},
+            {"expr": "[[main+041F8688]+4AD0]+30BC00", "off": "81", "on": "77", "ver": "lg"},
+            {"expr": "[[main+041F8688]+4AD0]+30BC12", "off": "82", "on": "11", "ver": "lg"},
+            {"expr": "[[main+041F8688]+4AD0]+30BC14", "off": "82", "on": "11", "ver": "lg"},
+            {"expr": "[[main+041F8688]+4AD0]+30BC16", "off": "82", "on": "11", "ver": "lg"},
         ]
     },
 ]
@@ -217,7 +260,7 @@ TELEPORT_RAW = """
 4D01	精灵联盟（幽灵）
 4E01	精灵联盟（龙）
 4F01	精灵联盟（对手）
-5001	精灵联盟
+5001	精灵联盟（名人堂）
 5101	岩山隧道 1F
 5201	岩山隧道 B1F
 5301	双子岛 1F
@@ -266,10 +309,10 @@ TELEPORT_RAW = """
 0302	训练家之塔 3F
 0402	训练家之塔 4F
 0502	训练家之塔 屋顶
-0602	训练家之塔
-0702	训练家之塔
-0802	训练家之塔
-0902	训练家之塔
+0602	训练家之塔 5F
+0702	训练家之塔 6F
+0802	训练家之塔 7F
+0902	训练家之塔 8F
 0A02	训练家之塔 B1前台
 0B02	训练家之塔 电梯
 0C02	不归之穴
@@ -587,7 +630,10 @@ SHOP_MONEY_MAX  = 999999
 SHOP_QTY_MAX    = 99
 
 # 商店 0 元购（普通开关，不是锁定）
-SHOP_FREE_EXPR = "[[main+041F8688]+4AD0]+9DB30"
+SHOP_FREE_EXPR = {
+    "fr": "[[main+041F8688]+4AD0]+9DB30",
+    "lg": "[[main+041F8688]+4AD0]+9DB04",
+}
 SHOP_FREE_OFF  = "8988"
 SHOP_FREE_ON   = "2000"
 
@@ -866,19 +912,1707 @@ ENCOUNTER_FEATURES = [
      "hint": "等出现「提示失败」对话框后再点一下才生效。\n在对话框出现之前点击会导致游戏崩溃。"},
 ]
 
-# 两列：左列捕获、右列钓鱼（第二列从「快速钓鱼」开始）
-ENC_SPLIT = next((i for i, f in enumerate(ENCOUNTER_FEATURES) if f["name"] == "快速钓鱼"),
-                 (len(ENCOUNTER_FEATURES) + 1) // 2)
-
-# 遭遇定制下方的三个分页。
-# items 里照抄 ENCOUNTER_FEATURES 的写法即可，三种类型都支持：
-#   {"name": "...", "expr": "...", "off": "...", "on": "..."}            ← 普通开关
-#   {"name": "...", "type": "lock",  "expr": "...", "value": "00"}       ← 锁定
-#   {"name": "...", "type": "shot",  "expr": "...", "value": "0A"}       ← 单点
-# 石室遭遇的下拉表：默认 = 恢复原始 12 字节；其余 = 12 字节全写成同一个值
+# 石室 / 洞窟的下拉表：默认 = 恢复原始 12 字节；其余 = 12 字节全写成同一个值
 ROOM_OPTIONS = ([("默认", None)]
                 + [(chr(ord("A") + i), f"{i:02X}") for i in range(26)]
                 + [("！", "1A"), ("？", "1B")])
+
+# ---------- 遭遇种族（第 3 代内部编号顺序，≠ 全国图鉴顺序） ----------
+# 由作弊表生成：前 251 个 = 20XX + 18206878，之后 135 个 = 3015..309B + 02002001
+SPECIES6_NAMES = """
+妙蛙种子
+妙蛙草
+妙蛙花
+小火龙
+火恐龙
+喷火龙
+杰尼龟
+卡咪龟
+水箭龟
+绿毛虫
+铁甲蛹
+巴大蝶
+独角虫
+铁壳蛹
+大针蜂
+波波
+比比鸟
+大比鸟
+小拉达
+拉达
+烈雀
+大嘴雀
+阿柏蛇
+阿柏怪
+皮卡丘
+雷丘
+穿山鼠
+穿山王
+尼多兰
+尼多娜
+尼多后
+尼多朗
+尼多力诺
+尼多王
+皮皮
+皮可西
+六尾
+九尾
+胖丁
+胖可丁
+超音蝠
+大嘴蝠
+走路草
+臭臭花
+霸王花
+派拉斯
+派拉斯特
+毛球
+摩鲁蛾
+地鼠
+三地鼠
+喵喵
+猫老大
+可达鸭
+哥达鸭
+猴怪
+火暴猴
+卡蒂狗
+风速狗
+蚊香蝌蚪
+蚊香君
+蚊香泳士
+凯西
+勇基拉
+胡地
+腕力
+豪力
+怪力
+喇叭芽
+口呆花
+大食花
+玛瑙水母
+毒刺水母
+小拳石
+隆隆石
+隆隆岩
+小火马
+烈焰马
+呆呆兽
+呆壳兽
+小磁怪
+三合一磁怪
+大葱鸭
+嘟嘟
+嘟嘟利
+小海狮
+白海狮
+臭泥
+臭臭泥
+大舌贝
+刺甲贝
+鬼斯
+鬼斯通
+耿鬼
+大岩蛇
+催眠貘
+引梦貘人
+大钳蟹
+巨钳蟹
+霹雳电球
+顽皮雷弹
+蛋蛋
+椰蛋树
+卡拉卡拉
+嘎啦嘎啦
+飞腿郎
+快拳郎
+大舌头
+瓦斯弹
+双弹瓦斯
+独角犀牛
+钻角犀兽
+吉利蛋
+蔓藤怪
+袋兽
+墨海马
+海刺龙
+角金鱼
+金鱼王
+海星星
+宝石海星
+魔墙人偶
+飞天螳螂
+迷唇姐
+电击兽
+鸭嘴火兽
+凯罗斯
+肯泰罗
+鲤鱼王
+暴鲤龙
+拉普拉斯
+百变怪
+伊布
+水伊布
+雷伊布
+火伊布
+多边兽
+菊石兽
+多刺菊石兽
+化石盔
+镰刀盔
+化石翼龙
+卡比兽
+急冻鸟
+闪电鸟
+火焰鸟
+迷你龙
+哈克龙
+快龙
+超梦
+梦幻
+菊草叶
+月桂叶
+大竺葵
+火球鼠
+火岩鼠
+火暴兽
+小锯鳄
+蓝鳄
+大力鳄
+尾立
+大尾立
+咕咕
+猫头夜鹰
+芭瓢虫
+安瓢虫
+圆丝蛛
+阿利多斯
+叉字蝠
+灯笼鱼
+电灯怪
+皮丘
+皮宝宝
+宝宝丁
+波克比
+波克基古
+天然雀
+天然鸟
+咩利羊
+茸茸羊
+电龙
+美丽花
+玛力露
+玛力露丽
+树才怪
+蚊香蛙皇
+毽子草
+毽子花
+毽子棉
+长尾怪手
+向日种子
+向日花怪
+蜻蜻蜓
+乌波
+沼王
+太阳伊布
+月亮伊布
+黑暗鸦
+呆呆王
+梦妖
+未知图腾（A）
+果然翁
+麒麟奇
+榛果球
+佛烈托斯
+土龙弟弟
+天蝎
+大钢蛇
+布鲁
+布鲁皇
+千针鱼
+巨钳螳螂
+壶壶
+赫拉克罗斯
+狃拉
+熊宝宝
+圈圈熊
+熔岩虫
+熔岩蜗牛
+小山猪
+长毛猪
+太阳珊瑚
+铁炮鱼
+章鱼桶
+信使鸟
+巨翅飞鱼
+盔甲鸟
+戴鲁比
+黑鲁加
+刺龙王
+小小象
+顿甲
+多边兽２型
+惊角鹿
+图图犬
+无畏小子
+战舞郎
+迷唇娃
+电击怪
+鸭嘴宝宝
+大奶罐
+幸福蛋
+雷公
+炎帝
+水君
+幼基拉斯
+沙基拉斯
+班基拉斯
+洛奇亚
+凤王
+时拉比
+木守宫
+森林蜥蜴
+蜥蜴王
+火稚鸡
+力壮鸡
+火焰鸡
+水跃鱼
+沼跃鱼
+巨沼怪
+土狼犬
+大狼犬
+蛇纹熊
+直冲熊
+刺尾虫
+甲壳茧
+狩猎凤蝶
+盾甲茧
+毒粉蛾
+莲叶童子
+莲帽小童
+乐天河童
+橡实果
+长鼻叶
+狡猾天狗
+土居忍士
+铁面忍者
+脱壳忍者
+傲骨燕
+大王燕
+蘑蘑菇
+斗笠菇
+晃晃斑
+长翅鸥
+大嘴鸥
+溜溜糖球
+雨翅蛾
+吼吼鲸
+吼鲸王
+向尾喵
+优雅猫
+变隐龙
+天秤偶
+念力土偶
+朝北鼻
+煤炭龟
+勾魂眼
+泥泥鳅
+鲶鱼王
+爱心鱼
+龙虾小兵
+铁螯龙虾
+丑丑鱼
+美纳斯
+利牙鱼
+巨牙鲨
+大颚蚁
+超音波幼虫
+沙漠蜻蜓
+幕下力士
+铁掌力士
+落雷兽
+雷电兽
+呆火驼
+喷火驼
+海豹球
+海魔狮
+帝牙海狮
+刺球仙人掌
+梦歌仙人掌
+雪童子
+冰鬼护
+月石
+太阳岩
+露力丽
+跳跳猪
+噗噗猪
+正电拍拍
+负电拍拍
+大嘴娃
+玛沙那
+恰雷姆
+青绵鸟
+七夕青鸟
+小果然
+夜巡灵
+彷徨夜灵
+毒蔷薇
+懒人獭
+过动猿
+请假王
+溶食兽
+吞食兽
+热带龙
+咕妞妞
+吼爆弹
+爆音怪
+珍珠贝
+猎斑鱼
+樱花鱼
+阿勃梭鲁
+怨影娃娃
+诅咒娃娃
+饭匙蛇
+猫鼬斩
+古空棘鱼
+可可多拉
+可多拉
+波士可多拉
+飘浮泡泡
+电萤虫
+甜甜萤
+触手百合
+摇篮百合
+太古羽虫
+太古盔甲
+拉鲁拉丝
+奇鲁莉安
+沙奈朵
+宝贝龙
+甲壳龙
+暴飞龙
+铁哑铃
+金属怪
+巨金怪
+雷吉洛克
+雷吉艾斯
+雷吉斯奇鲁
+盖欧卡
+固拉多
+烈空坐
+拉帝亚斯
+拉帝欧斯
+基拉祈
+代欧奇希斯
+风铃铃
+"""
+
+
+def species6_value(idx):
+    """idx 从 0 起；返回 6 字节写入值（大端写法，poke_hex 负责转小端）"""
+    if idx < 251:
+        return "20%02X18206878" % (idx + 1)
+    return "%04X02002001" % (0x3015 + idx - 251)
+
+
+# ---------- 御三家 / 精灵事件：种族下拉（2 字节，内部编号） ----------
+# 格式：编号 中文名；取值直接写 [[main+041F8688]+49A0]+2648C（小端 2 字节）
+STARTER_RAW = """
+0001 妙蛙种子
+0002 妙蛙草
+0003 妙蛙花
+0004 小火龙
+0005 火恐龙
+0006 喷火龙
+0007 杰尼龟
+0008 卡咪龟
+0009 水箭龟
+000A 绿毛虫
+000B 铁甲蛹
+000C 巴大蝶
+000D 独角虫
+000E 铁壳蛹
+000F 大针蜂
+0010 波波
+0011 比比鸟
+0012 大比鸟
+0013 小拉达
+0014 拉达
+0015 烈雀
+0016 大嘴雀
+0017 阿柏蛇
+0018 阿柏怪
+0019 皮卡丘
+001A 雷丘
+001B 穿山鼠
+001C 穿山王
+001D 尼多兰
+001E 尼多娜
+001F 尼多后
+0020 尼多朗
+0021 尼多力诺
+0022 尼多王
+0023 皮皮
+0024 皮可西
+0025 六尾
+0026 九尾
+0027 胖丁
+0028 胖可丁
+0029 超音蝠
+002A 大嘴蝠
+002B 走路草
+002C 臭臭花
+002D 霸王花
+002E 派拉斯
+002F 派拉斯特
+0030 毛球
+0031 摩鲁蛾
+0032 地鼠
+0033 三地鼠
+0034 喵喵
+0035 猫老大
+0036 可达鸭
+0037 哥达鸭
+0038 猴怪
+0039 火暴猴
+003A 卡蒂狗
+003B 风速狗
+003C 蚊香蝌蚪
+003D 蚊香君
+003E 蚊香泳士
+003F 凯西
+0040 勇基拉
+0041 胡地
+0042 腕力
+0043 豪力
+0044 怪力
+0045 喇叭芽
+0046 口呆花
+0047 大食花
+0048 玛瑙水母
+0049 毒刺水母
+004A 小拳石
+004B 隆隆石
+004C 隆隆岩
+004D 小火马
+004E 烈焰马
+004F 呆呆兽
+0050 呆壳兽
+0051 小磁怪
+0052 三合一磁怪
+0053 大葱鸭
+0054 嘟嘟
+0055 嘟嘟利
+0056 小海狮
+0057 白海狮
+0058 臭泥
+0059 臭臭泥
+005A 大舌贝
+005B 刺甲贝
+005C 鬼斯
+005D 鬼斯通
+005E 耿鬼
+005F 大岩蛇
+0060 催眠貘
+0061 引梦貘人
+0062 大钳蟹
+0063 巨钳蟹
+0064 霹雳电球
+0065 顽皮雷弹
+0066 蛋蛋
+0067 椰蛋树
+0068 卡拉卡拉
+0069 嘎啦嘎啦
+006A 飞腿郎
+006B 快拳郎
+006C 大舌头
+006D 瓦斯弹
+006E 双弹瓦斯
+006F 独角犀牛
+0070 钻角犀兽
+0071 吉利蛋
+0072 蔓藤怪
+0073 袋兽
+0074 墨海马
+0075 海刺龙
+0076 角金鱼
+0077 金鱼王
+0078 海星星
+0079 宝石海星
+007A 魔墙人偶
+007B 飞天螳螂
+007C 迷唇姐
+007D 电击兽
+007E 鸭嘴火兽
+007F 凯罗斯
+0080 肯泰罗
+0081 鲤鱼王
+0082 暴鲤龙
+0083 拉普拉斯
+0084 百变怪
+0085 伊布
+0086 水伊布
+0087 雷伊布
+0088 火伊布
+0089 多边兽
+008A 菊石兽
+008B 多刺菊石兽
+008C 化石盔
+008D 镰刀盔
+008E 化石翼龙
+008F 卡比兽
+0090 急冻鸟
+0091 闪电鸟
+0092 火焰鸟
+0093 迷你龙
+0094 哈克龙
+0095 快龙
+0096 超梦
+0097 梦幻
+0098 菊草叶
+0099 月桂叶
+009A 大竺葵
+009B 火球鼠
+009C 火岩鼠
+009D 火暴兽
+009E 小锯鳄
+009F 蓝鳄
+00A0 大力鳄
+00A1 尾立
+00A2 大尾立
+00A3 咕咕
+00A4 猫头夜鹰
+00A5 芭瓢虫
+00A6 安瓢虫
+00A7 圆丝蛛
+00A8 阿利多斯
+00A9 叉字蝠
+00AA 灯笼鱼
+00AB 电灯怪
+00AC 皮丘
+00AD 皮宝宝
+00AE 宝宝丁
+00AF 波克比
+00B0 波克基古
+00B1 天然雀
+00B2 天然鸟
+00B3 咩利羊
+00B4 茸茸羊
+00B5 电龙
+00B6 美丽花
+00B7 玛力露
+00B8 玛力露丽
+00B9 树才怪
+00BA 蚊香蛙皇
+00BB 毽子草
+00BC 毽子花
+00BD 毽子棉
+00BE 长尾怪手
+00BF 向日种子
+00C0 向日花怪
+00C1 蜻蜻蜓
+00C2 乌波
+00C3 沼王
+00C4 太阳伊布
+00C5 月亮伊布
+00C6 黑暗鸦
+00C7 呆呆王
+00C8 梦妖
+00C9 未知图腾（A）
+00CA 果然翁
+00CB 麒麟奇
+00CC 榛果球
+00CD 佛烈托斯
+00CE 土龙弟弟
+00CF 天蝎
+00D0 大钢蛇
+00D1 布鲁
+00D2 布鲁皇
+00D3 千针鱼
+00D4 巨钳螳螂
+00D5 壶壶
+00D6 赫拉克罗斯
+00D7 狃拉
+00D8 熊宝宝
+00D9 圈圈熊
+00DA 熔岩虫
+00DB 熔岩蜗牛
+00DC 小山猪
+00DD 长毛猪
+00DE 太阳珊瑚
+00DF 铁炮鱼
+00E0 章鱼桶
+00E1 信使鸟
+00E2 巨翅飞鱼
+00E3 盔甲鸟
+00E4 戴鲁比
+00E5 黑鲁加
+00E6 刺龙王
+00E7 小小象
+00E8 顿甲
+00E9 多边兽２型
+00EA 惊角鹿
+00EB 图图犬
+00EC 无畏小子
+00ED 战舞郎
+00EE 迷唇娃
+00EF 电击怪
+00F0 鸭嘴宝宝
+00F1 大奶罐
+00F2 幸福蛋
+00F3 雷公
+00F4 炎帝
+00F5 水君
+00F6 幼基拉斯
+00F7 沙基拉斯
+00F8 班基拉斯
+00F9 洛奇亚
+00FA 凤王
+00FB 时拉比
+0115 木守宫
+0116 森林蜥蜴
+0117 蜥蜴王
+0118 火稚鸡
+0119 力壮鸡
+011A 火焰鸡
+011B 水跃鱼
+011C 沼跃鱼
+011D 巨沼怪
+011E 土狼犬
+011F 大狼犬
+0120 蛇纹熊
+0121 直冲熊
+0122 刺尾虫
+0123 甲壳茧
+0124 狩猎凤蝶
+0125 盾甲茧
+0126 毒粉蛾
+0127 莲叶童子
+0128 莲帽小童
+0129 乐天河童
+012A 橡实果
+012B 长鼻叶
+012C 狡猾天狗
+012D 土居忍士
+012E 铁面忍者
+012F 脱壳忍者
+0130 傲骨燕
+0131 大王燕
+0132 蘑蘑菇
+0133 斗笠菇
+0134 晃晃斑
+0135 长翅鸥
+0136 大嘴鸥
+0137 溜溜糖球
+0138 雨翅蛾
+0139 吼吼鲸
+013A 吼鲸王
+013B 向尾喵
+013C 优雅猫
+013D 变隐龙
+013E 天秤偶
+013F 念力土偶
+0140 朝北鼻
+0141 煤炭龟
+0142 勾魂眼
+0143 泥泥鳅
+0144 鲶鱼王
+0145 爱心鱼
+0146 龙虾小兵
+0147 铁螯龙虾
+0148 丑丑鱼
+0149 美纳斯
+014A 利牙鱼
+014B 巨牙鲨
+014C 大颚蚁
+014D 超音波幼虫
+014E 沙漠蜻蜓
+014F 幕下力士
+0150 铁掌力士
+0151 落雷兽
+0152 雷电兽
+0153 呆火驼
+0154 喷火驼
+0155 海豹球
+0156 海魔狮
+0157 帝牙海狮
+0158 刺球仙人掌
+0159 梦歌仙人掌
+015A 雪童子
+015B 冰鬼护
+015C 月石
+015D 太阳岩
+015E 露力丽
+015F 跳跳猪
+0160 噗噗猪
+0161 正电拍拍
+0162 负电拍拍
+0163 大嘴娃
+0164 玛沙那
+0165 恰雷姆
+0166 青绵鸟
+0167 七夕青鸟
+0168 小果然
+0169 夜巡灵
+016A 彷徨夜灵
+016B 毒蔷薇
+016C 懒人獭
+016D 过动猿
+016E 请假王
+016F 溶食兽
+0170 吞食兽
+0171 热带龙
+0172 咕妞妞
+0173 吼爆弹
+0174 爆音怪
+0175 珍珠贝
+0176 猎斑鱼
+0177 樱花鱼
+0178 阿勃梭鲁
+0179 怨影娃娃
+017A 诅咒娃娃
+017B 饭匙蛇
+017C 猫鼬斩
+017D 古空棘鱼
+017E 可可多拉
+017F 可多拉
+0180 波士可多拉
+0181 飘浮泡泡
+0182 电萤虫
+0183 甜甜萤
+0184 触手百合
+0185 摇篮百合
+0186 太古羽虫
+0187 太古盔甲
+0188 拉鲁拉丝
+0189 奇鲁莉安
+018A 沙奈朵
+018B 宝贝龙
+018C 甲壳龙
+018D 暴飞龙
+018E 铁哑铃
+018F 金属怪
+0190 巨金怪
+0191 雷吉洛克
+0192 雷吉艾斯
+0193 雷吉斯奇鲁
+0194 盖欧卡
+0195 固拉多
+0196 烈空坐
+0197 拉帝亚斯
+0198 拉帝欧斯
+0199 基拉祈
+019A 代欧奇希斯
+019B 风铃铃
+019D 未知图腾（B）
+019E 未知图腾（C）
+019F 未知图腾（D）
+01A0 未知图腾（E）
+01A1 未知图腾（F）
+01A2 未知图腾（G）
+01A3 未知图腾（H）
+01A4 未知图腾（I）
+01A5 未知图腾（J）
+01A6 未知图腾（K）
+01A7 未知图腾（L）
+01A8 未知图腾（M）
+01A9 未知图腾（N）
+01AA 未知图腾（O）
+01AB 未知图腾（P）
+01AC 未知图腾（Q）
+01AD 未知图腾（R）
+01AE 未知图腾（S）
+01AF 未知图腾（T）
+01B0 未知图腾（U）
+01B1 未知图腾（V）
+01B2 未知图腾（W）
+01B3 未知图腾（X）
+01B4 未知图腾（Y）
+01B5 未知图腾（Z）
+01B6 未知图腾（!）
+01B7 未知图腾（?）
+"""
+
+# 第一项「无」= 不指定种族（写 0000，等于不锁死）
+STARTER_OPTIONS = ([("无", "0000")]
+                   + [(line.split(" ", 1)[1], line.split(" ", 1)[0])
+                      for line in STARTER_RAW.strip().splitlines()])
+
+STARTER_ITEM = {
+    "name": "御三家选择", "type": "select", "search": True, "width": 10,
+    "expr": "[[main+041F8688]+49A0]+2648C", "size": 2, "default": "0000",
+    "hint": "可选择御三家的时候使用",
+    "options": STARTER_OPTIONS,        # 第一项「无」= 写 0000
+}
+
+# ---------- 御三家 / 化石：备份 → 锁死 → 关闭还原 ----------
+# 每个开关一个备份文件（backup\flag_<地址>_<名字>.hex），关闭时各写回各的。
+# 同一字节只能有一个开关在锁：开启时若同字节已有别的开关，会先把它还原并关掉。
+# 条目里可选 "hint"：有 hint 才在名字旁边显示 ⓘ，没有就不显示任何说明。
+STARTER_TOGGLES = [
+    {"name": "恢复桌面精灵球", "off": "2636D", "lock": "10"},
+    {"name": "无限拿御三家", "off": "26532", "lock": "02"},
+]
+
+# 化石相关：同样是「备份 → 锁死 → 关闭还原」
+FOSSIL_TOGGLES = [
+    {"name": "月见山（甲壳化石）左", "off": "2636D", "lock": "18"},
+    {"name": "月见山（贝壳化石）右", "off": "2636E", "lock": "E8"},
+    {"name": "展示台秘密琥珀", "off": "26372", "lock": "00",
+     "hint": "深灰科学博物馆展示台上的秘密琥珀"},
+    {"name": "无限获得秘密琥珀", "off": "263B3", "lock": "00",
+     "hint": "与深灰科学博物馆展示台旁的研究员对话获得"},
+]
+
+# 精灵再战：把对应的「已消失 / 已捕获」标志清 0，让它们重新出现
+# 「mode: lock」= 只锁定，不做备份；关闭只停回写，不改内存（精灵塔-嘎啦嘎啦）
+# 「key」= 同地址同值的几个开关共用一个备份/锁定状态（超梦 / 急冻鸟）
+# 排版（None 是空位）：
+#   精灵塔-嘎啦嘎啦   凤王        火焰鸟
+#   超梦              洛奇亚      闪电鸟
+#   代欧奇希斯        （空）      急冻鸟
+SPRITE_TOGGLES = [
+    {"name": "精灵塔-嘎啦嘎啦", "off": "2653A", "lock": "00", "mode": "lock"},
+    {"name": "凤王", "off": "263C6", "lock": "00"},
+    {"name": "火焰鸟", "off": "26372", "lock": "00"},
+    {"name": "超梦", "off": "26378", "lock": "00"},
+    {"name": "洛奇亚", "off": "2637B", "lock": "00"},
+    {"name": "闪电鸟", "off": "26373", "lock": "00"},
+    {"name": "代欧奇希斯", "off": "263C4", "lock": "00"},
+    {"name": "图板解谜", "mode": "lock",
+     "writes": [("36D9C", "00110016"), ("36DA0", "00110016"),
+                ("37868", "4F3F295F 1099626D")],
+     "hint": "代欧奇希斯的三角解谜\n开启后进出场景对着发光的三角\n原地按 11 次 A 键完成解谜触发对战"},
+    {"name": "急冻鸟", "off": "26378", "lock": "00"},
+]
+
+# 精灵获取：把对应 NPC/道具的「已拿走」标志清 0，让它们重新出现
+# 注意 26374 锁的是 04，其余都是 00
+ACQUIRE_TOGGLES = [
+    {"name": "12号道路 - 卡比兽", "off": "26372", "lock": "00"},
+    {"name": "玉虹大厦顶楼 - 伊布", "off": "26372", "lock": "00"},
+    {"name": "格斗道场 - 飞腿郎/快拳郎 地面显示", "off": "26374", "lock": "04"},
+    {"name": "格斗道场 - 飞腿郎/快拳郎", "off": "263B7", "lock": "00"},
+    {"name": "16号道路 - 卡比兽", "off": "26378", "lock": "00"},
+    {"name": "西尔佛公司7F - 拉普拉斯", "off": "263B0", "lock": "00"},
+    {"name": "地下通道 - 尼多朗/尼多兰", "off": "263B1", "lock": "00"},
+    {"name": "2号道路 - 魔墙人偶", "off": "263B1", "lock": "00"},
+    {"name": "4号道路精灵中心 - 购买鲤鱼王", "off": "263B1", "lock": "00"},
+    {"name": "华蓝市 - 迷唇姐", "off": "263B1", "lock": "00"},
+    {"name": "枯叶市 - 大葱鸭", "off": "263B1", "lock": "00"},
+    {"name": "西尔佛公司11F - 大师球", "off": "263B2", "lock": "00"},
+    {"name": "11号道路过道2F - 尼多力诺/尼多娜", "off": "263B2", "lock": "00"},
+    {"name": "18号道路过道2F - 大舌头", "off": "263B2", "lock": "00"},
+    {"name": "水之迷宫 - 波克比", "off": "263C3", "lock": "00"},
+    {"name": "精灵研究所复活 - 化石翼龙", "off": "263C5", "lock": "00"},
+    {"name": "精灵研究所 - 顽皮弹", "off": "263B6", "lock": "00"},
+    {"name": "精灵研究所 - 藤蔓怪", "off": "263B6", "lock": "00"},
+    {"name": "精灵研究所 - 小海狮", "off": "263B6", "lock": "00"},
+]
+
+ALL_TOGGLES = (STARTER_TOGGLES + FOSSIL_TOGGLES
+               + SPRITE_TOGGLES + ACQUIRE_TOGGLES)
+
+STARTER_TOGGLE_BTNS = {}       # name -> (按钮, 名字 Label)
+STARTER_LOCK = {}              # key -> threading.Event（正在回写的开关）
+
+def starter_toggle_spec(name):
+    return next((t for t in ALL_TOGGLES if t and t["name"] == name), None)
+
+def starter_key(spec):
+    """同地址 + 同锁定值的开关算一组：共用一个备份/锁定状态，按钮状态一起变。
+    （例如 26372 上的卡比兽/伊布/火焰鸟/秘密琥珀 会同步；2636D 的 10 与 18 仍是两组）"""
+    if spec.get("key"):
+        return spec["key"]
+    if "off" in spec and "lock" in spec:
+        return "%s_%s" % (spec["off"], spec["lock"])
+    return spec["name"]
+
+# ---- 每个 key 一个备份文件：flag_<key>.hex（第一行是原值） ----
+def _safe_file_part(text):
+    return re.sub(r'[\\/:*?"<>|]', "_", text)
+
+def starter_backup_path(spec):
+    os.makedirs(BACKUP_DIR, exist_ok=True)
+    return os.path.join(BACKUP_DIR, "flag_%s.hex" % _safe_file_part(starter_key(spec)))
+
+def starter_backup_write(spec, value):
+    with open(starter_backup_path(spec), "w", encoding="utf-8") as f:
+        f.write("%02X\n" % value)
+        f.write("# %s  [[main+041F8688]+49A0]+%s\n" % (starter_key(spec), spec["off"]))
+        f.write("# %s\n" % time.strftime("%Y-%m-%d %H:%M:%S"))
+
+def starter_backup_read(spec):
+    p = starter_backup_path(spec)
+    if not os.path.exists(p):
+        return None
+    try:
+        with open(p, "r", encoding="utf-8") as f:
+            return int(f.readline().strip(), 16)
+    except Exception:
+        return None
+
+def starter_backup_clear(spec):
+    try:
+        os.remove(starter_backup_path(spec))
+    except Exception:
+        pass
+
+def starter_multi_path(spec):
+    os.makedirs(BACKUP_DIR, exist_ok=True)
+    return os.path.join(BACKUP_DIR, "flag_%s.hex" % _safe_file_part(spec["name"]))
+
+def starter_multi_backup_write(spec, pairs):
+    with open(starter_multi_path(spec), "w", encoding="utf-8") as f:
+        for off, hexstr in pairs:
+            f.write("%s=%s\n" % (off, hexstr))
+        f.write("# %s\n" % time.strftime("%Y-%m-%d %H:%M:%S"))
+
+def starter_multi_backup_read(spec):
+    p = starter_multi_path(spec)
+    if not os.path.exists(p):
+        return None
+    pairs = []
+    try:
+        with open(p, "r", encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                off, _, hexstr = line.partition("=")
+                pairs.append((off.strip(), hexstr.strip()))
+    except Exception:
+        return None
+    return pairs or None
+
+def starter_multi_backup_clear(spec):
+    try:
+        os.remove(starter_multi_path(spec))
+    except Exception:
+        pass
+
+def starter_multi_lock_loop(ev, targets):
+    while not ev.is_set():
+        for addr, hexstr in targets:
+            poke_raw(addr, hexstr)
+        ev.wait(LOCK_INTERVAL)
+
+def starter_multi_worker(spec):
+    """多地址写入型（图板解谜）：开启备份并锁定，关闭写回备份"""
+    name = spec["name"]
+    key = starter_key(spec)
+    t0 = time.perf_counter()
+
+    targets = []
+    for off, val in spec["writes"]:
+        addr = get_final_address("[[main+041F8688]+49A0]+" + off)
+        if addr is None:
+            lbl_status.config(text=f"{name} 寻址失败（{off}）", fg="red")
+            return
+        v = val.replace(" ", "").replace("0x", "").replace("0X", "")
+        size = len(v) // 2
+        # 和「遭遇种族」一致：给的十六进制是数值，写内存时按小端倒过来；raw=True 才原样写
+        wire = v if spec.get("raw") else int(v, 16).to_bytes(size, "little").hex()
+        targets.append((off, addr, val, wire.upper(), size))
+
+    # ---- 关闭 ----
+    if starter_toggle_on(spec):
+        ev = STARTER_LOCK.pop(key, None)
+        if ev is not None:
+            ev.set()
+        if spec.get("mode") == "lock":        # 只锁型：关闭不改内存
+            starter_toggle_sync_state()
+            cost = (time.perf_counter() - t0) * 1000
+            lbl_status.config(text=f"{name} 已关闭（只停止锁定，数值保持现状，{cost:.1f}ms）",
+                              fg=FG_DIM)
+            return
+        saved = starter_multi_backup_read(spec)
+        if not saved:
+            lbl_status.config(text=f"{name}：没找到备份，只停了锁定", fg="red")
+            starter_toggle_sync_state()
+            return
+        for off, hexstr in saved:
+            addr = get_final_address("[[main+041F8688]+49A0]+" + off)
+            if addr is None or not poke_raw(addr, hexstr):
+                lbl_status.config(text=f"{name} 还原失败（{off}）", fg="red")
+                return
+        starter_multi_backup_clear(spec)
+        starter_toggle_sync_state()
+        cost = (time.perf_counter() - t0) * 1000
+        lbl_status.config(text=f"{name} 已关闭（已写回 {len(saved)} 处备份，{cost:.1f}ms）",
+                          fg=FG_DIM)
+        return
+
+    # ---- 开启：备份 → 写入 → 锁定（只锁型跳过备份） ----
+    if spec.get("mode") != "lock":
+        pairs = []
+        for off, addr, _val, _wire, size in targets:
+            data = read_raw(addr, size)
+            if not data:
+                lbl_status.config(text=f"{name} 读取失败（{off}）", fg="red")
+                return
+            pairs.append((off, data.hex().upper()))
+        starter_multi_backup_write(spec, pairs)
+        if not os.path.exists(starter_multi_path(spec)):
+            lbl_status.config(text=f"{name} 备份文件写入失败，已取消开启", fg="red")
+            return
+
+    for off, addr, _val, wire, _size in targets:
+        if not poke_raw(addr, wire):
+            lbl_status.config(text=f"{name} 写入失败（{off}）", fg="red")
+            return
+
+    ev = threading.Event()
+    STARTER_LOCK[key] = ev
+    threading.Thread(target=starter_multi_lock_loop,
+                     args=(ev, [(a, w) for _, a, _v, w, _s in targets]), daemon=True).start()
+
+    starter_toggle_sync_state()
+    cost = (time.perf_counter() - t0) * 1000
+    extra2 = ""
+    if spec.get("mode") != "lock":
+        extra2 = "，备份文件 backup\\%s" % os.path.basename(starter_multi_path(spec))
+    lbl_status.config(
+        text=f"{name} 已开启（{len(targets)} 处，每 {int(LOCK_INTERVAL * 1000)}ms 回写"
+             f"{extra2}，关闭写回备份，{cost:.1f}ms）", fg=DECRYPT_GREEN)
+
+def starter_lock_loop(ev, addr, hexval):
+    while not ev.is_set():
+        poke_hex(addr, hexval, 1)
+        ev.wait(LOCK_INTERVAL)
+
+def starter_stop_all_locks():
+    """断开/关窗：停回写，但保留备份文件，重连后还能还原"""
+    for ev in STARTER_LOCK.values():
+        ev.set()
+    STARTER_LOCK.clear()
+
+def starter_toggle_on(spec):
+    return (starter_key(spec) in STARTER_LOCK) or (starter_backup_read(spec) is not None)
+
+def starter_do_close(spec, addr):
+    """关掉一个开关（按 key）。返回 (是否成功, 说明)"""
+    key = starter_key(spec)
+    ev = STARTER_LOCK.pop(key, None)
+    if ev is not None:
+        ev.set()
+    if spec.get("mode") == "lock":      # 只锁型：关闭不改内存
+        return True, "已停止锁定（数值保持现状）"
+    orig = starter_backup_read(spec)
+    if orig is None:
+        return False, "没有备份文件"
+    if not poke_hex(addr, "%02X" % orig, 1):
+        return False, "还原失败"
+    starter_backup_clear(spec)
+    return True, "写回备份 0x%02X" % orig
+
+def add_toggle_cells(box, specs, cols, start=0, by_column=False):
+    """把若干开关按 cols 列铺进 grid：名字 + ⓘ 在左，开启/关闭按钮在右（None 占位留空）"""
+    if by_column:
+        rows = max(1, -(-len(specs) // cols))
+        pos = [(i % rows, i // rows) for i in range(len(specs))]
+    else:
+        pos = [divmod(start + i, cols) for i in range(len(specs))]
+
+    for i, sp in enumerate(specs):
+        if sp is None:                  # 空位
+            continue
+        row, c = pos[i]
+        cell = tk.Frame(box, bg=BG_WIN)
+        cell.grid(row=row, column=c, sticky="ew", pady=1, padx=6)
+
+        btn = ttk.Button(cell, text="开启", width=6, state="disabled",
+                         style="Compact.TButton",
+                         command=lambda n=sp["name"]: on_starter_toggle(n))
+        btn.pack(side=tk.RIGHT)
+
+        lbl = tk.Label(cell, text=sp["name"], bg=BG_WIN, fg=FG_TEXT,
+                       font=FONT_UI, anchor="w")
+        lbl.pack(side=tk.LEFT)
+        if sp.get("hint"):
+            make_info_mark(cell, sp["hint"], padx=(4, 0))
+
+        STARTER_TOGGLE_BTNS[sp["name"]] = (btn, lbl)
+        DEX_BUTTONS.append(btn)
+
+def starter_toggle_sync_state():
+    for sp in ALL_TOGGLES:
+        if sp is None or sp["name"] not in STARTER_TOGGLE_BTNS:
+            continue
+        on = starter_toggle_on(sp)
+        btn, lbl = STARTER_TOGGLE_BTNS[sp["name"]]
+        btn.config(text="关闭" if on else "开启")
+        lbl.config(fg=FG_ACTIVE if on else FG_TEXT)
+
+def set_toggles_enabled(enabled):
+    st = "normal" if enabled else "disabled"
+    for _b, _l in STARTER_TOGGLE_BTNS.values():
+        try:
+            _b.config(state=st)
+        except Exception:
+            pass
+
+def set_group_enabled(name, enabled):
+    """只启用/禁用同一个 key 组里的按钮（避免点一下所有按钮闪一下）"""
+    spec = starter_toggle_spec(name)
+    if spec is None:
+        return
+    key = starter_key(spec)
+    st = "normal" if enabled else "disabled"
+    for other_name, (btn, _lbl) in STARTER_TOGGLE_BTNS.items():
+        osp = starter_toggle_spec(other_name)
+        if osp is not None and starter_key(osp) == key:
+            try:
+                btn.config(state=st)
+            except Exception:
+                pass
+
+STARTER_BUSY = {"on": False}            # 有开关操作正在进行（连点保护）
+
+def on_starter_toggle(name):
+    if switch_socket is None:
+        lbl_status.config(text="请先连接 Switch", fg="red")
+        return
+    if STARTER_BUSY["on"]:
+        # 连点/操作未完成：直接忽略，等备份写完、按钮恢复再说
+        lbl_status.config(text="上一个操作还没完成，请稍候…", fg=FG_DIM)
+        return
+    STARTER_BUSY["on"] = True
+    _sp = starter_toggle_spec(name)
+    if _sp is not None and _sp.get("mode") != "lock":
+        # 只有“要备份”的开关才变灰等待；只锁型（嘎啦嘎啦/图板解谜）不闪
+        set_group_enabled(name, False)
+    threading.Thread(target=starter_toggle_worker, args=(name,), daemon=True).start()
+
+STARTER_OP_LOCK = threading.Lock()      # 同一时刻只处理一次开关操作
+
+def starter_toggle_worker(name):
+    with STARTER_OP_LOCK:
+        try:
+            _starter_toggle_body(name)
+        finally:
+            STARTER_BUSY["on"] = False
+            starter_toggle_sync_state()
+            set_group_enabled(name, switch_socket is not None)
+
+def _starter_toggle_body(name):
+    spec = starter_toggle_spec(name)
+    if spec is None:
+        return
+
+    if spec.get("writes"):          # 多地址写入型
+        starter_multi_worker(spec)
+        return
+
+    off = spec["off"]
+    key = starter_key(spec)
+    t0 = time.perf_counter()
+    addr = get_final_address("[[main+041F8688]+49A0]+" + off)
+    if addr is None:
+        lbl_status.config(text=f"{name} 寻址失败", fg="red")
+        return
+
+    # ---------------- 关闭 ----------------
+    if starter_toggle_on(spec):
+        ok, msg = starter_do_close(spec, addr)
+        starter_toggle_sync_state()
+        if not ok:
+            lbl_status.config(text=f"{name} 关闭失败：{msg}", fg="red")
+            return
+        cost = (time.perf_counter() - t0) * 1000
+        lbl_status.config(text=f"{name} 已关闭（{msg}，备份文件已删除，{cost:.1f}ms）",
+                          fg=FG_DIM)
+        return
+
+    # ---------------- 开启：同字节的其它组先各自还原 ----------------
+    closed = []
+    for other in ALL_TOGGLES:
+        if other is None or other is spec or other.get("off") != off:
+            continue
+        if starter_key(other) == key:      # 同一组（超梦/急冻鸟）不算冲突
+            continue
+        if starter_toggle_on(other):
+            ok, _ = starter_do_close(other, addr)
+            if ok:
+                closed.append(other["name"])
+
+    orig = None
+    if spec.get("mode") != "lock":         # 只锁型不备份
+        data = read_raw(addr, 1)
+        if not data:
+            lbl_status.config(text=f"{name} 读取失败", fg="red")
+            return
+        orig = data[0]
+        starter_backup_write(spec, orig)
+        if not os.path.exists(starter_backup_path(spec)):
+            lbl_status.config(text=f"{name} 备份文件写入失败，已取消开启", fg="red")
+            return
+
+    if not poke_hex(addr, spec["lock"], 1):
+        lbl_status.config(text=f"{name} 写入失败", fg="red")
+        return
+
+    ev = threading.Event()
+    STARTER_LOCK[key] = ev
+    threading.Thread(target=starter_lock_loop,
+                     args=(ev, addr, spec["lock"]), daemon=True).start()
+
+    starter_toggle_sync_state()
+    cost = (time.perf_counter() - t0) * 1000
+    extra = ("；已自动关闭同字节的 " + "、".join(closed)) if closed else ""
+    if orig is None:
+        detail = "只锁定 0x%s（关闭只停回写）" % spec["lock"]
+    else:
+        detail = "备份原值 0x%02X，锁定 0x%s" % (orig, spec["lock"])
+    if orig is not None:
+        detail += "，备份文件 backup\\%s" % os.path.basename(starter_backup_path(spec))
+    lbl_status.config(
+        text=f"{name} 已开启（{detail}，每 {int(LOCK_INTERVAL * 1000)}ms 回写"
+             f"{extra}，{cost:.1f}ms）", fg=DECRYPT_GREEN)
+
+
+# ---------- 传说圣兽（弹窗） ----------
+LEGEND_BEASTS = [("炎帝", "00"), ("雷公", "01"), ("水君", "02")]
+LEGEND_LOCS = [
+    ("1号道路", "1303"), ("2号道路", "1403"), ("3号道路", "1503"),
+    ("4号道路", "1603"), ("5号道路", "1703"), ("6号道路", "1803"),
+    ("7号道路", "1903"), ("8号道路", "1A03"), ("9号道路", "1B03"),
+    ("10号道路", "1C03"), ("11号道路", "1D03"), ("12号道路", "1E03"),
+    ("13号道路", "1F03"), ("14号道路", "2003"), ("15号道路", "2103"),
+    ("16号道路", "2203"), ("17号道路", "2303"), ("18号道路", "2403"),
+    ("19号道路", "2503"), ("20号道路", "2603"), ("21号道路", "2703"),
+    ("22号道路", "2903"), ("23号道路", "2A03"), ("24号道路", "2B03"),
+    ("25号道路", "2C03"),
+    ("热气之路（验证用）", "2D03"),
+]
+LEGEND_TOGGLES = [
+    {"name": "蓝宝石未交付", "off": "26574", "lock": "05"},
+    {"name": "圣兽未抓", "off": "2856B", "lock": "01"},
+]
+LEGEND_SPECIES = {"F3": "雷公", "F4": "炎帝", "F5": "水君"}
+LEGEND_EXPR = "[[main+041F8688]+49A0]+"
+LEGEND_LOC_EXPR = "3F31E"
+
+LEGEND_UI = {"win": None, "btns": {}, "labels": {}, "spray_btn": None,
+             "combo": None, "loc_combo": None,
+             "locks": {}, "sel": {}, "lbl": {}, "iv_lbls": {},
+             "img": None, "img_ref": None}
+
+def legend_lock_loop(ev, addr, hexval, size=1):
+    while not ev.is_set():
+        poke_hex(addr, hexval, size)
+        ev.wait(LOCK_INTERVAL)
+
+def legend_spray_entry():
+    """解密页「其他功能」里的那一项，和本窗口共用同一个锁定"""
+    for e in LOCK_ROWS:
+        if e["item"].get("name") == "开启喷雾":
+            return e
+    return None
+
+def legend_gate_beast():
+    """指定圣兽：只有「蓝宝石未交付」开启时才能下拉；关掉它则回到未指定并解除"""
+    cb = LEGEND_UI.get("combo")
+    if cb is None:
+        return
+    allowed = "蓝宝石未交付" in LEGEND_UI["locks"]
+    try:
+        cb.config(state="readonly" if allowed else "disabled")
+    except Exception:
+        pass
+    if not allowed and "指定圣兽" in LEGEND_UI["locks"]:
+        ev = LEGEND_UI["locks"].pop("指定圣兽")
+        ev.set()
+        LEGEND_UI["sel"].pop("指定圣兽", None)
+        try:
+            cb.current(0)
+        except Exception:
+            pass
+
+def legend_paint():
+    try:
+        legend_gate_beast()
+        labels = LEGEND_UI.get("labels", {})
+        for name, btn in LEGEND_UI["btns"].items():
+            on = name in LEGEND_UI["locks"]
+            btn.config(text="关闭" if on else "开启")
+            lb = labels.get(name)
+            if lb is not None:
+                lb.config(fg=FG_ACTIVE if on else FG_TEXT)
+
+        # 两个下拉：锁定中名字变橙
+        for title in ("指定圣兽", "圣兽地点"):
+            lb = labels.get(title)
+            if lb is not None:
+                lb.config(fg=FG_ACTIVE if title in LEGEND_UI["locks"] else FG_TEXT)
+
+        # 开启喷雾（和解密页共用）
+        sb = LEGEND_UI.get("spray_btn")
+        if sb is not None:
+            e = legend_spray_entry()
+            on = e is not None and e["job"] is not None
+            sb.config(text="关闭" if on else "开启")
+            lb = labels.get("开启喷雾")
+            if lb is not None:
+                lb.config(fg=FG_ACTIVE if on else FG_TEXT)
+    except Exception:
+        pass
+
+def legend_stop_all():
+    for ev in LEGEND_UI["locks"].values():
+        ev.set()
+    LEGEND_UI["locks"].clear()
+    LEGEND_UI["sel"].clear()
+    legend_paint()
+
+def legend_toggle(name):
+    if switch_socket is None:
+        lbl_status.config(text="请先连接 Switch", fg="red")
+        return
+    ev = LEGEND_UI["locks"].get(name)
+    if ev is not None:                      # 关闭：只停回写
+        ev.set()
+        LEGEND_UI["locks"].pop(name, None)
+        legend_paint()
+        lbl_status.config(text=f"{name} 已关闭（只停回写，数值保持现状）", fg=FG_DIM)
+        return
+
+    spec = next((t for t in LEGEND_TOGGLES if t["name"] == name), None)
+    addr = get_final_address(LEGEND_EXPR + spec["off"])
+    if addr is None:
+        lbl_status.config(text=f"{name} 寻址失败", fg="red")
+        return
+    if not poke_hex(addr, spec["lock"], 1):
+        lbl_status.config(text=f"{name} 写入失败", fg="red")
+        return
+    ev = threading.Event()
+    LEGEND_UI["locks"][name] = ev
+    threading.Thread(target=legend_lock_loop, args=(ev, addr, spec["lock"], 1),
+                     daemon=True).start()
+    legend_paint()
+    lbl_status.config(
+        text=f"{name} 已开启（锁定 0x{spec['lock']}，每 {int(LOCK_INTERVAL * 1000)}ms 回写）",
+        fg=DECRYPT_GREEN)
+
+def legend_on_toggle(name):
+    threading.Thread(target=legend_toggle, args=(name,), daemon=True).start()
+
+def legend_spray_click():
+    if switch_socket is None:
+        lbl_status.config(text="请先连接 Switch", fg="red")
+        return
+    e = legend_spray_entry()
+    if e is None:
+        lbl_status.config(text="找不到「开启喷雾」功能", fg="red")
+        return
+    threading.Thread(target=_legend_spray_worker, args=(e,), daemon=True).start()
+
+def _legend_spray_worker(e):
+    lock_do(e)          # 与解密页同一个开关：状态、回写、按钮都共用
+    legend_paint()
+
+def legend_lock_value(title, off, size, hexval):
+    """下拉型：写入目标值并持续锁定。返回 True/False"""
+    addr = get_final_address(LEGEND_EXPR + off)
+    if addr is None:
+        lbl_status.config(text=f"{title} 寻址失败", fg="red")
+        return False
+    if not poke_hex(addr, hexval, size):
+        lbl_status.config(text=f"{title} 写入失败", fg="red")
+        return False
+    ev = LEGEND_UI["locks"].get(title)
+    if ev is not None:
+        ev.set()
+    ev = threading.Event()
+    LEGEND_UI["locks"][title] = ev
+    threading.Thread(target=legend_lock_loop, args=(ev, addr, hexval, size),
+                     daemon=True).start()
+    return True
+
+# 两个下拉共用一套逻辑：title / 表 / 地址 / 字节数 / 控件键 / 前置开关
+LEGEND_BEAST_SEL = {"title": "指定圣兽", "table": LEGEND_BEASTS, "off": "264EA",
+                    "size": 1, "combo": "combo", "gate": "蓝宝石未交付"}
+LEGEND_LOC_SEL = {"title": "圣兽地点", "table": LEGEND_LOCS, "off": LEGEND_LOC_EXPR,
+                  "size": 2, "combo": "loc_combo", "gate": None}
+
+def legend_sel_apply(sel, idx):
+    name, val = sel["table"][idx]
+    if legend_lock_value(sel["title"], sel["off"], sel["size"], val):
+        LEGEND_UI["sel"][sel["title"]] = idx
+        legend_paint()
+        lbl_status.config(text=f"{sel['title']} 已锁定：{name}（{val}）", fg=DECRYPT_GREEN)
+
+def legend_sel_changed(sel, event=None):
+    if switch_socket is None:
+        lbl_status.config(text="请先连接 Switch", fg="red")
+        return
+    cb = LEGEND_UI.get(sel["combo"])
+    if sel["gate"] and sel["gate"] not in LEGEND_UI["locks"]:
+        lbl_status.config(text="请先开启「%s」" % sel["gate"], fg="red")
+        try:
+            cb.current(0)
+        except Exception:
+            pass
+        return
+    idx = cb.current() if cb is not None else -1
+    if idx <= 0:                              # 「未指定」= 解除锁定
+        ev = LEGEND_UI["locks"].pop(sel["title"], None)
+        if ev is not None:
+            ev.set()
+        LEGEND_UI["sel"].pop(sel["title"], None)
+        legend_paint()
+        lbl_status.config(text=f"{sel['title']} 已解除（只停回写，数值保持现状）", fg=FG_DIM)
+        return
+    threading.Thread(target=legend_sel_apply, args=(sel, idx - 1), daemon=True).start()
+
+def legend_read():
+    if switch_socket is None:
+        lbl_status.config(text="请先连接 Switch", fg="red")
+        return
+    threading.Thread(target=legend_read_worker, daemon=True).start()
+
+def legend_read_worker():
+    lbl = LEGEND_UI["lbl"]
+    addr = get_final_address(LEGEND_EXPR + "28558")
+    data = read_raw(addr, 13) if addr is not None else None
+    if not data or len(data) < 13:
+        for k in lbl:
+            lbl[k].config(text="--", fg="red")
+        for _w in LEGEND_UI.get("iv_lbls", {}).values():
+            _w.config(text="--", fg="red")
+        lbl_status.config(text="传说圣兽 读取失败", fg="red")
+        return
+
+    ivs4 = int.from_bytes(data[0:4], "little")
+    pid = int.from_bytes(data[4:8], "little")
+    sp = data[8]
+    hp = int.from_bytes(data[10:12], "little")    # 28562..28563
+    lv = data[12]                                  # 28564
+
+    if "sp" in lbl:
+        lbl["sp"].config(text=LEGEND_SPECIES.get("%02X" % sp, "未知（%02X）" % sp),
+                         fg=FG_TEXT)
+    if "lv" in lbl: lbl["lv"].config(text=str(lv), fg=FG_TEXT)
+    if "nature" in lbl:
+        lbl["nature"].config(text=NATURE_NAMES[pid % 25], fg=FG_TEXT)
+    if "pid" in lbl: lbl["pid"].config(text="%08X" % pid, fg=FG_TEXT)
+    if "hp" in lbl: lbl["hp"].config(text=str(hp), fg=FG_TEXT)
+
+    ivs = {"hp_iv": ivs4 & 31, "atk": (ivs4 >> 5) & 31, "def": (ivs4 >> 10) & 31,
+           "spe": (ivs4 >> 15) & 31, "spa": (ivs4 >> 20) & 31, "spd": (ivs4 >> 25) & 31}
+    for k, v in ivs.items():
+        w = LEGEND_UI.get("iv_lbls", {}).get(k)
+        if w is not None:
+            w.config(text=str(v), fg=FG_TEXT)
+
+    # 地点（两种字节序都认）
+    loc_name = None
+    if "loc" in lbl:
+        la = get_final_address(LEGEND_EXPR + LEGEND_LOC_EXPR)
+        ld = read_raw(la, 2) if la is not None else None
+        if not ld or len(ld) < 2:
+            lbl["loc"].config(text="读取失败", fg="red")
+        else:
+            le = "%04X" % int.from_bytes(ld[:2], "little")
+            bf = "%02X%02X" % (ld[0], ld[1])
+            hit = next(((n, c) for n, c in LEGEND_LOCS if c.upper() in (le, bf)), None)
+            if hit:
+                loc_name = hit[0]
+                lbl["loc"].config(text=hit[0], fg=FG_TEXT)
+            else:
+                lbl["loc"].config(text="未知（内存 %s，值 %s）" % (bf, le), fg=FG_DIM)
+
+    shiny_flag = False
+    if "shiny" in lbl:
+        ts_addr = get_final_address(LEGEND_EXPR + "244EE")
+        ts = read_raw(ts_addr, 4) if ts_addr is not None else None
+        if not ts or len(ts) < 4:
+            lbl["shiny"].config(text="--", fg=FG_DIM)
+        else:
+            tid = int.from_bytes(ts[0:2], "little")
+            sid = int.from_bytes(ts[2:4], "little")
+            sv = tid ^ sid ^ (pid >> 16) ^ (pid & 0xFFFF)
+            shiny_flag = sv < 8
+            lbl["shiny"].config(text="是" if sv < 8 else "否",
+                                fg=DECRYPT_GREEN if sv < 8 else FG_TEXT)
+
+    # 精灵图
+    if LEGEND_UI.get("img") is not None:
+        img = party_sprite(_nat3(sp), shiny_flag, 64)
+        LEGEND_UI["img"].config(image=img if img is not None else "")
+        LEGEND_UI["img_ref"] = img
+
+    _tail = "，位置 %s" % loc_name if loc_name else ""
+    lbl_status.config(
+        text="传说圣兽 已读取（%s%s）" % ("闪光" if shiny_flag else "非闪光", _tail),
+        fg=DECRYPT_GREEN)
+
+def open_legend():
+    if switch_socket is None:
+        lbl_status.config(text="请先连接 Switch", fg="red")
+        return
+    if LEGEND_UI["win"] is not None:
+        LEGEND_UI["win"].lift()
+        return
+
+    win = tk.Toplevel(root)
+    win.title("传说圣兽")
+    win.configure(bg=BG_WIN)
+    win.transient(root)
+    apply_icon(win)
+    win.withdraw()
+    LEGEND_UI["win"] = win
+    LEGEND_UI["btns"] = {}
+    LEGEND_UI["labels"] = {}
+    LEGEND_UI["lbl"] = {}
+    LEGEND_UI["iv_lbls"] = {}
+    LEGEND_UI["img"] = None
+    LEGEND_UI["img_ref"] = None
+
+    body = tk.Frame(win, bg=BG_WIN)
+    body.pack(fill="both", expand=True, padx=10, pady=(2, 8))
+
+    # ---------------- 上：功能（两列） ----------------
+    g_mod = make_group(body, "功能")
+    g_mod.pack(fill="x", pady=(8, 8))
+
+    m = tk.Frame(g_mod.inner, bg=BG_WIN)
+    m.pack(fill="x", padx=10, pady=(6, 6))
+    m.columnconfigure(0, weight=1, uniform="lg")
+    m.columnconfigure(1, weight=1, uniform="lg")
+
+    def cell(r, c):
+        f = tk.Frame(m, bg=BG_WIN)
+        f.grid(row=r, column=c, sticky="ew", pady=1,
+               padx=(0, 10) if c == 0 else (10, 0))
+        return f
+
+    # 左列：蓝宝石未交付 / 指定圣兽 / 圣兽地点
+    c00 = cell(0, 0)
+    lb = tk.Label(c00, text="蓝宝石未交付", bg=BG_WIN, fg=FG_TEXT,
+                  font=FONT_UI, anchor="w")
+    lb.pack(side=tk.LEFT)
+    LEGEND_UI["labels"]["蓝宝石未交付"] = lb
+    tb = ttk.Button(c00, text="开启", width=6, style="Compact.TButton",
+                    command=lambda: legend_on_toggle("蓝宝石未交付"))
+    tb.pack(side=tk.RIGHT)
+    LEGEND_UI["btns"]["蓝宝石未交付"] = tb
+
+    c01 = cell(0, 1)
+    lb = tk.Label(c01, text="圣兽未抓", bg=BG_WIN, fg=FG_TEXT,
+                  font=FONT_UI, anchor="w")
+    lb.pack(side=tk.LEFT)
+    LEGEND_UI["labels"]["圣兽未抓"] = lb
+    tb = ttk.Button(c01, text="开启", width=6, style="Compact.TButton",
+                    command=lambda: legend_on_toggle("圣兽未抓"))
+    tb.pack(side=tk.RIGHT)
+    LEGEND_UI["btns"]["圣兽未抓"] = tb
+
+    c10 = cell(1, 0)
+    lb = tk.Label(c10, text="指定圣兽", bg=BG_WIN, fg=FG_TEXT,
+                  font=FONT_UI, anchor="w")
+    lb.pack(side=tk.LEFT)
+    LEGEND_UI["labels"]["指定圣兽"] = lb
+    cb = ttk.Combobox(c10, values=["未指定"] + [n for n, _ in LEGEND_BEASTS],
+                      state="readonly", width=16)
+    cb.pack(side=tk.RIGHT)
+    cb.bind("<<ComboboxSelected>>", lambda e: legend_sel_changed(LEGEND_BEAST_SEL, e))
+    cb.set("未指定")
+    LEGEND_UI["combo"] = cb
+
+    c11 = cell(1, 1)
+    lb = tk.Label(c11, text="开启喷雾", bg=BG_WIN, fg=FG_TEXT,
+                  font=FONT_UI, anchor="w")
+    lb.pack(side=tk.LEFT)
+    LEGEND_UI["labels"]["开启喷雾"] = lb
+    sb = ttk.Button(c11, text="开启", width=6, style="Compact.TButton",
+                    command=legend_spray_click)
+    sb.pack(side=tk.RIGHT)
+    LEGEND_UI["spray_btn"] = sb
+
+    c20 = cell(2, 0)
+    lb = tk.Label(c20, text="圣兽地点", bg=BG_WIN, fg=FG_TEXT,
+                  font=FONT_UI, anchor="w")
+    lb.pack(side=tk.LEFT)
+    LEGEND_UI["labels"]["圣兽地点"] = lb
+
+    cb2 = ttk.Combobox(c20, values=["未指定"] + [n for n, _ in LEGEND_LOCS],
+                       state="readonly", width=16)
+    cb2.pack(side=tk.RIGHT)
+    cb2.bind("<<ComboboxSelected>>", lambda e: legend_sel_changed(LEGEND_LOC_SEL, e))
+    cb2.set("未指定")
+    LEGEND_UI["loc_combo"] = cb2
+
+    # 重新打开时，恢复还在锁定中的选择
+    if "指定圣兽" in LEGEND_UI["locks"]:
+        idx = LEGEND_UI["sel"].get("指定圣兽", -1)
+        cb.current(idx + 1 if idx >= 0 else 0)
+    if "圣兽地点" in LEGEND_UI["locks"]:
+        idx = LEGEND_UI["sel"].get("圣兽地点", -1)
+        cb2.current(idx + 1 if idx >= 0 else 0)
+
+    # ---------------- 下：信息卡片 ----------------
+    g_info = make_group(body, "精灵信息")
+    g_info.pack(fill="both", expand=True)
+
+    head = tk.Frame(g_info.inner, bg=BG_WIN)
+    head.pack(fill="x", padx=10, pady=(6, 2))
+    ttk.Button(head, text="读取", width=6, style="Compact.TButton",
+               command=legend_read).pack(side=tk.RIGHT)
+
+    card = tk.Frame(g_info.inner, bg=BG_WIN)
+    card.pack(fill="both", expand=True, padx=10, pady=(2, 10))
+
+    img_box = tk.Frame(card, bg="#F7F7F7", width=96, height=96,
+                       highlightthickness=1, highlightbackground=BORDER_GRAY)
+    img_box.pack(side=tk.LEFT, padx=(0, 14), anchor="n", pady=4)
+    img_box.pack_propagate(False)
+    img = tk.Label(img_box, bg="#F7F7F7", bd=0)
+    img.place(relx=0.5, rely=0.5, anchor="center")
+    LEGEND_UI["img"] = img
+
+    mid = tk.Frame(card, bg=BG_WIN)
+    mid.pack(side=tk.LEFT, fill="both", expand=True)
+    mid.columnconfigure(1, weight=1)
+    for i, (key, cap) in enumerate((("shiny", "闪光"), ("sp", "种类"),
+                                    ("pid", "PID"), ("lv", "等级"),
+                                    ("hp", "血量"), ("nature", "性格"),
+                                    ("loc", "位置"))):
+        tk.Label(mid, text=cap, bg=BG_WIN, fg=FG_DIM, font=FONT_UI,
+                 anchor="w", width=5).grid(row=i, column=0, sticky="w", pady=2)
+        v = tk.Label(mid, text="--", bg=BG_WIN, fg=FG_TEXT, font=FONT_UI, anchor="w")
+        v.grid(row=i, column=1, sticky="w", pady=2)
+        LEGEND_UI["lbl"][key] = v
+
+    # 个体值单独一列，最右
+    ivbox = tk.Frame(card, bg=BG_WIN)
+    ivbox.pack(side=tk.LEFT, fill="y", padx=(14, 0), pady=2)
+    tk.Label(ivbox, text="个体值", bg=BG_WIN, fg=FG_DIM, font=FONT_UI,
+             anchor="w").pack(fill="x")
+    iv_grid = tk.Frame(ivbox, bg=BG_WIN)
+    iv_grid.pack(fill="x", pady=(2, 0))
+    for _i, (_k, _cap) in enumerate((("hp_iv", "HP"), ("atk", "攻击"), ("def", "防御"),
+                                     ("spa", "特攻"), ("spd", "特防"), ("spe", "速度"))):
+        tk.Label(iv_grid, text=_cap, bg=BG_WIN, fg=FG_DIM, font=FONT_UI,
+                 anchor="w", width=5).grid(row=_i, column=0, sticky="w", pady=1)
+        _v = tk.Label(iv_grid, text="--", bg=BG_WIN, fg=FG_TEXT, font=FONT_UI,
+                      anchor="w", width=3)
+        _v.grid(row=_i, column=1, sticky="w", pady=1)
+        LEGEND_UI["iv_lbls"][_k] = _v
+
+    def on_close():
+        LEGEND_UI["win"] = None
+        try:
+            win.destroy()
+        except Exception:
+            pass
+
+    win.protocol("WM_DELETE_WINDOW", on_close)
+    center_over_root(win, 430, None)
+    win.deiconify()
+    legend_paint()
+
 
 ENCOUNTER_TABS = [
     {"name": "全局遭遇", "items": [
@@ -886,6 +2620,15 @@ ENCOUNTER_TABS = [
         {"name": "闪光",
          "expr": "[[main+041F8688]+4AD0]+4354A",
          "off": "7821E20A", "on": "E209E009"},
+        # 遭遇种族：6 字节写入 = 4 字节常量 + 2 字节指令（0x8840 是原版读结构体的指令）
+        # 火红 / 叶绿地址不同，expr_lg 只在叶绿卡带上生效
+        {"name": "遭遇种族", "type": "select", "search": True, "width": 8,
+         "expr": "[[main+041F8688]+4AD0]+85F58",
+         "expr_lg": "[[main+041F8688]+4AD0]+85F2C",
+         "default": "884018206878", "size": 6,
+         "options": ([("关闭", "884018206878")]
+                     + [(n, species6_value(i))
+                        for i, n in enumerate(SPECIES6_NAMES.strip().splitlines())])},
         # 下拉直接写入：选“默认”就等于关闭
         {"name": "性格", "type": "select",
          "expr": "[[main+041F8688]+4AD0]+40CB6", "default": "0E05",
@@ -905,8 +2648,10 @@ ENCOUNTER_TABS = [
          "expr": "[[main+041F8688]+4AD0]+43534", "default": "7821",
          "options": [("默认", "7821"), ("♀", "2100"), ("♂", "21FF")]},
         # 等级：输入 1~100，开启写 21xx，关闭恢复默认
+        # 火红 / 叶绿地址不同，expr_lg 只在叶绿卡带上生效
         {"name": "LV", "type": "level",
          "expr": "[[main+041F8688]+4AD0]+85F5E",
+         "expr_lg": "[[main+041F8688]+4AD0]+85F32",
          "default": "1C29", "prefix": "21", "max": 100},
     ]},
     {"name": "石室遭遇", "items": [
@@ -934,6 +2679,7 @@ ENCOUNTER_TABS = [
     ]},
     {"name": "变化洞窟", "items": [
         {"name": "变幻洞窟", "type": "select", "requires": "decrypt",
+         "color": "#6600FF",
          "expr": "[[main+041F8688]+49A0]+264D0", "default": "00",
          "options": [
              ("超音蝠", "00"), ("咪利羊", "01"), ("长尾怪手", "02"),
@@ -1136,7 +2882,9 @@ BREED_FEATURES = [
     {"name": "快速孵化（21步）", "type": "lock",
      "expr": "[[main+041F8688]+49A0]+28522", "value": "FE", "size": 1},
     {"name": "免费领走", "type": "lock",
-     "expr": "[[main+041F8688]+49A0]+36FF2", "value": "0000", "size": 2},
+     "expr": "[[main+041F8688]+49A0]+36FF2", "value": "0000", "size": 2,
+     "ver_expr": {"fr": "[[main+041F8688]+49A0]+36FF2",
+                  "lg": "[[main+041F8688]+49A0]+37000"}},
 ]
 
 # ---------- 老虎机 ----------
@@ -7142,11 +8890,28 @@ TUTOR_TEXT = (
 
 
 # ---- PKHeX 合法性数据（来自 PKHeX.Core/Resources，已转成紧凑文本）----
+_SHIFT3 = (
+    25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25,
+    25, 25, 25, 25, 28, 28, 31, 31, 112, 112, 112, 28, 28, 21, 21, 77, 77, 77, 11, 11,
+    11, 77, 77, 77, 39, 39, 52, 21, 15, 15, 20, 52, 78, 78, 78, 49, 49, 28, 28, 42,
+    42, 73, 73, 48, 51, 51, 12, 12, -7, -7, 17, 17, -3, 26, 26, -19, 4, 4, 4, 13,
+    13, 25, 25, 45, 43, 11, 11, -16, -16, -15, -15, -25, -25, 43, 43, 43, 43, -21, -21, 34,
+    -35, 24, 24, 6, 6, 12, 53, 17, 0, -15, -15, -22, -22, -22, 7, 7, 7, 12, -45, 24,
+    24, 24, 24, 24, 24, 24, 24, 24, 27, 27, 22, 22, 22, 24, 24,
+)
+
+# 全国图鉴号(252~386) -> 3 代内部号；反向表用于内部号 -> 全国号
+_NAT3_TO_INT = {252 + _i: 252 + _i + _v for _i, _v in enumerate(_SHIFT3)}
+_INT3_TO_NAT = {_v: _k for _k, _v in _NAT3_TO_INT.items()}
+
+
 def _nat3(sid):
-    """内部种族号 -> 全国图鉴号（3 代 252+ 内部号 +25；图腾形态固定 201）"""
+    """内部种族号 -> 全国图鉴号（252+ 不是固定偏移，按 PKHeX 的表换算）"""
     if 413 <= sid <= 439:
         return 201
-    return sid - 25 if sid >= 277 else sid
+    if sid >= 277:
+        return _INT3_TO_NAT.get(sid, sid - 25)
+    return sid
 
 
 def _parse_lvl_text(text):
@@ -7598,6 +9363,20 @@ for _f in FEATURES:
         # 锁定型没有 off，用 .get 兜住
         _f["patches"] = [{"expr": _f["expr"], "on": _f["on"], "off": _f.get("off")}]
 
+
+def active_patches(feat):
+    """按当前运行的游戏版本筛选指针；没写 ver 的条目两个版本都用"""
+    lg = is_leafgreen()
+    out = []
+    for p in feat.get("patches", ()):
+        ver = p.get("ver")
+        if ver == "lg" and not lg:
+            continue
+        if ver == "fr" and lg:
+            continue
+        out.append(p)
+    return out
+
 # 两栏排版：第二栏从「经验共享」开始（按名字查找，以后增删功能会自动跟随）
 COL_SPLIT = next((i for i, f in enumerate(FEATURES) if f["name"] == "经验共享"),
                  len(FEATURES) // 2)
@@ -7617,6 +9396,8 @@ teleport_job = {"event": None}   # 传送门正在锁定时存放 threading.Even
 shop_job = {"event": None}       # 杂货店正在锁定时存放 threading.Event
 shop_free_state = {"on": False}   # 商店 0 元购当前是否已开启
 ENC_ROWS = []        # 遭遇定制的所有行：{"item", "btn", "label", "active", "job"}
+ENC_SEARCH = []      # 需要搜索下拉的 (combo, 全部选项)；make_searchable 定义后才能接
+connecting = {"on": False}      # 连接线程是否正在跑（防连点）
 PLAYER_BUTTONS = []  # 玩家信息页的按钮（连接/解密后启用）
 PLAYER_LABELS = {}   # key -> 值 Label
 PLAYER_FACE_LABEL = None   # 形象图片的 Label
@@ -7797,7 +9578,7 @@ def probe_pointer_support():
     args = pointer_args(INFO_FIELDS[0][1])
     if not args:
         return
-    raw = send_config("pointerAll " + " ".join(args), timeout=0.15)
+    raw = send_config("pointerAll " + " ".join(args), timeout=0.1)
     if raw:
         r = raw.strip().replace("0x", "").replace("0X", "")
         if re.fullmatch(r"[0-9A-Fa-f]{1,16}", r):
@@ -7851,23 +9632,46 @@ def bytes_to_text(data):
     return text if text else "-"
 
 # ---------- 信息栏刷新 ----------
+INFO_VALUES = {}
+
+
 def read_game_info():
+    """编号/版本/CRC 共用同一条指针链：合并成一次 peek（非连接时最明显）"""
+    groups = {}
     for key, expr, length, mode in INFO_FIELDS:
-        lbl = info_labels.get(key)
-        if lbl is None:
-            continue
+        prefix, _, off = expr.rpartition("+")
+        groups.setdefault(prefix, []).append((key, int(off, 16), length, mode))
 
-        addr = get_final_address(expr)
-        data = read_raw(addr, length) if addr else None
+    for prefix, items in groups.items():
+        base_off = min(o for _, o, _, _ in items)
+        total = max(o + ln for _, o, ln, _ in items) - base_off
+        addr = get_final_address(f"{prefix}+{base_off:X}")
+        data = read_raw(addr, total) if addr else None
+        for key, off, length, mode in items:
+            lbl = info_labels.get(key)
+            if lbl is None:
+                continue
+            start = off - base_off
+            chunk = data[start:start + length] if data else None
+            if not chunk:
+                lbl.config(text="Error", fg="red")
+            elif mode == "text":
+                text = bytes_to_text(chunk)
+                INFO_VALUES[key] = text
+                lbl.config(text=text, fg=FG_TEXT)
+            else:
+                INFO_VALUES[key] = chunk[0]
+                lbl.config(text=chunk.hex().upper(), fg=FG_TEXT)
 
-        if data is None:
-            lbl.config(text="Error", fg="red")
-        elif mode == "text":
-            lbl.config(text=bytes_to_text(data), fg=FG_TEXT)
-        else:
-            lbl.config(text=data.hex().upper(), fg=FG_TEXT)
+
+def is_leafgreen():
+    """编号 BPGJ / 版本 0A / CRC 72 = 叶绿（代欧奇希斯用 410_1）"""
+    return (str(INFO_VALUES.get("code", "")).strip().upper() == "BPGJ"
+            and INFO_VALUES.get("rom") == 0x0A
+            and INFO_VALUES.get("crc") == 0x72)
 
 def clear_game_info():
+    INFO_VALUES.clear()
     for key, *_ in INFO_FIELDS:
         lbl = info_labels.get(key)
         if lbl is not None:
@@ -7876,7 +9680,7 @@ def clear_game_info():
 # ---------- 核心逻辑 ----------
 def toggle_feature(index):
     if switch_socket is None:
-        messagebox.showwarning("提示", "请先连接 Switch！")
+        ui_warn("提示", "请先连接 Switch！")
         return
 
     t0 = time.perf_counter()
@@ -7887,7 +9691,7 @@ def toggle_feature(index):
         toggle_lock(index, t0)
         return
 
-    patches = feat["patches"]
+    patches = active_patches(feat)
     lbl_status.config(text=f"正在处理 {feat['name']}...", fg=FG_DIM)
 
     current_state = feature_states[index]
@@ -7965,7 +9769,7 @@ def refresh_counters():
 def adjust_value(index, delta):
     """在内存现有值上 +delta，再写回去（和 ACNHPokerCore 的做法一致）"""
     if switch_socket is None:
-        messagebox.showwarning("提示", "请先连接 Switch！")
+        ui_warn("提示", "请先连接 Switch！")
         return
 
     t0 = time.perf_counter()
@@ -8000,7 +9804,10 @@ def on_adjust_click(index, delta):
 
 # ---------- 传送门（下拉选地点 → 锁定数值） ----------
 def teleport_index():
-    """当前选中的下标。下拉表会带「← 当前」后缀，所以不能按文字匹配"""
+    """当前选中的下标：优先按文字反查（可搜索下拉会把列表筛短），再退回 current()"""
+    txt = tp_combo.get().strip()
+    if txt in TP_DISPLAY:
+        return TP_DISPLAY.index(txt)
     idx = tp_combo.current()
     return idx if 0 <= idx < len(TELEPORT_LIST) else -1
 
@@ -8063,7 +9870,7 @@ def teleport_stop():
 
 def teleport_enable():
     if switch_socket is None:
-        messagebox.showwarning("提示", "请先连接 Switch！")
+        ui_warn("提示", "请先连接 Switch！")
         return
 
     name = teleport_name()
@@ -8097,8 +9904,14 @@ def teleport_disable(from_ui=True):
 def apply_tp_state():
     """按钮文字=下一步动作；没连接时整个按钮禁用"""
     active = teleport_job.get("event") is not None
-    btn_tp.config(text="关闭" if active else "启用",
-                  state="normal" if switch_socket else "disabled")
+    txt = "关闭" if active else "启用"
+    st = "normal" if switch_socket else "disabled"
+    btn_tp.config(text=txt, state=st)
+    if "btn_tp2" in globals():
+        try:
+            btn_tp2.config(text=txt, state=st)
+        except Exception:
+            pass
 
 def on_tp_click():
     if teleport_job.get("event") is not None:
@@ -8124,14 +9937,56 @@ def teleport_watch_stop():
         teleport_watch["event"] = None
 
 def teleport_watch_loop(stop_event):
-    while not stop_event.is_set():
+    # 先等一个间隔再读：连接时 teleport_refresh() 已经读过一次，避免立刻重复一次往返
+    while not stop_event.wait(UI_REFRESH_MS / 1000.0):
         data = teleport_read()
-        if stop_event.is_set():
-            break
         teleport_set_current(teleport_cur_str(data) if data is not None else None)
-        stop_event.wait(UI_REFRESH_MS / 1000.0)
+
+def on_tp_enter(event=None):
+    """输入关键字后按回车：精确命中就用它，否则取筛选结果的第一项"""
+    txt = tp_combo.get().strip()
+    if txt not in TP_DISPLAY:
+        vals = list(tp_combo.cget("values"))
+        if not vals:
+            return "break"
+        txt = vals[0]
+        tp_combo.set(txt)
+    tp_combo["values"] = TP_DISPLAY      # 还原完整列表
+    on_teleport_select()
+    return "break"
+
+def tp_sync_text(text):
+    """两个下拉（基础页 / 精灵事件页）保持一致"""
+    if "tp_combo2" in globals():
+        try:
+            if tp_combo2.get() != text:
+                tp_combo2.set(text)
+        except Exception:
+            pass
+
+def on_tp_select2(event=None):
+    """精灵事件页的下拉：先把文本同步到主下拉，再走同一套逻辑"""
+    txt = tp_combo2.get().strip()
+    if txt not in TP_DISPLAY:
+        return
+    tp_combo.set(txt)
+    on_teleport_select()
+
+def on_tp_enter2(event=None):
+    txt = tp_combo2.get().strip()
+    if txt not in TP_DISPLAY:
+        vals = list(tp_combo2.cget("values"))
+        if not vals:
+            return "break"
+        txt = vals[0]
+        tp_combo2.set(txt)
+    tp_combo2["values"] = TP_DISPLAY
+    tp_combo.set(txt)
+    on_teleport_select()
+    return "break"
 
 def on_teleport_select(event=None):
+    tp_sync_text(tp_combo.get().strip())
     value = teleport_value()
     if value is None:
         return
@@ -8222,7 +10077,7 @@ def apply_shop_state():
 
 def shop_enable():
     if switch_socket is None:
-        messagebox.showwarning("提示", "请先连接 Switch！")
+        ui_warn("提示", "请先连接 Switch！")
         return
 
     values = shop_collect()
@@ -8271,14 +10126,15 @@ def on_shop_entry_change(event=None):
 # ---------- 商店 0 元购（普通开关） ----------
 def toggle_shop_free():
     if switch_socket is None:
-        messagebox.showwarning("提示", "请先连接 Switch！")
+        ui_warn("提示", "请先连接 Switch！")
         return
 
     t0 = time.perf_counter()
     on = shop_free_state["on"]
     target = SHOP_FREE_OFF if on else SHOP_FREE_ON
 
-    addr = get_final_address(SHOP_FREE_EXPR)
+    expr = SHOP_FREE_EXPR["lg" if is_leafgreen() else "fr"]
+    addr = get_final_address(expr)
     if addr is None or not poke_hex(addr, target, 2):
         lbl_status.config(text="写入失败：商店 0 元购", fg="red")
         return
@@ -8296,10 +10152,18 @@ def on_free_click():
 # ---------- 遭遇定制（开关 / 锁定 / 单点） ----------
 # 每个功能条目都登记成一条 ENC_ROWS 记录，里面存按钮/标签/状态，
 # 所以可以同时摆在不同分页里，互不干扰
+def enc_expr(item):
+    """火红/叶绿地址不同时用 expr_lg（只在叶绿卡带上）；否则用 expr"""
+    lg = item.get("expr_lg")
+    if lg and is_leafgreen():
+        return lg
+    return item["expr"]
+
 def enc_write(entry, value):
     """把 value 写到该条的地址；地址解析失败返回 False"""
     item = entry["item"]
-    addr = get_final_address(item["expr"])
+    # 地址按当前卡带取：火红 expr / 叶绿 expr_lg
+    addr = get_final_address(enc_expr(item))
     if addr is None:
         return False
     return poke_hex(addr, value, item.get("size"))
@@ -8330,8 +10194,10 @@ def apply_enc_state(entry):
         # requires="decrypt" 的行，要先点过解密才能选
         need_decrypt = entry["item"].get("requires") == "decrypt"
         usable = linked and (decrypt_done["done"] or not need_decrypt)
-        entry["combo"].config(state="readonly" if usable else "disabled")
-        lbl.config(foreground=FG_ACTIVE if entry["active"] else FG_TEXT)
+        entry["combo"].config(state=("normal" if entry["item"].get("search") else "readonly")
+                             if usable else "disabled")
+        lbl.config(foreground=FG_ACTIVE if entry["active"]
+                   else item.get("color", FG_TEXT))
         return
 
     if kind == "level":
@@ -8344,12 +10210,13 @@ def apply_enc_state(entry):
     btn = entry["btn"]
     if kind == "shot":
         btn.config(text="启用", state="normal" if linked else "disabled")
-        lbl.config(foreground=FG_TEXT)
+        lbl.config(foreground=item.get("color", FG_TEXT))
         return
 
     btn.config(text="关闭" if entry["active"] else "开启",
                state="normal" if linked else "disabled")
-    lbl.config(foreground=FG_ACTIVE if entry["active"] else FG_TEXT)
+    lbl.config(foreground=FG_ACTIVE if entry["active"]
+               else item.get("color", FG_TEXT))
 
 def enc_make_row(parent, item):
     """造一行，按 type 决定右边是按钮、下拉还是输入框+按钮"""
@@ -8358,7 +10225,8 @@ def enc_make_row(parent, item):
     row = tk.Frame(parent, bg=BG_WIN)
     row.pack(fill="x", pady=1)
 
-    lbl = tk.Label(row, text=item["name"], bg=BG_WIN, fg=FG_TEXT,
+    lbl = tk.Label(row, text=item["name"], bg=BG_WIN,
+                   fg=item.get("color", FG_TEXT),
                    font=FONT_UI, anchor="w")
     lbl.pack(side=tk.LEFT)
 
@@ -8373,10 +10241,13 @@ def enc_make_row(parent, item):
              "num": None, "active": False, "job": None}
 
     if kind in ("select", "seq"):
-        combo = ttk.Combobox(row, values=[n for n, _ in item["options"]],
-                             state="disabled", width=8)
+        names = [n for n, _ in item["options"]]
+        combo = ttk.Combobox(row, values=names, state="disabled",
+                             width=item.get("width", 8), height=24)
         combo.pack(side=tk.RIGHT)
         combo.bind("<<ComboboxSelected>>", lambda e: on_enc_select(entry))
+        if item.get("search"):
+            ENC_SEARCH.append((combo, names))
         entry["combo"] = combo
 
     elif kind == "level":
@@ -8400,13 +10271,43 @@ def enc_make_row(parent, item):
     ENC_ROWS.append(entry)
     return entry
 
+def enc_place_grid(parent, items, cols=3):
+    """把遭遇条目按列竖排（先填满一列再换列），行数自动算，不会丢条目"""
+    box = tk.Frame(parent, bg=BG_WIN)
+    box.pack(fill="x", padx=8, pady=(2, 4))
+    for _c in range(cols):
+        box.columnconfigure(_c, weight=1, uniform="encg")
+
+    rows = max(1, -(-len(items) // cols))
+    for i, it in enumerate(items):
+        col = i // rows
+        if col >= cols:
+            break
+        r = i % rows
+        if it is None:          # 占位：只占格子不建行（用于留白对齐）
+            continue
+        padx = ((0, 10) if col == 0
+                else ((10, 0) if col == cols - 1 else (5, 5)))
+        cell = tk.Frame(box, bg=BG_WIN)
+        cell.grid(row=r, column=col, sticky="ew", padx=padx, pady=1)
+        enc_make_row(cell, it)
+    return box
+
 def on_enc_click(entry):
     threading.Thread(target=enc_do, args=(entry,), daemon=True).start()
 
 def on_enc_select(entry):
     kind = entry["item"].get("type", "toggle")
-    target = enc_do_seq if kind == "seq" else enc_do_select
-    threading.Thread(target=target, args=(entry,), daemon=True).start()
+    combo = entry["combo"]
+    # 关键：在主线程把选择结果取下来。
+    # make_searchable 会在同一个 <ComboboxSelected> 事件里还原完整列表，
+    # 那时 current()/get() 会短暂变空，后台线程再去读就会读到空值（表现为「选了没反应」）。
+    txt = combo.get()
+    idx = combo.current()
+    if kind == "seq":
+        threading.Thread(target=enc_do_seq, args=(entry, idx), daemon=True).start()
+    else:
+        threading.Thread(target=enc_do_select, args=(entry, txt), daemon=True).start()
 
 def on_enc_level(entry):
     threading.Thread(target=enc_do_level, args=(entry,), daemon=True).start()
@@ -8414,19 +10315,20 @@ def on_enc_level(entry):
 def enc_write_raw(entry, hexstr):
     """按字节序列原样写入（不转小端），用于连续多字节"""
     item = entry["item"]
-    addr = get_final_address(item["expr"])
+    addr = get_final_address(enc_expr(item))
     if addr is None:
         return False
     return send_tcp(f"pokeAbsolute 0x{addr:X} 0x{hexstr}", expect_reply=False) == "SUCCESS"
 
-def enc_do_seq(entry):
+def enc_do_seq(entry, idx=None):
     """连续 N 字节统一写成同一个值；选「默认」= 写回原始字节"""
     if switch_socket is None:
-        messagebox.showwarning("提示", "请先连接 Switch！")
+        ui_warn("提示", "请先连接 Switch！")
         return
 
     item = entry["item"]
-    idx = entry["combo"].current()
+    if idx is None:
+        idx = entry["combo"].current()
     if idx < 0:
         return
 
@@ -8453,17 +10355,27 @@ def enc_do_seq(entry):
                       fg="green" if entry["active"] else FG_DIM)
 
 
-def enc_do_select(entry):
+def enc_do_select(entry, txt=None):
     """下拉选完就写；选「默认」等于关闭"""
     if switch_socket is None:
         entry["label"].config(foreground=FG_TEXT)
         return
 
     item = entry["item"]
-    idx = entry["combo"].current()
+    # 按文本反查选项下标：可搜索下拉会把列表筛短，current() 会不可靠
+    if txt is None:
+        txt = entry["combo"].get()
+    idx = next((i for i, (n, _) in enumerate(item["options"]) if n == txt), -1)
+    if idx < 0:
+        idx = entry["combo"].current()
     if idx < 0:
         return
     name, value = item["options"][idx]
+    if value is None:            # 「无」：不写任何数值，只解除选择
+        entry["active"] = False
+        apply_enc_state(entry)
+        lbl_status.config(text=f"{item['name']} → {name}（不修改数值）", fg=FG_DIM)
+        return
     t0 = time.perf_counter()
 
     if not enc_write(entry, value):
@@ -8479,7 +10391,7 @@ def enc_do_select(entry):
 def enc_do_level(entry):
     """输入 0 = 恢复默认 1C29；输入 1~100 = 写 21XX；已开启时点关闭也恢复默认"""
     if switch_socket is None:
-        messagebox.showwarning("提示", "请先连接 Switch！")
+        ui_warn("提示", "请先连接 Switch！")
         return
 
     item = entry["item"]
@@ -8520,7 +10432,7 @@ def enc_do_level(entry):
 
 def enc_do(entry):
     if switch_socket is None:
-        messagebox.showwarning("提示", "请先连接 Switch！")
+        ui_warn("提示", "请先连接 Switch！")
         return
 
     item = entry["item"]
@@ -8569,7 +10481,7 @@ def enc_do(entry):
 def lock_write_once(index):
     """把功能的所有地址写一遍，全部成功才返回 True"""
     plan = []
-    for p in FEATURES[index]["patches"]:
+    for p in active_patches(FEATURES[index]):
         addr = get_final_address(p["expr"])
         if addr is None:
             return False
@@ -8582,7 +10494,7 @@ def lock_write_once(index):
 def lock_loop(index, stop_event):
     """开启期间每隔 LOCK_INTERVAL 秒回写一次，被游戏改掉也会立刻锁回来"""
     while not stop_event.is_set():
-        for p in FEATURES[index]["patches"]:
+        for p in active_patches(FEATURES[index]):
             addr = get_final_address(p["expr"])
             if addr is not None:
                 poke_hex(addr, p["on"], p.get("size"))
@@ -8602,6 +10514,7 @@ def stop_all_locks():
     enc_stop_all()
     lock_stop_all()
     battle_stop_all()
+    starter_stop_all_locks()        # 御三家两个开关的回写
 
 def toggle_lock(index, t0=None):
     if t0 is None:
@@ -8632,16 +10545,17 @@ def toggle_lock(index, t0=None):
 # （名字, key, 是否需要先解密）
 TAB_DEFS = [
     ("基础功能", "base", False),
+    ("遭遇功能", "enc", False),
     ("对战功能", "battle", True),
     ("解密功能", "decrypt", True),
     ("背包修改", "bag", True),
     ("精灵事件", "event", True),
     ("精灵修改", "pokemon", True),
-    ("E+卡复刻（日版专属）", "ecard", True),
+    ("E+卡复刻", "ecard", True),
 ]
 TAB_LABELS = {}
 TAB_PAGES = {}           # 在布局段填充
-TAB_MIN_WIDTH = {"bag": 550, "battle": 650, "pokemon": 900}   # 背包页 550、对战页 650，其余页保持 600
+TAB_MIN_WIDTH = {"bag": 550, "battle": 650, "pokemon": 900, "decrypt": 700, "enc": 470}   # 背包 550、对战 650、解密 700、遭遇 470，其余页保持 600
 current_tab = {"key": "base"}
 
 def refresh_tab_bar():
@@ -9051,6 +10965,16 @@ def lock_apply_state(entry):
                         state="normal" if switch_socket else "disabled")
     entry["label"].config(foreground=FG_ACTIVE if on else FG_TEXT)
 
+def resolve_item_patches(item):
+    """把带 ver_expr 的条目换成当前版本对应的表达式（没写的原样返回）"""
+    out = []
+    for expr, val, size in item["patches"]:
+        ve = item.get("ver_expr")
+        if ve:
+            expr = ve["lg" if is_leafgreen() else "fr"]
+        out.append((expr, val, size))
+    return out
+
 def lock_do(entry):
     """开启：写一次后持续回写；关闭：只停线程，不改内存"""
     if switch_socket is None:
@@ -9069,7 +10993,7 @@ def lock_do(entry):
 
     t0 = time.perf_counter()
     plan = []
-    for expr, val, size in item["patches"]:
+    for expr, val, size in resolve_item_patches(item):
         addr = get_final_address(expr)
         if addr is None:
             lbl_status.config(text=f"寻址失败：{name}", fg="red")
@@ -9092,7 +11016,7 @@ def lock_do(entry):
 def lock_loop_entry(entry, ev):
     item = entry["item"]
     while not ev.is_set():
-        for expr, val, size in item["patches"]:
+        for expr, val, size in resolve_item_patches(item):
             addr = get_final_address(expr)
             if addr is not None:
                 poke_hex(addr, val, size)
@@ -10029,7 +11953,90 @@ def party_export(i):
             f.write(raw)
         lbl_status.config(text=f"已导出 {path}", fg=DECRYPT_GREEN)
     except Exception as e:
-        messagebox.showerror("导出失败", str(e))
+        ui_error("导出失败", str(e))
+
+
+def center_over_root(win, w=None, h=None):
+    """把子窗口摆到主窗口正中间；超出屏幕就往回收"""
+    root.update_idletasks()
+    if w is None:
+        w = win.winfo_reqwidth()
+    if h is None:
+        h = win.winfo_reqheight()
+    x = root.winfo_rootx() + (root.winfo_width() - w) // 2
+    y = root.winfo_rooty() + (root.winfo_height() - h) // 2
+    sw, sh = root.winfo_screenwidth(), root.winfo_screenheight()
+    x = max(0, min(x, sw - w))
+    y = max(0, min(y, sh - h))
+    win.geometry("%dx%d+%d+%d" % (w, h, x, y))
+
+
+_UI_THREAD = threading.main_thread()
+
+
+def _ui_dialog(title, text, ask=False):
+    """自绘模态对话框：居中于主窗口，按 Esc 取消 / 回车确定"""
+    win = tk.Toplevel(root)
+    win.title(title)
+    win.configure(bg=BG_WIN)
+    win.transient(root)
+    win.withdraw()
+    win.resizable(False, False)
+
+    tk.Label(win, text=text, bg=BG_WIN, fg=FG_TEXT, font=FONT_UI,
+             justify="left", anchor="w", wraplength=360).pack(
+        padx=18, pady=(14, 10))
+
+    row = tk.Frame(win, bg=BG_WIN)
+    row.pack(pady=(0, 12))
+    box = {"ok": False}
+
+    def do_ok(event=None):
+        box["ok"] = True
+        win.destroy()
+
+    def do_cancel(event=None):
+        win.destroy()
+
+    ttk.Button(row, text="确定", width=8, style="Compact.TButton",
+               command=do_ok).pack(side=tk.LEFT, padx=4)
+    if ask:
+        ttk.Button(row, text="取消", width=8, style="Compact.TButton",
+                   command=do_cancel).pack(side=tk.LEFT, padx=4)
+
+    win.bind("<Return>", do_ok)
+    win.bind("<Escape>", do_cancel)
+    win.update_idletasks()
+    center_over_root(win)
+    win.deiconify()
+    win.grab_set()
+    win.wait_window()
+    return box["ok"]
+
+
+def _ui_call(fn):
+    if threading.current_thread() is _UI_THREAD:
+        fn()
+    else:
+        root.after(0, fn)
+
+
+def ui_info(title, text):
+    _ui_call(lambda: _ui_dialog(title, text))
+
+
+def ui_warn(title, text):
+    _ui_call(lambda: _ui_dialog(title, text))
+
+
+def ui_error(title, text):
+    _ui_call(lambda: _ui_dialog(title, text))
+
+
+def ui_ask(title, text):
+    if threading.current_thread() is not _UI_THREAD:
+        return messagebox.askyesno(title, text)
+    return _ui_dialog(title, text, ask=True)
 
 
 def open_party_window():
@@ -10045,6 +12052,7 @@ def open_party_window():
     win.configure(bg=BG_WIN)
     win.transient(root)
     apply_icon(win)
+    win.withdraw()
 
     body = tk.Frame(win, bg=BG_WIN)
     body.pack(fill="both", expand=True, padx=8, pady=8)
@@ -10136,15 +12144,13 @@ def open_party_window():
     win.protocol("WM_DELETE_WINDOW", on_close)
     PARTY_UI["win"] = win
 
-    # 按内容算高度，窗口不留空白
+    # 按内容算高度，摆到主窗口中间
     win.update_idletasks()
     w = 750
     h = max(200, win.winfo_reqheight())
-    root.update_idletasks()
-    x = root.winfo_rootx() + max(0, (root.winfo_width() - w) // 2)
-    y = root.winfo_rooty() + 40
-    win.geometry(f"{w}x{h}+{x}+{y}")
+    center_over_root(win, w, h)
     win.resizable(False, False)
+    win.deiconify()
 
     # 打开即读取
     threading.Thread(target=party_read, daemon=True).start()
@@ -10372,8 +12378,7 @@ def box_show_cell(i, ek):
         cell["img"] = None
         return
     sid = UNOWN_IDS[info["form"]] if (info["sid"] == 201 and 0 <= info["form"] < len(UNOWN_IDS)) else info["sid"]
-    suffix = ("_1" if (info["sid"] == 410 and info.get("game") == 5)
-              else "")
+    suffix = "_1" if (info["sid"] == 410 and is_leafgreen()) else ""
     icon = party_sprite(sid, info["shiny"], 64, suffix)
     if icon is None and suffix:
         icon = party_sprite(sid, info["shiny"], 64)
@@ -10470,8 +12475,7 @@ def ed_refresh_sprite():
         if 0 <= f < len(UNOWN_IDS):
             sid = UNOWN_IDS[f]
     shiny = is_shiny(ed_pid_now(), ed_otid_now())
-    game = GAME_CHOICES[max(0, w["game"].current())][0]
-    suffix = "_1" if (sid == 410 and game == 5) else ""
+    suffix = "_1" if (sid == 410 and is_leafgreen()) else ""
     img = party_sprite(sid, shiny, 64, suffix)
     if img is None and suffix:
         img = party_sprite(sid, shiny, 64)
@@ -11009,7 +13013,7 @@ def box_write_to_slot(i, ask=True):
 
     plain = box_build_from_editor()
     if plain is None:
-        messagebox.showwarning("提示", "左边还没有载入宝可梦（右键格子 → 读取到编辑器）")
+        ui_warn("提示", "左边还没有载入宝可梦（右键格子 → 读取到编辑器）")
         return
 
     info = box_summary(plain)
@@ -11017,7 +13021,7 @@ def box_write_to_slot(i, ask=True):
     if target and ask:
         tinfo = box_summary(target)
         if not tinfo["empty"]:
-            if not messagebox.askyesno(
+            if not ui_ask(
                     "覆盖确认",
                     f"第 {i + 1} 格已有：{tinfo['name']} Lv.{tinfo['level']}\n"
                     f"确定覆盖成 {info['name']} 吗？"):
@@ -11061,8 +13065,8 @@ def box_clear_slot(i):
     if info["empty"]:
         lbl_status.config(text=f"第 {i + 1} 格本来就是空的", fg=FG_DIM)
         return
-    if not messagebox.askyesno("删除确认",
-                               f"确定删除第 {i + 1} 格的 {info['name']} 吗？"):
+    if not ui_ask("删除确认",
+                  f"确定删除第 {i + 1} 格的 {info['name']} 吗？"):
         return
 
     base = box_current_base()
@@ -11084,10 +13088,10 @@ def load_pk3_path(path):
     try:
         data = open(path, "rb").read()
     except Exception as e:
-        messagebox.showerror("导入失败", str(e))
+        ui_error("导入失败", str(e))
         return False
     if len(data) < 0x50:
-        messagebox.showerror("导入失败", f"文件只有 {len(data)} 字节")
+        ui_error("导入失败", f"文件只有 {len(data)} 字节")
         return False
 
     plain = bytes(data[:0x50])
@@ -11131,7 +13135,7 @@ def box_export(i):
             f.write(raw)
         lbl_status.config(text=f"已导出 {path}", fg=DECRYPT_GREEN)
     except Exception as e:
-        messagebox.showerror("导出失败", str(e))
+        ui_error("导出失败", str(e))
 
 
 def box_apply_state():
@@ -11619,12 +13623,36 @@ def slot_payout_send(row):
     lbl_status.config(text=f"赔付 已发送 {val}（{cost:.1f}ms）", fg=DECRYPT_GREEN)
 
 # ---------- 图鉴编辑弹窗 ----------
+_DEX_ICONS = {}
+
+
+def dex_icon(num):
+    """全国图鉴号 -> 32×32 小图标（image/pmicon，按内部种族号命名）"""
+    key = (num, is_leafgreen())
+    if key in _DEX_ICONS:
+        return _DEX_ICONS[key]
+    internal = _NAT3_TO_INT.get(num, num)
+    fname = f"{internal}.png"
+    if internal == 410 and is_leafgreen():
+        fname = "410_1.png"
+    img = None
+    for folder in ("image/pmicon", "image/img/pmicon"):
+        path = os.path.join(BASE_DIR, *folder.split("/"), fname)
+        if os.path.exists(path):
+            img = load_icon_exact(path, 32)
+            if img is not None:
+                break
+    _DEX_ICONS[key] = img
+    return img
+
+
 def open_dex_editor():
     """单列显示 386 只，逐只打勾；滚轮浏览"""
     if switch_socket is None:
         lbl_status.config(text="请先连接 Switch", fg="red")
         return
 
+    read_game_info()          # 刷新 编号/版本/CRC（代欧奇希斯图标要用）
     caught = dex_read("caught")
     seen = dex_read("seen")
     if caught is None or seen is None:
@@ -11637,11 +13665,7 @@ def open_dex_editor():
     win.transient(root)
     win.grab_set()
 
-    w, h = 280, 420
-    root.update_idletasks()
-    x = root.winfo_rootx() + (root.winfo_width() - w) // 2
-    y = root.winfo_rooty() + max(0, (root.winfo_height() - h) // 4)
-    win.geometry(f"{w}x{h}+{max(x, 0)}+{max(y, 0)}")
+    center_over_root(win, 280, 420)
     win.resizable(False, False)
 
     seen_vars = [tk.BooleanVar(value=b) for b in dex_vars_from_bitmap(seen)]
@@ -11704,6 +13728,9 @@ def open_dex_editor():
     inner_item = canvas.create_window((0, 0), window=inner, anchor="nw")
     canvas.bind("<Configure>", lambda e: canvas.itemconfigure(inner_item, width=e.width))
     inner.columnconfigure(0, weight=1)
+    # 行是分批加的：内容高度一变就同步滚动区域，否则最后一批滚不到
+    inner.bind("<Configure>",
+              lambda e: canvas.configure(scrollregion=canvas.bbox("all")))
 
     def on_wheel(event):
         canvas.yview_scroll(int(-event.delta / 120), "units")
@@ -11718,19 +13745,22 @@ def open_dex_editor():
         end_sp = min(DEX_SPECIES_MAX, start_sp + 59)
         for sp in range(start_sp, end_sp + 1):
             i = sp - 1
+            tk.Label(inner, image=dex_icon(sp), bg=BG_WIN, bd=0, padx=0, pady=0
+                     ).grid(row=i, column=0, sticky="w", padx=(6, 2))
             tk.Label(inner, text=f"{sp:03d} {species_name(sp)}", bg=BG_WIN, fg=FG_TEXT,
-                     font=FONT_UI, anchor="w").grid(row=i, column=0, sticky="w",
-                                                    padx=(6, 4))
+                     font=FONT_UI, anchor="w").grid(row=i, column=1, sticky="w",
+                                                    padx=(2, 4))
             tk.Checkbutton(inner, text="见", variable=seen_vars[i], bg=BG_WIN,
                            font=FONT_UI, activebackground=BG_WIN, bd=0,
                            command=make_toggle("seen", seen_vars[i])
-                           ).grid(row=i, column=1, padx=(0, 2))
+                           ).grid(row=i, column=2, padx=(0, 2))
             tk.Checkbutton(inner, text="捕", variable=caught_vars[i], bg=BG_WIN,
                            font=FONT_UI, activebackground=BG_WIN, bd=0,
                            command=make_toggle("caught", caught_vars[i])
-                           ).grid(row=i, column=2, padx=(0, 6))
+                           ).grid(row=i, column=3, padx=(0, 6))
 
         build_state["next"] = end_sp + 1
+        inner.update_idletasks()
         canvas.configure(scrollregion=canvas.bbox("all"))
         if build_state["next"] <= DEX_SPECIES_MAX:
             win.after(1, build_rows)
@@ -11885,6 +13915,10 @@ def apply_decrypt_state():
         if entry["item"].get("requires"):
             apply_enc_state(entry)
 
+    if STARTER_TOGGLE_BTNS:
+        starter_toggle_sync_state()
+        set_toggles_enabled(switch_socket is not None)
+
     # 分页着色 + 解密页控件的可用性
     refresh_tab_bar()
     if "VALUE_WIDGETS" in globals():
@@ -11915,7 +13949,7 @@ def on_decrypt():
 
 def decrypt_run():
     if switch_socket is None:
-        messagebox.showwarning("提示", "请先连接 Switch！")
+        ui_warn("提示", "请先连接 Switch！")
         return
 
     t0 = time.perf_counter()
@@ -11936,20 +13970,39 @@ def decrypt_run():
     apply_decrypt_state()
     cost = (time.perf_counter() - t0) * 1000
     lbl_status.config(text=f"解密完成（{cost:.1f}ms），请保存记录后按 ABXY 重启游戏", fg="green")
-    messagebox.showinfo("解密", "解密完成，请保存好记录\n按下ABXY重启游戏生效")
+    ui_info("解密", "解密完成，请保存好记录\n按下ABXY重启游戏生效")
 
 # ---------- 连接控制 ----------
 def connect_switch():
+    """点「连接」只负责起线程：网络往返全在后台，界面不会假死"""
+    if connecting["on"]:
+        return                      # 避免连点开出两条连接
+    connecting["on"] = True
+    ip = ip_entry.get().strip()     # 在主线程取完再传进去
+    lbl_status.config(text="正在连接…", fg=FG_DIM)
+    btn_conn.config(state="disabled")
+    threading.Thread(target=connect_worker, args=(ip,), daemon=True).start()
+
+def connect_worker(ip):
+    """线程入口：无论中间出什么异常，都要把「连接中」标记和按钮状态恢复"""
+    try:
+        _connect_body(ip)
+    except Exception as e:
+        lbl_status.config(text=f"连接出错：{e}", fg="red")
+    finally:
+        connecting["on"] = False
+        if switch_socket is None:
+            try:
+                btn_conn.config(state="normal")
+                btn_disconn.config(state="disabled")
+            except Exception:
+                pass
+
+def _connect_body(ip):
     global switch_socket, main_base
-    ip = ip_entry.get().strip()
     save_ip(ip)
 
     stop_all_locks()   # 重连前先停掉所有锁定线程
-
-    # 先给个反馈：连接过程是阻塞的，不给提示会像"点了没反应"
-    lbl_status.config(text="正在连接…", fg=FG_DIM)
-    btn_conn.config(state="disabled")
-    root.update_idletasks()
 
     t_conn = time.perf_counter()
 
@@ -11966,15 +14019,18 @@ def connect_switch():
         switch_socket.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
     except Exception as e:
         switch_socket = None
+        connecting["on"] = False
         btn_conn.config(state="normal")
         lbl_status.config(text=f"连接失败：{e}", fg="red")
         return
 
     # 关键顺序：先把 sys-botbase 的 50ms 主循环休眠降下来。
     # 必须放在第一条查询之前，否则后面每条命令都还要多等 50ms。
-    send_config(f"configure mainLoopSleepTime {MAIN_LOOP_SLEEP_MS}", timeout=0.12)
+    send_config(f"configure mainLoopSleepTime {MAIN_LOOP_SLEEP_MS}", timeout=0.08)
 
+    t_rtt = time.perf_counter()
     raw_main = send_tcp("getMainNsoBase")
+    rtt_ms = (time.perf_counter() - t_rtt) * 1000
     if raw_main and not raw_main.startswith("ERROR"):
         main_base = int(raw_main[-12:], 16)
         lbl_main.config(text=f"0x{main_base:X}")
@@ -11991,10 +14047,7 @@ def connect_switch():
     # 试一下能不能让 Switch 自己走指针链（成功则每条操作少两个往返）
     probe_pointer_support()
 
-    # 量一下真实往返延迟，方便你对比调优前后
-    t0 = time.perf_counter()
-    read_raw(main_base, 4)
-    rtt_ms = (time.perf_counter() - t0) * 1000
+    # 往返延迟：直接拿刚才那条命令的实际耗时，不再多发一次探测
     connect_ms = (time.perf_counter() - t_conn) * 1000
 
     btn_conn.config(state="disabled")
@@ -12019,7 +14072,8 @@ def connect_switch():
     for entry in ENC_ROWS:
         entry["active"] = False
         apply_enc_state(entry)
-        
+
+    connecting["on"] = False
     lbl_status.config(text=f"已连接（{connect_ms:.0f}ms，往返 {rtt_ms:.1f}ms，指针命令 {'开' if pointer_ok else '关'}）", fg="green")
 
 def disconnect_switch():
@@ -12052,6 +14106,15 @@ def disconnect_switch():
         entry["active"] = False
         apply_enc_state(entry)
     teleport_set_current(None)   # 清空“当前地区”
+    starter_stop_all_locks()          # 停回写，备份文件保留，重连后可还原
+    legend_stop_all()
+    if LEGEND_UI.get("win") is not None:
+        try:
+            LEGEND_UI["win"].destroy()
+        except Exception:
+            pass
+        LEGEND_UI["win"] = None
+    starter_toggle_sync_state()
     lbl_status.config(text="已断开连接", fg=FG_DIM)
 
 # ---------- 关于弹窗 ----------
@@ -12126,10 +14189,7 @@ def show_about(event=None):
     w = win.winfo_reqwidth()
     h = win.winfo_reqheight()
 
-    root.update_idletasks()
-    x = root.winfo_rootx() + (root.winfo_width() - w) // 2
-    y = root.winfo_rooty() + (root.winfo_height() - h) // 3
-    win.geometry(f"{w}x{h}+{max(x, 0)}+{max(y, 0)}")
+    center_over_root(win, w, h)
 
     win.deiconify()
     win.grab_set()
@@ -12158,11 +14218,12 @@ def build_menubar():
 _TOOLTIPS = []      # 存住引用，避免被回收
 
 def make_info_mark(parent, text, padx=(4, 0)):
-    """造一个 ⓘ 图标并挂上气泡提示"""
-    mark = tk.Label(parent, image=MARK_IMG_INFO, bg=BG_WIN, bd=0, cursor="hand2")
+    """造一个 ⓘ 图标并挂上气泡提示（全程序统一用这个样式）"""
+    normal, hot = MARK_IMG_INFO, MARK_IMG_HOVER
+    mark = tk.Label(parent, image=normal, bg=BG_WIN, bd=0, cursor="hand2")
     mark.pack(side=tk.LEFT, padx=padx)
-    mark.bind("<Enter>", lambda e, w=mark: w.config(image=MARK_IMG_HOVER))
-    mark.bind("<Leave>", lambda e, w=mark: w.config(image=MARK_IMG_INFO))
+    mark.bind("<Enter>", lambda e, w=mark: w.config(image=hot))
+    mark.bind("<Leave>", lambda e, w=mark: w.config(image=normal))
     _TOOLTIPS.append(Tooltip(mark, text))
     return mark
 
@@ -12400,6 +14461,7 @@ pages_host = tk.Frame(root, bg=BG_WIN)
 pages_host.pack(fill="both", expand=True)
 
 page_base = tk.Frame(pages_host, bg=BG_WIN)      # 基础功能（现有全部内容）
+page_enc = tk.Frame(pages_host, bg=BG_WIN)       # 遭遇功能
 page_battle = tk.Frame(pages_host, bg=BG_WIN)    # 对战功能
 page_decrypt = tk.Frame(pages_host, bg=BG_WIN)   # 解密功能
 page_bag = tk.Frame(pages_host, bg=BG_WIN)       # 背包修改
@@ -12408,14 +14470,15 @@ page_pokemon = tk.Frame(pages_host, bg=BG_WIN)   # 精灵修改
 page_ecard = tk.Frame(pages_host, bg=BG_WIN)     # E+ 卡复刻（日版专属）
 
 TAB_PAGES.update({
-    "base": page_base, "battle": page_battle, "decrypt": page_decrypt,
+    "base": page_base, "enc": page_enc, "battle": page_battle,
+    "decrypt": page_decrypt,
     "bag": page_bag, "event": page_event, "pokemon": page_pokemon,
     "ecard": page_ecard,
 })
 
 for _name, _key, _locked in TAB_DEFS:
     _t = tk.Label(tab_bar, text=_name, bg=BG_WIN, fg=FG_DIM, font=FONT_UI,
-                  padx=4, pady=3, cursor="hand2")
+                  padx=3, pady=3, cursor="hand2")
     _t.pack(side=tk.LEFT, padx=(0, 1))
     _t.bind("<Button-1>", lambda e, k=_key: switch_tab(k))
     TAB_LABELS[_key] = _t
@@ -12429,7 +14492,7 @@ inner_info.pack(fill="x", padx=10, pady=(2, 5))
 
 # 信息栏的上下行距：只改这一个数字
 INFO_ROW_PAD = 3
-INFO_COL_GAP = 20      # 左半（TID/BID）与右半（MAIN/HEAP）之间的横向间距
+INFO_COL_GAP = 34      # 左半（TID/BID）与右半（MAIN/HEAP）之间的横向间距
 
 # --- 左侧：TID / BID / MAIN / HEAP ---
 left_info = tk.Frame(inner_info, bg=BG_WIN)
@@ -12450,18 +14513,20 @@ def info_value(parent, row, col, width):
     return lbl
 
 info_caption(left_info, "TID:", 0, 0)
-lbl_tid = info_value(left_info, 0, 1, 16)
+lbl_tid = info_value(left_info, 0, 1, 18)
 lbl_tid.grid_configure(padx=(0, INFO_COL_GAP))
 
 info_caption(left_info, "BID:", 1, 0)
-lbl_bid = info_value(left_info, 1, 1, 16)
+lbl_bid = info_value(left_info, 1, 1, 18)
 lbl_bid.grid_configure(padx=(0, INFO_COL_GAP))
 
+# TID/BID 是 16 位十六进制，实测 116px；原来的 width=16（即 112px）会裁掉最后一个字符，
+# 所以给到 18 字符宽。MAIN/HEAP 整体靠 INFO_COL_GAP 往右推
 info_caption(left_info, "MAIN:", 0, 2)
-lbl_main = info_value(left_info, 0, 3, 13)
+lbl_main = info_value(left_info, 0, 3, 16)
 
 info_caption(left_info, "HEAP:", 1, 2)
-lbl_heap = info_value(left_info, 1, 3, 13)
+lbl_heap = info_value(left_info, 1, 3, 16)
 
 # --- 右侧：编号 / 版本 / CRC 横排 ---
 right_info = tk.Frame(inner_info, bg=BG_WIN)
@@ -12546,9 +14611,10 @@ for _n, _v in TELEPORT_LIST:
     tp_count[_n] = tp_count.get(_n, 0) + 1
 TP_DISPLAY = [f"{n}（{v}）" if tp_count[n] > 1 else n for n, v in TELEPORT_LIST]
 
-tp_combo = ttk.Combobox(tp_row, values=TP_DISPLAY, state="readonly", height=20)
+tp_combo = ttk.Combobox(tp_row, values=TP_DISPLAY, state="normal", height=20)
 tp_combo.pack(side=tk.LEFT, fill="x", expand=True)
 tp_combo.bind("<<ComboboxSelected>>", on_teleport_select)
+tp_combo.bind("<Return>", on_tp_enter)
 
 btn_tp = ttk.Button(tp_row, text="启用", width=6, state="disabled",
                     style="Compact.TButton", command=on_tp_click)
@@ -12614,49 +14680,34 @@ btn_free.pack(side=tk.RIGHT)
 free_lbl = tk.Label(shop_row, text="免费购物", bg=BG_WIN, fg=FG_TEXT, font=FONT_UI)
 free_lbl.pack(side=tk.RIGHT, padx=(0, 6))
 
-# [区域 6] 遭遇定制
-frame_enc = make_group(page_base, "遭遇定制")
-frame_enc.pack(fill="x", padx=PAD_X, pady=(0, 4))
+# [区域 6] 遭遇功能页：遭遇定制 + 洞窟遭遇
+frame_enc = make_group(page_enc, "遭遇定制")
+frame_enc.pack(fill="x", padx=PAD_X, pady=(4, 4))
+# 捕获/钓鱼 4 项：两列
+enc_place_grid(frame_enc.inner, ENCOUNTER_FEATURES, 2)
+# 全局遭遇 5 项：三列
+# 需求：LV 和「遭遇种族」同一行（中列下面一格）；性格/性别在右列，性别在上、性格在下
+_gen = ENCOUNTER_TABS[0]["items"]
+_by_name = {it["name"]: it for it in _gen}
+_order = ["闪光", "遭遇种族", None, "LV", "性别", "性格"]
+_cells = [_by_name[_n] if _n else None for _n in _order if (_n is None or _n in _by_name)]
+# 以后新加的条目接在后面，不会因为没写进 _order 而丢失
+_cells += [it for it in _gen if it["name"] not in _order]
+enc_place_grid(frame_enc.inner, _cells, 3)
 
-enc_box = tk.Frame(frame_enc.inner, bg=BG_WIN)
-enc_box.pack(fill="x", padx=8, pady=(1, 3))
-enc_box.columnconfigure(0, weight=1, uniform="enc")
-enc_box.columnconfigure(1, weight=1, uniform="enc")
+frame_cave = make_group(page_enc, "洞窟遭遇")
+frame_cave.pack(fill="x", padx=PAD_X, pady=(0, 4))
 
-for i, item in enumerate(ENCOUNTER_FEATURES):
-    col = 0 if i < ENC_SPLIT else 1
-    r = i if col == 0 else i - ENC_SPLIT
+# 说明：石室那 7 项改的是未知图腾的样子（每个石室 12 个位置，对应 27 种形态）
+tk.Label(frame_cave.inner, text="可对所在石室自定义未知图腾的形态",
+         bg=BG_WIN, fg=FG_HINT, font=FONT_UI,
+         anchor="center", justify="center").pack(fill="x", padx=10, pady=(0, 2))
 
-    enc_cell = tk.Frame(enc_box, bg=BG_WIN)
-    enc_cell.grid(row=r, column=col, sticky="ew",
-                  padx=(0, 10) if col == 0 else (10, 0), pady=1)
-
-    enc_make_row(enc_cell, item)
-
-# 排版：去掉分组标题，三列 × 四行，按顺序铺功能
-# 第一列：全局遭遇的 4 项；后两列：7 个石室 + 变幻洞窟
-ENC_ROWS_PER_COL = 4
-
-tabs_row = tk.Frame(frame_enc.inner, bg=BG_WIN)
-tabs_row.pack(fill="x", padx=8, pady=(4, 5))
-for _c in range(3):
-    tabs_row.columnconfigure(_c, weight=1, uniform="enc3")
-
-_flat = []
-for _tab in ENCOUNTER_TABS:
-    _flat.extend(_tab["items"])
-
-for _i, _item in enumerate(_flat):
-    _col = _i // ENC_ROWS_PER_COL
-    if _col > 2:               # 最多三列，超出的不显示
-        break
-    _r = _i % ENC_ROWS_PER_COL
-
-    _cell = tk.Frame(tabs_row, bg=BG_WIN)
-    _cell.grid(row=_r, column=_col, sticky="ew",
-               padx=(0, 8) if _col == 0 else ((8, 0) if _col == 2 else (4, 4)),
-               pady=1)
-    enc_make_row(_cell, _item)
+# 7 个石室 + 变幻洞窟
+_cave_items = []
+for _tab in ENCOUNTER_TABS[1:]:
+    _cave_items.extend(_tab["items"])
+enc_place_grid(frame_cave.inner, _cave_items, 2)
 
 # [区域 7] 玩家信息（其他功能上方）
 frame_player = make_group(page_decrypt, "玩家信息")
@@ -12759,7 +14810,7 @@ DEX_BUTTONS = []
 # ---- 两列排版：每列 5 行 ----
 GRID_COLS = 2
 PER_COL = 5
-LABEL_W = 108        # 标签列最小宽（容得下最长名字）
+LABEL_W = 120        # 标签列最小宽（「对战搜寻器无限使用」实测 108px，留余量）
 BTN_W = 6            # 与基础功能页的按钮同宽
 
 OTHER_ORDER = [
@@ -12795,12 +14846,10 @@ def other_cell(label_text):
     cell.columnconfigure(0, minsize=LABEL_W)   # 标签列最小宽
     cell.columnconfigure(1, weight=1)         # 多余空间给标签列，控件被推到右边
 
-    lbl_box = tk.Frame(cell, bg=BG_WIN, width=LABEL_W, height=22)
-    lbl_box.grid(row=0, column=0, sticky="w")
-    lbl_box.pack_propagate(False)
-    lbl = tk.Label(lbl_box, text=label_text, bg=BG_WIN, fg=FG_TEXT,
+    # 标签不固定宽度：按文字自然宽度，再用列的 minsize 保证对齐，长名字不会被截
+    lbl = tk.Label(cell, text=label_text, bg=BG_WIN, fg=FG_TEXT,
                    font=FONT_UI, anchor="w")
-    lbl.pack(fill="both")
+    lbl.grid(row=0, column=0, sticky="w")
 
     ctrl = tk.Frame(cell, bg=BG_WIN)
     ctrl.grid(row=0, column=2, sticky="e")
@@ -12894,6 +14943,8 @@ for _bi, _bf in enumerate(BREED_FEATURES):
                           style="Compact.TButton")
         _item = {"name": _bf["name"],
                  "patches": [(_bf["expr"], _bf["value"], _bf.get("size", 1))]}
+        if _bf.get("ver_expr"):
+            _item["ver_expr"] = _bf["ver_expr"]
         _entry = {"item": _item, "label": _lbl, "btn": _btn, "job": None}
         _btn.config(command=lambda e=_entry: threading.Thread(target=lock_do, args=(e,), daemon=True).start())
         LOCK_ROWS.append(_entry)
@@ -13392,6 +15443,15 @@ for _c, _cv in ((_species, SPECIES_LABELS),
 for _c in _moves:
     make_searchable(_c, MOVE_VALUES)
 
+# 传送门的下拉也支持输入搜索（条目多，找地点靠打字快）
+make_searchable(tp_combo, TP_DISPLAY)
+
+# 遭遇定制里的可搜索下拉（如「遭遇种族」386 项）在这里统一接上：
+# 因为它们的行是前面建的，那时 make_searchable 还没定义
+for _ec, _ev in ENC_SEARCH:
+    make_searchable(_ec, _ev)
+ENC_SEARCH.clear()
+
 _species.bind("<<ComboboxSelected>>", lambda e: ed_species_changed(), add="+")
 _ling.bind("<<ComboboxSelected>>", lambda e: ed_lang_changed())
 _form.bind("<<ComboboxSelected>>", lambda e: ed_refresh_sprite())
@@ -13512,14 +15572,101 @@ box_log_write([("dim", "右键箱子格子 →「读取」，这里显示合法�
 tk.Label(page_ecard, text="E+卡复刻（日版专属）：待添加功能", bg=BG_WIN,
          fg=FG_DIM, font=FONT_UI).pack(pady=40)
 
-# 精灵事件页：图鉴编辑（一个按钮）
-frame_event_dex = make_group(page_event, "图鉴")
-frame_event_dex.pack(fill="x", padx=PAD_X, pady=(4, 4))
+# 精灵事件页：顶部右侧按钮（与对战页「训练家队伍」同一摆法）
+_event_top = tk.Frame(page_event, bg=BG_WIN)
+_event_top.pack(fill="x", padx=PAD_X, pady=(4, 0))
 
-_b_edit = ttk.Button(frame_event_dex.inner, text="图鉴编辑", width=10, state="disabled",
+_b_legend = ttk.Button(_event_top, text="传说圣兽", width=10, state="disabled",
+                       style="Compact.TButton", command=open_legend)
+DEX_BUTTONS.append(_b_legend)
+
+_b_edit = ttk.Button(_event_top, text="图鉴编辑", width=10, state="disabled",
                      style="Compact.TButton", command=open_dex_editor)
-_b_edit.pack(pady=(5, 8))
 DEX_BUTTONS.append(_b_edit)
+
+# 右起：图鉴编辑 → 传说圣兽 → 传送门启用
+_b_edit.pack(side=tk.RIGHT)
+_b_legend.pack(side=tk.RIGHT, padx=(0, 6))
+
+# 同一行的传送门： 传送门 [下拉框] [启用] [图鉴编辑]
+btn_tp2 = ttk.Button(_event_top, text="启用", width=6, state="disabled",
+                     style="Compact.TButton", command=on_tp_click)
+btn_tp2.pack(side=tk.RIGHT, padx=(6, 6))
+DEX_BUTTONS.append(btn_tp2)
+
+tp_combo2 = ttk.Combobox(_event_top, values=TP_DISPLAY, state="normal",
+                         width=16, height=20)
+tp_combo2.pack(side=tk.RIGHT, fill="x", expand=True)
+tp_combo2.bind("<<ComboboxSelected>>", on_tp_select2)
+tp_combo2.bind("<Return>", on_tp_enter2)
+make_searchable(tp_combo2, TP_DISPLAY)
+
+tk.Label(_event_top, text="传送门", bg=BG_WIN, fg=FG_TEXT,
+         font=FONT_UI).pack(side=tk.RIGHT, padx=(0, 6))
+
+# 精灵事件页：御三家（选哪个就拿哪个，写 2 字节）
+frame_starter = make_group(page_event, "初始御三家功能")
+frame_starter.pack(fill="x", padx=PAD_X, pady=(4, 4))
+
+_starter_box = tk.Frame(frame_starter.inner, bg=BG_WIN)
+_starter_box.pack(fill="x", padx=10, pady=(3, 4))
+for _c in range(3):
+    _starter_box.columnconfigure(_c, weight=1, uniform="starter")
+
+# 第 1 列：御三家选择（可搜索下拉）
+_c1 = tk.Frame(_starter_box, bg=BG_WIN)
+_c1.grid(row=0, column=0, sticky="ew", padx=(0, 8))
+
+lbl_starter_bag = tk.Label(_c1, text="御三家选择", bg=BG_WIN, fg=FG_TEXT,
+                           font=FONT_UI, anchor="w")
+lbl_starter_bag.pack(side=tk.LEFT)
+make_info_mark(_c1, STARTER_ITEM["hint"], padx=(4, 0))
+
+_scombo = ttk.Combobox(_c1, values=[n for n, _ in STARTER_OPTIONS],
+                       state="disabled", width=9, height=24)
+_scombo.pack(side=tk.RIGHT)
+
+_starter_row = {"item": STARTER_ITEM, "label": lbl_starter_bag, "btn": None,
+                "combo": _scombo, "num": None, "active": False, "job": None}
+_scombo.bind("<<ComboboxSelected>>", lambda e: on_enc_select(_starter_row))
+ENC_ROWS.append(_starter_row)
+make_searchable(_scombo, [n for n, _ in STARTER_OPTIONS])
+
+# 第 2、3 列：恢复桌面精灵球 / 无限拿御三家
+add_toggle_cells(_starter_box, STARTER_TOGGLES, 3, start=1)
+
+# ---------------- 化石相关 ----------------
+frame_fossil = make_group(page_event, "化石相关")
+frame_fossil.pack(fill="x", padx=PAD_X, pady=(0, 4))
+
+_fossil_box = tk.Frame(frame_fossil.inner, bg=BG_WIN)
+_fossil_box.pack(fill="x", padx=10, pady=(3, 4))
+for _c in range(2):
+    _fossil_box.columnconfigure(_c, weight=1, uniform="fossil")
+
+add_toggle_cells(_fossil_box, FOSSIL_TOGGLES, 2, by_column=True)   # 月见山一列、琥珀一列
+
+# ---------------- 精灵再战 ----------------
+frame_sprite = make_group(page_event, "精灵再战")
+frame_sprite.pack(fill="x", padx=PAD_X, pady=(0, 4))
+
+_sprite_box = tk.Frame(frame_sprite.inner, bg=BG_WIN)
+_sprite_box.pack(fill="x", padx=10, pady=(3, 4))
+for _c in range(3):
+    _sprite_box.columnconfigure(_c, weight=1, uniform="sprite")
+
+add_toggle_cells(_sprite_box, SPRITE_TOGGLES, 3)
+
+# ---------------- 精灵获取 ----------------
+frame_acquire = make_group(page_event, "精灵获取")
+frame_acquire.pack(fill="x", padx=PAD_X, pady=(0, 4))
+
+_acquire_box = tk.Frame(frame_acquire.inner, bg=BG_WIN)
+_acquire_box.pack(fill="x", padx=10, pady=(3, 4))
+for _c in range(2):
+    _acquire_box.columnconfigure(_c, weight=1, uniform="acquire")
+
+add_toggle_cells(_acquire_box, ACQUIRE_TOGGLES, 2)
 
 # [区域 8] 状态栏
 lbl_status = tk.Label(root, text="Ready", bg=BG_WIN, fg=FG_DIM, font=FONT_UI, anchor="w")
