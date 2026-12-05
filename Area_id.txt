@@ -84,7 +84,7 @@ No.	Area_id	分列1	分列2	hex	JP_name	EN_name	CN_name
 83	1-77	1	77	4D01	ポケモンリーグ（ゴースト）	POKéMON LEAGUE(GHOST)	精灵联盟（幽灵）
 84	1-78	1	78	4E01	ポケモンリーグ（ドラゴン）	POKéMON LEAGUE(DRAGON)	精灵联盟（龙）
 85	1-79	1	79	4F01	ポケモンリーグ（相手）	POKéMON LEAGUE(RIVALS)	精灵联盟（对手）
-86	1-80	1	80	5001	ポケモンリーグ	POKéMON LEAGUE	精灵联盟
+86	1-80	1	80	5001	ポケモンリーグ 殿堂入り	POKéMON LEAGUE (Hall of Fame)	精灵联盟（名人堂内）
 87	1-81	1	81	5101	イワヤマトンネル　1F	ROCK TUNNEL 1F	岩山隧道 1F
 88	1-82	1	82	5201	イワヤマトンネル　B1F	ROCK TUNNEL B1F	岩山隧道 B1F
 89	1-83	1	83	5301	ふだごじま　1F	SEAFOAM ISLANDS 1F	双子岛 1F
