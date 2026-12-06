@@ -116,11 +116,17 @@ FEATURES = [
         ]
     },
     {
-        "name": "月亮伊布好感进化",
-        "expr": "[[main+041F8688]+4AD0]+45E4C", "off": "5F94", "on": "4F93"},
+        "name": "伊布进化太阳",
+        "type": "duo",
+        "expr": "[[main+041F8688]+4AD0]+45E4C",
+        "off": "5F94",
+        "options": [("亲密度>220", "5E84"), ("升级", "5E9A")]},
     {
-        "name": "太阳伊布好感进化",
-        "expr": "[[main+041F8688]+4AD0]+45E50", "off": "5F94", "on": "4F93"},
+        "name": "伊布进化月亮",
+        "type": "duo",
+        "expr": "[[main+041F8688]+4AD0]+45E50",
+        "off": "5F94",
+        "options": [("亲密度>220", "5E84"), ("升级", "5E9A")]},
     {
         "name": "免通讯进化",
         "patches": [
@@ -2956,6 +2962,22 @@ BATTLE_FOE = [
      "options": [("无", "00"), ("下雨", "01"), ("大雨", "02"),
                  ("沙尘暴", "08"), ("日光", "20"), ("冰雹", "80"),
                  ("全部", "FF")]},
+]
+
+# 对战页顶部那一行（和「训练家队伍」按钮同一行）
+# 抓训练家宝可梦：单点写 04 即可，不用锁；每次战斗都要点一次。
+#   注意：该位置若是 1C，战斗会卡死，所以只写 04、不要反复乱写。
+# 血条加速：0C03 关 / 0B03 开（两字节小端，照 xlsx 写法）
+BATTLE_TOP = [
+    {"name": "抓训练家宝可梦", "type": "shot", "verify": True,
+     "hint": "进入战斗后点击一次使用", "patches": [
+        ("[[main+041F8688]+49A0]+22AA8", "04", 1, "fr"),
+        ("[[main+041F8688]+49A0]+22B48", "04", 1, "lg")]},
+    {"name": "血条加速", "type": "toggle", "size": 2,
+     "hint": "高血量对战有效",
+     "on": "0B03", "off": "0C03",
+     "exprs_ver": [("[[main+041F8688]+4AD0]+4D3E4", "fr"),
+                   ("[[main+041F8688]+4AD0]+4DAAC", "lg")]},
 ]
 
 # ---------- 对战精灵信息 ----------
@@ -9357,8 +9379,8 @@ INFO_FIELDS = [
 ]
 
 for _f in FEATURES:
-    if _f.get("type") == "counter":
-        continue                      # 数值型没有开关值，不需要 patches
+    if _f.get("type") in ("counter", "duo"):
+        continue          # 数值型 / 二选一没有单一的 on-off，不需要 patches
     if "patches" not in _f:
         # 锁定型没有 off，用 .get 兜住
         _f["patches"] = [{"expr": _f["expr"], "on": _f["on"], "off": _f.get("off")}]
@@ -9386,6 +9408,8 @@ switch_socket = None
 main_base = 0
 feature_states = {}
 feature_labels = []     # 功能名称 Label，开启时改颜色用
+DUO_ACTIVE = {}         # duo 型（二选一）：index -> 当前选中的选项文字（None = 关闭）
+DUO_WIDGETS = {}        # duo 型：index -> {选项文字: 按钮}
 about_win = None
 info_labels = {}
 
@@ -9726,6 +9750,9 @@ def on_btn_click(index):
 # ---------- 按钮 / 名字的视觉状态 ----------
 def apply_feature_state(index):
     """按钮文字 = 下一步动作；名字变橙 = 当前已开启"""
+    if index in DUO_WIDGETS:
+        duo_apply_state(index)
+        return
     btn = feature_buttons.get(index)
     if btn is None:            # 数值型没有开/关状态
         return
@@ -9736,6 +9763,11 @@ def apply_feature_state(index):
 def set_row_enabled(index, enabled):
     """启用/禁用一整行（开关型或数值型都适用）"""
     state = "normal" if enabled else "disabled"
+    if index in DUO_WIDGETS:
+        if not enabled:
+            DUO_ACTIVE[index] = None
+        duo_apply_state(index)
+        return
     c = counter_widgets.get(index)
     if c is not None:
         c["minus"].config(state=state)
@@ -9746,6 +9778,65 @@ def set_row_enabled(index, enabled):
     btn = feature_buttons.get(index)
     if btn is not None:
         btn.config(state=state)
+
+# ---------- duo 型：同一地址二选一（好感 / 升级） ----------
+def duo_apply_state(index):
+    """当前选项蓝字，其余普通；未连接时全灰"""
+    cur = DUO_ACTIVE.get(index)
+    linked = switch_socket is not None
+    locked = any(DUO_ACTIVE.get(k) for k in DUO_WIDGETS)   # 四个按钮里已有一个生效
+    for label, b in DUO_WIDGETS.get(index, {}).items():
+        active = (label == cur)
+        try:
+            b.config(state="normal" if linked and (active or not locked) else "disabled",
+                     style="Active.TButton" if active else "Compact.TButton")
+        except tk.TclError:
+            pass
+    lbl = feature_labels.get(index)
+    if lbl is not None:
+        lbl.config(fg=FG_ACTIVE if cur else FG_TEXT)
+
+
+def duo_apply_all():
+    """跨行的互斥需要把两行一起重算"""
+    for i in DUO_WIDGETS:
+        duo_apply_state(i)
+
+
+def duo_worker(index, label, val):
+    """点选项写该值；再点一次同一个选项 = 还原原版"""
+    if switch_socket is None:
+        ui_warn("提示", "请先连接 Switch！")
+        return
+
+    feat = FEATURES[index]
+    turning_off = (DUO_ACTIVE.get(index) == label)
+    write_val = feat["off"] if turning_off else val
+
+    addr = get_final_address(feat["expr"])
+    if addr is None:
+        lbl_status.config(text=f"寻址失败: {feat['name']}", fg="red")
+        return
+
+    t0 = time.perf_counter()
+    # 不传 size：5E84 / 5F94 是 2 字节的 Thumb 指令，按字符串长度自动算成 2
+    if not poke_hex(addr, write_val):
+        lbl_status.config(text=f"写入失败: {feat['name']} @ 0x{addr:X}", fg="red")
+        return
+
+    DUO_ACTIVE[index] = None if turning_off else label
+    duo_apply_all()
+    cost = (time.perf_counter() - t0) * 1000
+    lbl_status.config(
+        text=(f"{feat['name']} 已还原原版（{write_val}，{cost:.1f}ms）"
+              if turning_off else
+              f"{feat['name']} → {label}（{write_val}，{cost:.1f}ms）"),
+        fg=FG_DIM if turning_off else "green")
+
+
+def on_duo_click(index, label, val):
+    threading.Thread(target=duo_worker, args=(index, label, val),
+                     daemon=True).start()
 
 # ---------- 数值型功能（读-改-写） ----------
 def refresh_counter(index):
@@ -11077,8 +11168,9 @@ def battle_stop_all():
 def battle_lock_loop(entry, ev):
     """lock 型：每 LOCK_INTERVAL 重新寻址回写（地址会随战斗变化）"""
     item = entry["item"]
+    patches = battle_patches(item)
     while not ev.is_set():
-        for expr, val, size in item["patches"]:
+        for expr, val, size in patches:
             a = get_final_address(expr)
             if a is not None:
                 poke_hex(a, val, size)
@@ -11157,13 +11249,38 @@ def battle_set_option(entry):
                       fg=DECRYPT_GREEN)
 
 
+def battle_patches(item):
+    """patches 里可选第 4 项 ver：按当前卡带筛掉另一版本，返回 3 元组"""
+    lg = is_leafgreen()
+    out = []
+    for p in item.get("patches", ()):
+        ver = p[3] if len(p) > 3 else None
+        if ver == "lg" and not lg:
+            continue
+        if ver == "fr" and lg:
+            continue
+        out.append(p[:3])
+    return out
+
+
+def battle_exprs(item):
+    """单地址 expr，或按版本区分的 exprs_ver：返回当前版本要写的地址列表"""
+    ver_list = item.get("exprs_ver")
+    if not ver_list:
+        return [item["expr"]]
+    lg = is_leafgreen()
+    return [e for e, v in ver_list if (v == "lg") == lg]
+
+
 def battle_toggle_loop(entry, ev, val):
     item = entry["item"]
     size = item.get("size", 1)
+    exprs = battle_exprs(item)
     while not ev.is_set():
-        a = get_final_address(item["expr"])
-        if a is not None:
-            poke_hex(a, val, size)
+        for expr in exprs:
+            a = get_final_address(expr)
+            if a is not None:
+                poke_hex(a, val, size)
         ev.wait(LOCK_INTERVAL)
 
 
@@ -11177,6 +11294,31 @@ def battle_pick_loop(entry, ev, val):
         ev.wait(LOCK_INTERVAL)
 
 
+def battle_verify_worker(item):
+    """单点写入后回读三次：确认写进去了没有、有没有被游戏立刻覆盖"""
+    target = battle_patches(item)[0]
+    expr, want, size = target
+    samples = []
+    addr = None
+    for wait in (0.0, 0.15, 0.5):
+        time.sleep(wait)
+        data = None
+        try:
+            a = get_final_address(expr)
+            if a is not None:
+                addr = a
+            data = read_raw(a, size) if a is not None else None
+        except Exception:
+            data = None
+        samples.append("读失败" if data is None else data.hex().upper())
+    ok = samples[-1].upper() == want.upper()
+    at = "+" + expr.rsplit("+", 1)[-1] if addr is not None else "寻址失败"
+    lbl_status.config(
+        text=f"{item['name']} 回读{at}：" + " / ".join(samples)
+             + ("（已写入）" if ok else "（被覆盖或未写入）"),
+        fg=DECRYPT_GREEN if ok else "#C00000")
+
+
 def battle_click(entry):
     """lock / shot 两种类型共用"""
     if switch_socket is None:
@@ -11188,13 +11330,16 @@ def battle_click(entry):
 
     if item["type"] == "shot":
         t0 = time.perf_counter()
-        for expr, val, size in item["patches"]:
+        for expr, val, size in battle_patches(item):
             a = get_final_address(expr)
             if a is None or not poke_hex(a, val, size):
                 lbl_status.config(text=f"{name} 写入失败", fg="red")
                 return
         cost = (time.perf_counter() - t0) * 1000
         lbl_status.config(text=f"{name} 已发送（{cost:.1f}ms）", fg=DECRYPT_GREEN)
+        if item.get("verify"):
+            threading.Thread(target=battle_verify_worker, args=(item,),
+                             daemon=True).start()
         return
 
     # lock 型：开着就关（只停回写）
@@ -11206,7 +11351,8 @@ def battle_click(entry):
         return
 
     t0 = time.perf_counter()
-    for expr, val, size in item["patches"]:
+    patches = battle_patches(item)
+    for expr, val, size in patches:
         a = get_final_address(expr)
         if a is None or not poke_hex(a, val, size):
             lbl_status.config(text=f"{name} 写入失败", fg="red")
@@ -11218,7 +11364,7 @@ def battle_click(entry):
     battle_apply_state()
     cost = (time.perf_counter() - t0) * 1000
     lbl_status.config(
-        text=(f"{name} 锁定中（{len(item['patches'])} 处，"
+        text=(f"{name} 锁定中（{len(patches)} 处，"
               f"每 {int(LOCK_INTERVAL * 1000)}ms 回写，首写 {cost:.1f}ms）"),
         fg=DECRYPT_GREEN)
 
@@ -11236,10 +11382,11 @@ def battle_toggle(entry):
     size = item.get("size", 1)
 
     t0 = time.perf_counter()
-    a = get_final_address(item["expr"])
-    if a is None or not poke_hex(a, val, size):
-        lbl_status.config(text=f"{name} 写入失败", fg="red")
-        return
+    for expr in battle_exprs(item):
+        a = get_final_address(expr)
+        if a is None or not poke_hex(a, val, size):
+            lbl_status.config(text=f"{name} 写入失败", fg="red")
+            return
 
     if on:
         ev = threading.Event()
@@ -13197,6 +13344,7 @@ def box_menu(event, i):
 # ---------- 背包读写 ----------
 # 整个口袋一次读（1 条 peek），一次写（按 116 字节分块 poke）
 BAG_STATE = {"pocket": 0, "views": {}}
+BAG_SEARCH = []          # 背包里的下拉，等 make_searchable 定义后再接
 BAG_UI = {}
 
 ITEM_ICON_DIR = os.path.join(ICON_DIR, "items")
@@ -13354,7 +13502,9 @@ def bag_on_wheel(event):
 
 
 def bag_on_select(rd, pairs):
-    i = rd["combo"].current()
+    names = [n for n, _ in pairs]
+    txt = rd["combo"].get()
+    i = names.index(txt) if txt in names else rd["combo"].current()
     if not (0 <= i < len(pairs)):
         return
     hx = pairs[i][1]
@@ -13412,6 +13562,10 @@ def bag_build_rows(idx):
               "icon": icon, "combo": combo, "qty": qty, "btn": btn, "limit": lim}
         combo.bind("<<ComboboxSelected>>",
                    lambda e, r=rd, ps=pairs: bag_on_select(r, ps))
+        if "make_searchable" in globals():
+            make_searchable(combo, names)
+        else:
+            BAG_SEARCH.append((combo, names))
         btn.config(command=lambda n=idx, r=rd: threading.Thread(
             target=bag_write_row, args=(n, r), daemon=True).start())
 
@@ -13572,7 +13726,7 @@ def bag_write_row(idx, rd):
 def bag_apply_state():
     linked = switch_socket is not None
     st = "normal" if linked else "disabled"
-    cst = "readonly" if linked else "disabled"
+    cst = "normal" if linked else "disabled"      # 可输入 = 能打字搜索
     for v in BAG_STATE["views"].values():
         for rd in v["rows"]:
             rd["combo"].config(state=cst)
@@ -14416,6 +14570,8 @@ style.configure("Compact.TButton", padding=(4, 0))
 # “已解密”按钮的绿色文字
 style.configure("Decrypt.TButton", foreground="#1B8A2F", font=FONT_UI)
 style.configure("PageOn.TButton", foreground="#2A6FDB", font=FONT_UI, padding=(4, 0))
+# 二选一里“当前生效”的那个按钮：蓝字
+style.configure("Active.TButton", foreground="#2A6FDB", font=FONT_UI, padding=(4, 0))
 
 PAD_X = 15
 PAD_Y = 4
@@ -14451,6 +14607,11 @@ lbl_decrypted = tk.Label(dec_slot, text="已解密", bg=BG_WIN, fg=DECRYPT_GREEN
                          font=FONT_UI, pady=4)
 
 make_info_mark(frame_conn, "解密后可解锁更多功能使用", padx=(2, 0))
+
+# 跳过标题：放在「解密」旁边（标题画面的代码补丁，双版本）
+_b_title = ttk.Button(frame_conn, text="跳过标题", width=8, state="disabled",
+                      style="Compact.TButton", command=lambda: on_title_skip())
+_b_title.pack(side=tk.LEFT, padx=(6, 0))
 
 # [区域 2] 分页栏（IP 那一行始终在它上方，不随切页消失）
 tab_bar = tk.Frame(root, bg=BG_WIN)
@@ -14563,7 +14724,22 @@ for i, feat in enumerate(FEATURES):
     cell.grid(row=r, column=col, sticky="ew",
               padx=(0, 10) if col == 0 else (10, 0), pady=1)
 
-    if feat.get("type") == "counter":
+    if feat.get("type") == "duo":
+        # 二选一：右侧两个小按钮（先 pack 右边的「升级」，再 pack 「好感>220」）
+        wrap = tk.Frame(cell, bg=BG_WIN)
+        wrap.pack(side=tk.RIGHT)
+        btns = {}
+        for label, val in reversed(feat["options"]):
+            # 「升级」和上下的「开启」一样宽；文字长的按实际字数放宽，不然会被裁掉
+            w = 6 if label == "升级" else sum(2 if ord(ch) > 127 else 1 for ch in label)
+            b = ttk.Button(wrap, text=label, width=w, state="disabled",
+                           style="Compact.TButton",
+                           command=lambda idx=i, l=label, v=val:
+                           on_duo_click(idx, l, v))
+            b.pack(side=tk.RIGHT, padx=(3, 0))
+            btns[label] = b
+        DUO_WIDGETS[i] = btns
+    elif feat.get("type") == "counter":
         # 右侧三个控件： —  值  +   （pack 从右往左摆，所以先 pack +）
         plus = ttk.Button(cell, text="+", width=3, state="disabled",
                           command=lambda idx=i: on_adjust_click(idx, 1))
@@ -15066,6 +15242,31 @@ bag_show_page(0, False)
 _battle_top = tk.Frame(page_battle, bg=BG_WIN)
 _battle_top.pack(fill="x", padx=PAD_X, pady=(4, 0))
 
+def _battle_top_item(it):
+    """顶部行的小开关：名字 + ⓘ 备注 + 按钮（和对战两栏的条目共用 BATTLE_ROWS 状态机）"""
+    hint = it.get("hint")
+    lbl = tk.Label(_battle_top, text=it["name"], bg=BG_WIN, fg=FG_TEXT,
+                   font=FONT_UI, anchor="w")
+    lbl.pack(side=tk.LEFT, padx=(0, 3 if hint else 4))
+    if hint:
+        make_info_mark(_battle_top, hint, padx=(0, 10))
+    btn = ttk.Button(_battle_top,
+                     text=("启用" if it["type"] == "shot" else "开启"),
+                     width=6, state="disabled", style="Compact.TButton")
+    btn.pack(side=tk.LEFT, padx=(0, 14))
+    entry = {"item": it, "label": lbl, "btn": btn, "buttons": None,
+             "job": None, "active": None}
+    handler = battle_toggle if it["type"] == "toggle" else battle_click
+    btn.config(command=lambda e=entry, h=handler:
+               threading.Thread(target=h, args=(e,), daemon=True).start())
+    BATTLE_ROWS.append(entry)
+    DEX_BUTTONS.append(btn)
+    return entry
+
+
+for _bt in BATTLE_TOP:
+    _battle_top_item(_bt)
+
 _b_party = ttk.Button(_battle_top, text="训练家队伍", width=10, state="disabled",
                       style="Compact.TButton", command=open_party_window)
 _b_party.pack(side=tk.RIGHT)
@@ -15452,6 +15653,11 @@ for _ec, _ev in ENC_SEARCH:
     make_searchable(_ec, _ev)
 ENC_SEARCH.clear()
 
+# 背包页的道具下拉（行是建页时就创建的）
+for _bc, _bv in BAG_SEARCH:
+    make_searchable(_bc, _bv)
+BAG_SEARCH.clear()
+
 _species.bind("<<ComboboxSelected>>", lambda e: ed_species_changed(), add="+")
 _ling.bind("<<ComboboxSelected>>", lambda e: ed_lang_changed())
 _form.bind("<<ComboboxSelected>>", lambda e: ed_refresh_sprite())
@@ -15575,6 +15781,69 @@ tk.Label(page_ecard, text="E+卡复刻（日版专属）：待添加功能", bg=
 # 精灵事件页：顶部右侧按钮（与对战页「训练家队伍」同一摆法）
 _event_top = tk.Frame(page_event, bg=BG_WIN)
 _event_top.pack(fill="x", padx=PAD_X, pady=(4, 0))
+
+# ---------- 跳过标题（火红/叶绿两套地址，各两处） ----------
+TITLE_SKIP = {
+    "patches": [
+        {"expr": "[[main+041F8688]+4AD0]+F0DA4", "off": "0F100D",
+         "on": "07C1D9", "ver": "fr"},
+        {"expr": "[[main+041F8688]+4AD0]+F0D9A", "off": "FBCFF70F",
+         "on": "4700B431", "ver": "fr"},
+        {"expr": "[[main+041F8688]+4AD0]+F0D7C", "off": "0F0FE5",
+         "on": "07C1D9", "ver": "lg"},
+        {"expr": "[[main+041F8688]+4AD0]+F0D72", "off": "FBE3F70F",
+         "on": "4700B431", "ver": "lg"},
+    ],
+}
+TITLE_SKIP_STATE = {"on": False}
+
+
+def title_skip_apply():
+    """名字不变，用蓝字表示当前已开启"""
+    on = TITLE_SKIP_STATE["on"]
+    try:
+        _b_title.config(style="Active.TButton" if on else "Compact.TButton")
+    except tk.TclError:
+        pass
+
+
+def on_title_skip():
+    threading.Thread(target=title_skip_worker, daemon=True).start()
+
+
+def title_skip_worker():
+    """两处地址一起换（长度按字符串自己算：3 字节 / 4 字节）"""
+    if switch_socket is None:
+        lbl_status.config(text="请先连接 Switch", fg="red")
+        return
+
+    turning_on = not TITLE_SKIP_STATE["on"]
+    key = "on" if turning_on else "off"
+
+    plan = []
+    for p in active_patches(TITLE_SKIP):
+        a = get_final_address(p["expr"])
+        if a is None:
+            lbl_status.config(text=f"跳过标题 寻址失败：{p['expr']}", fg="red")
+            return
+        plan.append((a, p[key]))
+
+    t0 = time.perf_counter()
+    for a, val in plan:
+        if not poke_hex(a, val):
+            lbl_status.config(text=f"跳过标题 写入失败 @ 0x{a:X}（{val}）", fg="red")
+            return
+
+    TITLE_SKIP_STATE["on"] = turning_on
+    title_skip_apply()
+    cost = (time.perf_counter() - t0) * 1000
+    lbl_status.config(
+        text=f"跳过标题 {'已开启' if turning_on else '已关闭'}"
+             f"（{len(plan)} 处，{cost:.1f}ms）",
+        fg="green" if turning_on else FG_DIM)
+
+
+DEX_BUTTONS.append(_b_title)      # 顶部「跳过标题」（跟着连接状态启用）
 
 _b_legend = ttk.Button(_event_top, text="传说圣兽", width=10, state="disabled",
                        style="Compact.TButton", command=open_legend)
