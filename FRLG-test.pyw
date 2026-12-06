@@ -25,7 +25,7 @@ UI_REFRESH_MS = 1000     # 当前地点的轮询间隔（毫秒），设 0 关�
 MAIN_LOOP_SLEEP_MS = 1    # sys-botbase 每条命令后的休眠，默认 50ms ← 反应慢的最大头
 USE_POINTER_CMDS = True   # 优先让 Switch 自己走指针链（pointerAll，1 条命令）
 
-APP_NAME = "Switch 口袋妖怪 火红 JP 修改器"
+APP_NAME = "Switch 口袋妖怪 火红/叶绿 JP 修改器"
 APP_VERSION = "1.0.0"
 
 # ---------------------------------------------------------------
@@ -9386,18 +9386,18 @@ for _f in FEATURES:
         _f["patches"] = [{"expr": _f["expr"], "on": _f["on"], "off": _f.get("off")}]
 
 
+def ver_ok(ver):
+    """版本过滤：没写 ver 的两个版本都用；lg 只给叶绿，fr 只给火红"""
+    if ver == "lg":
+        return is_leafgreen()
+    if ver == "fr":
+        return not is_leafgreen()
+    return True
+
+
 def active_patches(feat):
-    """按当前运行的游戏版本筛选指针；没写 ver 的条目两个版本都用"""
-    lg = is_leafgreen()
-    out = []
-    for p in feat.get("patches", ()):
-        ver = p.get("ver")
-        if ver == "lg" and not lg:
-            continue
-        if ver == "fr" and lg:
-            continue
-        out.append(p)
-    return out
+    """按当前运行的游戏版本筛选指针"""
+    return [p for p in feat.get("patches", ()) if ver_ok(p.get("ver"))]
 
 # 两栏排版：第二栏从「经验共享」开始（按名字查找，以后增删功能会自动跟随）
 COL_SPLIT = next((i for i, f in enumerate(FEATURES) if f["name"] == "经验共享"),
@@ -9455,6 +9455,13 @@ ICON_DIR = os.path.join(BASE_DIR, "image")
 ICON_ICO = os.path.join(ICON_DIR, "icon.ico")
 ICON_PNG = os.path.join(ICON_DIR, "icon.png")   # 可选：有 png 时才画到关于窗口正文里
 BACKUP_DIR = os.path.join(BASE_DIR, "backup")   # 图鉴备份目录
+
+# 打包成 exe 后：_MEIPASS 是临时解包目录，配置和备份必须放到 exe 同目录，
+# 否则退出就没了（图片/图标仍然从 _MEIPASS 读）。
+APP_DIR = os.path.dirname(sys.executable) if getattr(sys, "frozen", False) else BASE_DIR
+if getattr(sys, "frozen", False):
+    CONFIG_FILE = os.path.join(APP_DIR, "config.json")
+    BACKUP_DIR = os.path.join(APP_DIR, "backup")
 
 _icon_refs = []   # 存住 PhotoImage 的引用，否则被回收后图标会消失
 
@@ -9649,6 +9656,40 @@ def poke_hex(addr, hexstr, size=None):
         return poke_hex_nolock(addr, hexstr, size)
 
 
+def resolve_plan(patches, key):
+    """带 expr 的补丁表 → [(addr, val, size)]；有一个地址失败就返回 (None, 失败项)"""
+    plan = []
+    for p in patches:
+        addr = get_final_address(p["expr"])
+        if addr is None:
+            return None, p
+        plan.append((addr, p[key], p.get("size")))
+    return plan, None
+
+
+def write_plan(plan):
+    """逐条写入；返回失败的那个 (addr, val)，全部成功返回 None"""
+    for addr, val, size in plan:
+        if not poke_hex(addr, val, size):
+            return addr, val
+    return None
+
+
+def write_loop(items_fn, stop_event):
+    """锁定型回写：每 LOCK_INTERVAL 重新寻址写一遍 items_fn() 给的 [(expr, val, size)]"""
+    while not stop_event.is_set():
+        for expr, val, size in items_fn():
+            addr = get_final_address(expr)
+            if addr is not None:
+                poke_hex(addr, val, size)
+        stop_event.wait(LOCK_INTERVAL)
+
+
+def is_rom_patch(expr):
+    """[+4AD0] 是 ROM 代码区：补丁写一次就生效，永远不需要回写锁定"""
+    return "+4AD0" in expr.upper()
+
+
 def bytes_to_text(data):
     """4 字节 ASCII 编号 → 文本；不可见字符直接丢掉"""
     chars = [chr(b) for b in data if 32 <= b < 127]
@@ -9723,19 +9764,16 @@ def toggle_feature(index):
 
     # 第一步：先把所有地址都算出来。有一个失败就整体不动，
     # 避免出现"改了一半"的中间状态（比如全国图鉴两个地址只写了一个）
-    plan = []
-    for p in patches:
-        addr = get_final_address(p["expr"])
-        if addr is None:
-            lbl_status.config(text=f"寻址失败: {feat['name']} → {p['expr']}", fg="red")
-            return
-        plan.append((addr, p[key], p.get("size")))
+    plan, bad = resolve_plan(patches, key)
+    if plan is None:
+        lbl_status.config(text=f"寻址失败: {feat['name']} → {bad['expr']}", fg="red")
+        return
 
     # 第二步：逐条写入
-    for addr, val, size in plan:
-        if not poke_hex(addr, val, size):
-            lbl_status.config(text=f"写入失败: {feat['name']} @ 0x{addr:X} (值 {val})", fg="red")
-            return
+    fail = write_plan(plan)
+    if fail:
+        lbl_status.config(text=f"写入失败: {feat['name']} @ 0x{fail[0]:X} (值 {fail[1]})", fg="red")
+        return
 
     feature_states[index] = not current_state
     apply_feature_state(index)
@@ -10260,9 +10298,8 @@ def enc_write(entry, value):
     return poke_hex(addr, value, item.get("size"))
 
 def enc_lock_loop(entry, stop_event, value):
-    while not stop_event.is_set():
-        enc_write(entry, value)
-        stop_event.wait(LOCK_INTERVAL)
+    item = entry["item"]
+    write_loop(lambda: [(enc_expr(item), value, item.get("size"))], stop_event)
 
 def enc_stop(entry):
     ev = entry.get("job")
@@ -10571,25 +10608,14 @@ def enc_do(entry):
 # ---------- 锁定型功能（没有关值，持续回写） ----------
 def lock_write_once(index):
     """把功能的所有地址写一遍，全部成功才返回 True"""
-    plan = []
-    for p in active_patches(FEATURES[index]):
-        addr = get_final_address(p["expr"])
-        if addr is None:
-            return False
-        plan.append((addr, p["on"], p.get("size")))
-    for addr, val, size in plan:
-        if not poke_hex(addr, val, size):
-            return False
-    return True
+    plan, _bad = resolve_plan(active_patches(FEATURES[index]), "on")
+    return plan is not None and write_plan(plan) is None
 
 def lock_loop(index, stop_event):
     """开启期间每隔 LOCK_INTERVAL 秒回写一次，被游戏改掉也会立刻锁回来"""
-    while not stop_event.is_set():
-        for p in active_patches(FEATURES[index]):
-            addr = get_final_address(p["expr"])
-            if addr is not None:
-                poke_hex(addr, p["on"], p.get("size"))
-        stop_event.wait(LOCK_INTERVAL)
+    feat = FEATURES[index]
+    write_loop(lambda: [(p["expr"], p["on"], p.get("size"))
+                        for p in active_patches(feat)], stop_event)
 
 def stop_lock(index):
     ev = lock_jobs.pop(index, None)
@@ -11152,6 +11178,7 @@ def battle_apply_state():
             btn.config(text="启用")
             lbl.config(fg=FG_TEXT)
         else:
+            on = bool(e.get("active")) or e["job"] is not None
             btn.config(text="关闭" if on else "开启")
             lbl.config(fg=FG_ACTIVE if on else FG_TEXT)
 
@@ -11162,30 +11189,19 @@ def battle_stop_all():
         if ev is not None:
             ev.set()
             e["job"] = None
+        if e["item"]["type"] == "toggle":
+            e["active"] = False
     battle_apply_state()
 
 
 def battle_lock_loop(entry, ev):
     """lock 型：每 LOCK_INTERVAL 重新寻址回写（地址会随战斗变化）"""
-    item = entry["item"]
-    patches = battle_patches(item)
-    while not ev.is_set():
-        for expr, val, size in patches:
-            a = get_final_address(expr)
-            if a is not None:
-                poke_hex(a, val, size)
-        ev.wait(LOCK_INTERVAL)
+    write_loop(lambda: battle_patches(entry["item"]), ev)
 
 
 def battle_combo_loop(entry, ev):
     """组合功能：开启期间把 on 那几处一直回写"""
-    item = entry["item"]
-    while not ev.is_set():
-        for expr, val, size in item["on"]:
-            a = get_final_address(expr)
-            if a is not None:
-                poke_hex(a, val, size)
-        ev.wait(LOCK_INTERVAL)
+    write_loop(lambda: entry["item"]["on"], ev)
 
 
 def battle_combo(entry):
@@ -11250,17 +11266,9 @@ def battle_set_option(entry):
 
 
 def battle_patches(item):
-    """patches 里可选第 4 项 ver：按当前卡带筛掉另一版本，返回 3 元组"""
-    lg = is_leafgreen()
-    out = []
-    for p in item.get("patches", ()):
-        ver = p[3] if len(p) > 3 else None
-        if ver == "lg" and not lg:
-            continue
-        if ver == "fr" and lg:
-            continue
-        out.append(p[:3])
-    return out
+    """patches 里可选第 4 项 ver：筛掉另一版本，返回 3 元组"""
+    return [p[:3] for p in item.get("patches", ())
+            if ver_ok(p[3] if len(p) > 3 else None)]
 
 
 def battle_exprs(item):
@@ -11268,30 +11276,18 @@ def battle_exprs(item):
     ver_list = item.get("exprs_ver")
     if not ver_list:
         return [item["expr"]]
-    lg = is_leafgreen()
-    return [e for e, v in ver_list if (v == "lg") == lg]
+    want = "lg" if is_leafgreen() else "fr"
+    return [e for e, v in ver_list if v == want]
 
 
 def battle_toggle_loop(entry, ev, val):
     item = entry["item"]
     size = item.get("size", 1)
-    exprs = battle_exprs(item)
-    while not ev.is_set():
-        for expr in exprs:
-            a = get_final_address(expr)
-            if a is not None:
-                poke_hex(a, val, size)
-        ev.wait(LOCK_INTERVAL)
+    write_loop(lambda: [(e, val, size) for e in battle_exprs(item)], ev)
 
 
 def battle_pick_loop(entry, ev, val):
-    exprs = entry["item"]["exprs"]
-    while not ev.is_set():
-        for expr in exprs:
-            a = get_final_address(expr)
-            if a is not None:
-                poke_hex(a, val, 1)
-        ev.wait(LOCK_INTERVAL)
+    write_loop(lambda: [(e, val, 1) for e in entry["item"]["exprs"]], ev)
 
 
 def battle_verify_worker(item):
@@ -11370,37 +11366,41 @@ def battle_click(entry):
 
 
 def battle_toggle(entry):
-    """toggle 型：开启锁 on 值，关闭写回 off 值"""
+    """toggle 型：ROM 补丁（+4AD0）只写一次；只有 RAM 值才持续回写"""
     if switch_socket is None:
         lbl_status.config(text="请先连接 Switch", fg="red")
         return
 
     item = entry["item"]
     name = item["name"]
-    on = entry["job"] is None
+    exprs = battle_exprs(item)
+    rom = all(is_rom_patch(x) for x in exprs)
+    on = not (bool(entry.get("active")) or entry["job"] is not None)
     val = item["on"] if on else item["off"]
     size = item.get("size", 1)
 
     t0 = time.perf_counter()
-    for expr in battle_exprs(item):
+    for expr in exprs:
         a = get_final_address(expr)
         if a is None or not poke_hex(a, val, size):
             lbl_status.config(text=f"{name} 写入失败", fg="red")
             return
 
-    if on:
+    entry["active"] = on
+    if on and not rom:
         ev = threading.Event()
         entry["job"] = ev
         threading.Thread(target=battle_toggle_loop, args=(entry, ev, val),
                          daemon=True).start()
-    else:
+    elif entry["job"] is not None:
         entry["job"].set()
         entry["job"] = None
 
     battle_apply_state()
     cost = (time.perf_counter() - t0) * 1000
+    tail = "只写一次" if rom else "回写锁定"
     lbl_status.config(
-        text=f"{name} {'已开启' if on else '已关闭'}（{val}，{cost:.1f}ms）",
+        text=f"{name} {'已开启' if on else '已关闭'}（{val}，{tail}，{cost:.1f}ms）",
         fg=DECRYPT_GREEN if on else FG_DIM)
 
 
@@ -14473,7 +14473,7 @@ def make_group(parent, title=""):
 # ---------- GUI 布局 ----------
 root = tk.Tk()
 root.withdraw()          # 先藏起来，尺寸和位置都算好再显示，避免闪一下
-root.title("Switch 口袋妖怪 火红 JP 修改器 by露易娘 for sys-botbase")
+root.title("Switch 口袋妖怪 火红/叶绿 JP 修改器 by露易娘 for sys-botbase")
 root.geometry("600x800")
 root.configure(bg=BG_WIN)
 root.resizable(False, False)
@@ -16597,19 +16597,16 @@ def title_skip_worker():
     turning_on = not TITLE_SKIP_STATE["on"]
     key = "on" if turning_on else "off"
 
-    plan = []
-    for p in active_patches(TITLE_SKIP):
-        a = get_final_address(p["expr"])
-        if a is None:
-            lbl_status.config(text=f"跳过标题 寻址失败：{p['expr']}", fg="red")
-            return
-        plan.append((a, p[key]))
+    plan, bad = resolve_plan(active_patches(TITLE_SKIP), key)
+    if plan is None:
+        lbl_status.config(text=f"跳过标题 寻址失败：{bad['expr']}", fg="red")
+        return
 
     t0 = time.perf_counter()
-    for a, val in plan:
-        if not poke_hex(a, val):
-            lbl_status.config(text=f"跳过标题 写入失败 @ 0x{a:X}（{val}）", fg="red")
-            return
+    fail = write_plan(plan)
+    if fail:
+        lbl_status.config(text=f"跳过标题 写入失败 @ 0x{fail[0]:X}（{fail[1]}）", fg="red")
+        return
 
     TITLE_SKIP_STATE["on"] = turning_on
     title_skip_apply()
