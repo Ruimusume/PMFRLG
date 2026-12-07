@@ -9565,7 +9565,7 @@ _DEX_RETRANS = []      # 图鉴编辑器的重译回调（切语言时刷新行�
 _ORIG_TITLES = {}
 _TITLE_SRC = ""
 _MSG_WRAPPED = False
-_LANG_MENU = ("中文", "日本語", "English")
+_LANG_MENU = ("简体中文", "日本語", "English")   # 语言按钮固定原文，不翻译
 _HOOK_ORIG = None
 _HOOKED = False
 
@@ -16598,7 +16598,7 @@ def build_menubar():
     bar.pack(side=tk.TOP, fill="x")
 
     make_menu_item(bar, "关于", show_about)
-    make_menu_item(bar, "中文", lambda e=None: set_language("zh"))
+    make_menu_item(bar, "简体中文", lambda e=None: set_language("zh"))
     make_menu_item(bar, "日本語", lambda e=None: set_language("ja"))
     make_menu_item(bar, "English", lambda e=None: set_language("en"))
 
