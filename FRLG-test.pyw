@@ -25,7 +25,7 @@ UI_REFRESH_MS = 1000     # 当前地点的轮询间隔（毫秒），设 0 关�
 MAIN_LOOP_SLEEP_MS = 1    # sys-botbase 每条命令后的休眠，默认 50ms ← 反应慢的最大头
 USE_POINTER_CMDS = True   # 优先让 Switch 自己走指针链（pointerAll，1 条命令）
 
-APP_NAME = "Switch 口袋妖怪 火红/叶绿 JP 修改器"
+APP_NAME = "Switch 口袋妖怪 火红/叶绿(JP/EN)修改器"
 APP_VERSION = "1.0.0"
 
 # ---------------------------------------------------------------
@@ -37,6 +37,7 @@ FEATURES = [
     # ================= 第一栏 =================
     {
         "name": "全国图鉴",
+        "hint": "临时解锁可看全国图鉴",
         "patches": [
             {"expr": "[[main+041F8688]+4AD0]+10739B", "off": "D1", "on": "E0", "ver": "fr"},
             {"expr": "[[main+041F8688]+4AD0]+12B141", "off": "D1", "on": "E0", "ver": "fr"},
@@ -129,6 +130,20 @@ FEATURES = [
         "options": [("亲密度>220", "5E84"), ("升级", "5E9A")]},
     {
         "name": "免通讯进化",
+        "hint": "支持未开启全国图鉴进化\n"
+                "可进化精灵有\n"
+                "勇基拉\n"
+                "鬼斯通\n"
+                "隆隆石\n"
+                "豪力\n"
+                "大岩蛇（金属膜）\n"
+                "飞天螳螂（金属膜）\n"
+                "呆呆兽（王者之证）\n"
+                "蚊香君（王者之证）\n"
+                "多边兽（升级数据）\n"
+                "海刺龙（龙之鳞片）\n"
+                "珍珠贝（深海之牙）\n"
+                "珍珠贝（深海鳞片）",
         "patches": [
             {"expr": "[[main+041F8688]+4AD0]+45E58", "off": "5F94", "on": "5FA2", "ver": "fr"},
             {"expr": "[[main+041F8688]+4AD0]+45E5C", "off": "5F94", "on": "5FA2", "ver": "fr"},
@@ -910,12 +925,12 @@ ENCOUNTER_FEATURES = [
      "expr": "[[main+041F8688]+4AD0]+3058E", "off": "210A", "on": "2101"},
     {"name": "100%捕获（扔球后）", "type": "shot",
      "expr": "[[main+041F8688]+49A0]+23CD0", "value": "1A",
-     "hint": "需要在扔出球之后点击一次才生效。\n这个功能弥补了 100%捕获 无法捕获传说宝可梦的情况。"},
+     "hint": "扔出精灵球后点击生效"},
     {"name": "快速钓鱼", "type": "lock",
      "expr": "[[main+041F8688]+49D8]+436E", "value": "00"},
     {"name": "钓鱼上钩（提示失败）", "type": "shot",
      "expr": "[[main+041F8688]+49D8]+4368", "value": "0A",
-     "hint": "等出现「提示失败」对话框后再点一下才生效。\n在对话框出现之前点击会导致游戏崩溃。"},
+     "hint": "出现「没钓到」时的对话框使用"},
 ]
 
 # 石室 / 洞窟的下拉表：默认 = 恢复原始 12 字节；其余 = 12 字节全写成同一个值
@@ -1780,12 +1795,14 @@ FOSSIL_TOGGLES = [
 #   代欧奇希斯        （空）      急冻鸟
 SPRITE_TOGGLES = [
     {"name": "精灵塔-嘎啦嘎啦", "off": "2653A", "lock": "00", "mode": "lock"},
-    {"name": "凤王", "off": "263C6", "lock": "00"},
+    {"name": "凤王", "off": "263C6", "lock": "00",
+     "hint": "开启后需要进出场景出现"},
     {"name": "火焰鸟", "off": "26372", "lock": "00"},
     {"name": "超梦", "off": "26378", "lock": "00"},
     {"name": "洛奇亚", "off": "2637B", "lock": "00"},
     {"name": "闪电鸟", "off": "26373", "lock": "00"},
-    {"name": "代欧奇希斯", "off": "263C4", "lock": "00"},
+    {"name": "代欧奇希斯", "off": "263C4", "lock": "00",
+     "hint": "开启后需要进出场景出现"},
     {"name": "图板解谜", "mode": "lock",
      "writes": [("36D9C", "00110016"), ("36DA0", "00110016"),
                 ("37868", "4F3F295F 1099626D")],
@@ -2026,7 +2043,7 @@ def add_toggle_cells(box, specs, cols, start=0, by_column=False):
             continue
         row, c = pos[i]
         cell = tk.Frame(box, bg=BG_WIN)
-        cell.grid(row=row, column=c, sticky="ew", pady=1, padx=6)
+        cell.grid(row=row, column=c, sticky="ew", pady=1, padx=3)
 
         btn = ttk.Button(cell, text="开启", width=6, state="disabled",
                          style="Compact.TButton",
@@ -2114,7 +2131,8 @@ def _starter_toggle_body(name):
     off = spec["off"]
     key = starter_key(spec)
     t0 = time.perf_counter()
-    addr = get_final_address("[[main+041F8688]+49A0]+" + off)
+    expr = tr_expr_val("[[main+041F8688]+49A0]+" + off, spec.get("lock"))
+    addr = get_final_address(expr)
     if addr is None:
         lbl_status.config(text=f"{name} 寻址失败", fg="red")
         return
@@ -2134,12 +2152,18 @@ def _starter_toggle_body(name):
     # ---------------- 开启：同字节的其它组先各自还原 ----------------
     closed = []
     for other in ALL_TOGGLES:
-        if other is None or other is spec or other.get("off") != off:
+        if other is None or other is spec:
+            continue
+        if "off" not in other or "off" not in spec:
+            continue
+        # 美版可能把同一个日版字节拆成了两个地址，所以要比“实际表达式”而不是 off
+        o_expr = tr_expr_val("[[main+041F8688]+49A0]+" + other["off"], other.get("lock"))
+        if o_expr != expr:
             continue
         if starter_key(other) == key:      # 同一组（超梦/急冻鸟）不算冲突
             continue
         if starter_toggle_on(other):
-            ok, _ = starter_do_close(other, addr)
+            ok, _ = starter_do_close(other, get_final_address(o_expr))
             if ok:
                 closed.append(other["name"])
 
@@ -2155,14 +2179,15 @@ def _starter_toggle_body(name):
             lbl_status.config(text=f"{name} 备份文件写入失败，已取消开启", fg="red")
             return
 
-    if not poke_hex(addr, spec["lock"], 1):
+    lock_val = tr_val(expr, spec["lock"])
+    if not poke_hex(addr, lock_val, 1):
         lbl_status.config(text=f"{name} 写入失败", fg="red")
         return
 
     ev = threading.Event()
     STARTER_LOCK[key] = ev
     threading.Thread(target=starter_lock_loop,
-                     args=(ev, addr, spec["lock"]), daemon=True).start()
+                     args=(ev, addr, lock_val), daemon=True).start()
 
     starter_toggle_sync_state()
     cost = (time.perf_counter() - t0) * 1000
@@ -2190,7 +2215,7 @@ LEGEND_LOCS = [
     ("19号道路", "2503"), ("20号道路", "2603"), ("21号道路", "2703"),
     ("22号道路", "2903"), ("23号道路", "2A03"), ("24号道路", "2B03"),
     ("25号道路", "2C03"),
-    ("热气之路（验证用）", "2D03"),
+    ("热气之路(测试)", "2D03"),
 ]
 LEGEND_TOGGLES = [
     {"name": "蓝宝石未交付", "off": "26574", "lock": "05"},
@@ -2485,8 +2510,8 @@ def open_legend():
 
     m = tk.Frame(g_mod.inner, bg=BG_WIN)
     m.pack(fill="x", padx=10, pady=(6, 6))
-    m.columnconfigure(0, weight=1, uniform="lg")
-    m.columnconfigure(1, weight=1, uniform="lg")
+    m.columnconfigure(0, weight=1)
+    m.columnconfigure(1, weight=1)
 
     def cell(r, c):
         f = tk.Frame(m, bg=BG_WIN)
@@ -2525,6 +2550,7 @@ def open_legend():
     cb.pack(side=tk.RIGHT)
     cb.bind("<<ComboboxSelected>>", lambda e: legend_sel_changed(LEGEND_BEAST_SEL, e))
     cb.set("未指定")
+    _COMBO_CAP[cb] = 8          # エンテイ/ライコウ/スイクン 就这几个字，别被长名字撑宽
     LEGEND_UI["combo"] = cb
 
     c11 = cell(1, 1)
@@ -2548,6 +2574,7 @@ def open_legend():
     cb2.pack(side=tk.RIGHT)
     cb2.bind("<<ComboboxSelected>>", lambda e: legend_sel_changed(LEGEND_LOC_SEL, e))
     cb2.set("未指定")
+    _COMBO_CAP[cb2] = 14        # 地点名上限，超出只在下拉列表里完整显示
     LEGEND_UI["loc_combo"] = cb2
 
     # 重新打开时，恢复还在锁定中的选择
@@ -2572,21 +2599,22 @@ def open_legend():
 
     img_box = tk.Frame(card, bg="#F7F7F7", width=96, height=96,
                        highlightthickness=1, highlightbackground=BORDER_GRAY)
-    img_box.pack(side=tk.LEFT, padx=(0, 14), anchor="n", pady=4)
+    img_box.pack(side=tk.LEFT, padx=(0, 14), anchor="center")
     img_box.pack_propagate(False)
     img = tk.Label(img_box, bg="#F7F7F7", bd=0)
     img.place(relx=0.5, rely=0.5, anchor="center")
     LEGEND_UI["img"] = img
 
     mid = tk.Frame(card, bg=BG_WIN)
-    mid.pack(side=tk.LEFT, fill="both", expand=True)
+    mid.pack(side=tk.LEFT, fill="y")      # 不拉伸：个体值列紧跟在数值后面
     mid.columnconfigure(1, weight=1)
     for i, (key, cap) in enumerate((("shiny", "闪光"), ("sp", "种类"),
                                     ("pid", "PID"), ("lv", "等级"),
                                     ("hp", "血量"), ("nature", "性格"),
                                     ("loc", "位置"))):
         tk.Label(mid, text=cap, bg=BG_WIN, fg=FG_DIM, font=FONT_UI,
-                 anchor="w", width=5).grid(row=i, column=0, sticky="w", pady=2)
+                 anchor="w").grid(row=i, column=0, sticky="w", pady=2,
+                                    padx=(0, 10))
         v = tk.Label(mid, text="--", bg=BG_WIN, fg=FG_TEXT, font=FONT_UI, anchor="w")
         v.grid(row=i, column=1, sticky="w", pady=2)
         LEGEND_UI["lbl"][key] = v
@@ -2615,7 +2643,8 @@ def open_legend():
             pass
 
     win.protocol("WM_DELETE_WINDOW", on_close)
-    center_over_root(win, 430, None)
+    win._fixed_w = {"zh": 440, "_default": 480}   # 中文 440、日/英 480；切语言时也会按这个重算
+    center_over_root(win, win._fixed_w.get(LANG, 480), None)
     win.deiconify()
     legend_paint()
 
@@ -2683,7 +2712,7 @@ ENCOUNTER_TABS = [
          "expr": "[[main+041F8688]+4AD0]+38AE90", "count": 12,
          "default": "19191919191919191919191A", "options": ROOM_OPTIONS},
     ]},
-    {"name": "变化洞窟", "items": [
+    {"name": "变幻洞窟", "items": [
         {"name": "变幻洞窟", "type": "select", "requires": "decrypt",
          "color": "#6600FF",
          "expr": "[[main+041F8688]+49A0]+264D0", "default": "00",
@@ -2732,8 +2761,8 @@ DEX_SPECIES_MAX = 386
 
 # 两种目标：捕获 / 看见
 DEX_TARGETS = [
-    {"key": "caught", "label": "图鉴全捕获", "exprs": [DEX_CAUGHT_EXPR]},
-    {"key": "seen",   "label": "图鉴全发现", "exprs": DEX_SEEN_EXPRS},
+    {"key": "caught", "exprs": [DEX_CAUGHT_EXPR]},
+    {"key": "seen",   "exprs": DEX_SEEN_EXPRS},
 ]
 
 # ---------- 训练家（同一块连续内存，两种取值） ----------
@@ -2762,9 +2791,9 @@ LOCK_FEATURES = [
     {"name": "山洞常亮", "patches": [
         ("[[main+041F8688]+49A0]+254B8", "00", 1),
         ("[[main+041F8688]+49A0]+26468", "0140", 2)]},
-    {"name": "狩猎地带球", "patches": [
+    {"name": "狩猎地带球MAX", "patches": [
         ("[[main+041F8688]+49A0]+39908", "63", 1)]},
-    {"name": "狩猎地步数", "patches": [
+    {"name": "狩猎地步数MAX", "patches": [
         ("[[main+041F8688]+49A0]+3990A", "03E7", 2)]},
     {"name": "对战搜寻器无限使用", "patches": [
         ("[[main+041F8688]+49A0]+25AC0", "64", 1)]},
@@ -2775,6 +2804,7 @@ LOCK_FEATURES = [
 PLAYER_ICON_EXPR = "[[main+041F8688]+49A0]+244EC"
 PLAYER_ICON_FILES = {"00": "00.png", "01": "01.png"}
 PLAYER_ICON = {"img": None}      # 当前显示的图片（防回收）
+PLAYER_IDENT_BOXES = []          # 玩家信息里"标签+数值"的标签框，语言切换时按最长标签调宽
 
 # kind: text=7字节文本 / u16 / u32 / hms2（时:分）/ hms3（时:分:秒）
 PLAYER_FIELDS = [
@@ -2968,16 +2998,15 @@ BATTLE_FOE = [
 # 抓训练家宝可梦：单点写 04 即可，不用锁；每次战斗都要点一次。
 #   注意：该位置若是 1C，战斗会卡死，所以只写 04、不要反复乱写。
 # 血条加速：0C03 关 / 0B03 开（两字节小端，照 xlsx 写法）
+# 这两条日版火红/叶绿地址相同（xlsx 日版表里各只有一行），所以不写 ver。
 BATTLE_TOP = [
     {"name": "抓训练家宝可梦", "type": "shot", "verify": True,
      "hint": "进入战斗后点击一次使用", "patches": [
-        ("[[main+041F8688]+49A0]+22AA8", "04", 1, "fr"),
-        ("[[main+041F8688]+49A0]+22B48", "04", 1, "lg")]},
+        ("[[main+041F8688]+49A0]+22AA8", "04", 1)]},
     {"name": "血条加速", "type": "toggle", "size": 2,
      "hint": "高血量对战有效",
      "on": "0B03", "off": "0C03",
-     "exprs_ver": [("[[main+041F8688]+4AD0]+4D3E4", "fr"),
-                   ("[[main+041F8688]+4AD0]+4DAAC", "lg")]},
+     "expr": "[[main+041F8688]+4AD0]+4D3E4"},
 ]
 
 # ---------- 对战精灵信息 ----------
@@ -3005,10 +3034,20 @@ PARTY_BASE = "[[main+041F8688]+49A0]+23F88"
 PARTY_STRIDE = 0x64
 PARTY_COUNT = 6
 
+# ---------- 队伍（精灵修改页里的 6 只，也是加密 0x64） ----------
+TEAM_BASE_JP = "[[main+041F8688]+49A0]+241E0"
+TEAM_BASE_US = "[[main+041F8688]+49A0]+24280"
+TEAM_UI = {"cells": []}          # 6 个格子：frame / icon / cap / img
+
+
+def team_base_expr():
+    """队伍地址：美版 +24280，日版 +241E0"""
+    return TEAM_BASE_US if is_us() else TEAM_BASE_JP
+
 # 性格 = PID % 25
 NATURE_NAMES = ["勤奋", "怕寂寞", "勇敢", "固执", "顽皮", "大胆", "坦率", "悠闲",
                 "淘气", "乐天", "胆小", "急躁", "认真", "爽朗", "天真", "内敛",
-                "慢吞吞", "冷静", "害羞", "马虎", "温和", "温顺", "狂妄", "慎重",
+                "慢吞吞", "冷静", "害羞", "马虎", "温和", "温顺", "自大", "慎重",
                 "浮躁"]
 
 # 解密：四个 12 字节块的还原顺序（索引 = PID % 24）
@@ -3048,7 +3087,6 @@ BAG_LAYOUT = "interleaved"
 BAG_QTY_MAX = 999      # 数量框上限
 BAG_KEY_QTY_MAX = 999  # 重要道具的数量上限（想改回“只能 1 个”就改成 1）
 BAG_LIST_H = 376       # 格子列表可视高度（像素）= 表头 23 + 13 行×27 + 边框 2
-BAG_COMBO_W = 348      # 道具下拉框宽度（像素）：填满行宽，右侧留呼吸
 
 
 # 道具表：一行「HEX<Tab>名称<Tab>分类」
@@ -5211,7 +5249,7 @@ LOCATION_TABLE = """
 180	点之穴
 181	不归之穴
 182	标志之林
-183	变化洞窟 (火红叶绿)
+183	变幻洞窟 (火红叶绿)
 184	阿斯卡纳石室
 185	第3岛隧道
 186	阿斯卡纳的钥匙
@@ -5238,7 +5276,7 @@ LOCATION_TABLE = """
 207	水下 (125号水路)
 208	水下 (129号水路)
 209	沙漠的地下道
-210	变化洞窟 (绿宝石)
+210	变幻洞窟 (绿宝石)
 211	肚脐岩 (绿宝石)
 212	训练家之丘
 213	
@@ -9462,6 +9500,9 @@ APP_DIR = os.path.dirname(sys.executable) if getattr(sys, "frozen", False) else 
 if getattr(sys, "frozen", False):
     CONFIG_FILE = os.path.join(APP_DIR, "config.json")
     BACKUP_DIR = os.path.join(APP_DIR, "backup")
+else:
+    # 非 exe：配置固定在脚本同目录，和重启后的工作目录无关
+    CONFIG_FILE = os.path.join(APP_DIR, "config.json")
 
 _icon_refs = []   # 存住 PhotoImage 的引用，否则被回收后图标会消失
 
@@ -9496,6 +9537,770 @@ def save_ip(ip):
     data = load_config()
     data["ip"] = ip
     save_config(data)
+
+
+# ---------------- 多语言（zh / ja / en） ----------------
+LANG = str(load_config().get("lang", "zh")).lower()
+if LANG not in ("zh", "ja", "en"):
+    LANG = "zh"
+LANG_DATA = {}
+_LANG_TEMPLATES = []
+_TR_CACHE = {}
+_CJK = re.compile(r"[\u4e00-\u9fff]")
+_KANA = re.compile(r"[\u3040-\u30ff\uac00-\ud7af]")   # 假名/韩文：说明这条已经是译文，不能当"中文原文"记
+
+# 运行中切语言用：控件 → 中文原文 / 菜单项原文 / 原始字符宽度
+_ORIG_TEXT = {}
+_ORIG_MENU = {}
+_ORIG_WIDTH = {}
+_ORIG_COMBO = {}
+_COMBO_REV = {}
+_ORIG_COMBO_W = {}
+_COMBO_CAP = {}
+_OPEN_TOPS = []
+_DEX_RETRANS = []      # 图鉴编辑器的重译回调（切语言时刷新行文字）
+_ORIG_TITLES = {}
+_TITLE_SRC = ""
+_MSG_WRAPPED = False
+_LANG_MENU = ("中文", "日本語", "English")
+_HOOK_ORIG = None
+_HOOKED = False
+
+
+def _disp(s):
+    return s if LANG == "zh" else tr(s)
+
+
+_COMBO_LANG_CACHE = {}      # (控件路径, 语言) -> (显示列表, 反查表, 需要宽度)
+
+
+def combo_apply_lang(w):
+    """下拉：界面显示翻译，内部用 _COMBO_REV 反查回中文；并按最长项自适应宽度"""
+    key = str(w)
+    vals = _ORIG_COMBO.get(key)
+    if not vals:
+        return
+    hit = _COMBO_LANG_CACHE.get((key, LANG))
+    if hit is None:
+        disp, rev = [], {}
+        need = 0
+        for v in vals:
+            d = v if LANG == "zh" else tr_dynamic(v)
+            disp.append(d)
+            if d != v:
+                rev[d] = v
+            n = sum(2 if ord(ch) > 127 else 1 for ch in str(d))
+            if n > need:
+                need = n
+        hit = (disp, rev, need)
+        _COMBO_LANG_CACHE[(key, LANG)] = hit
+    disp, rev, need = hit
+    _COMBO_REV[w] = rev
+    idx = w.current()
+    try:
+        if LANG == "zh":
+            ow = _ORIG_COMBO_W.get(key)
+            if ow and int(float(w.cget("width"))) != ow:
+                w.configure(width=ow)
+        else:
+            try:
+                cur = int(float(w.cget("width")))
+            except Exception:
+                cur = 0
+            base = _ORIG_COMBO_W.setdefault(key, cur)
+            cap = _COMBO_CAP.get(w)
+            if cap:
+                need = min(need, cap)
+            tgt = max(base, need)
+            if cur != tgt:
+                w.configure(width=tgt)
+    except Exception:
+        pass
+    # 值列表没变就不写回，省掉大量 Tk 调用（搜索过滤后也能被还原）
+    try:
+        same_vals = tuple(w.cget("values")) == tuple(disp)
+    except Exception:
+        same_vals = False
+    if not same_vals:
+        try:
+            _HOOK_ORIG(w, values=disp)     # 绕过钩子：翻译后的列表不能再被当成“中文原文”
+        except Exception:
+            return
+    if idx >= 0:
+        try:
+            w.current(idx)
+        except Exception:
+            pass
+
+
+def combo_src(w, text):
+    """下拉显示值 → 原始中文值"""
+    return (_COMBO_REV.get(w) or {}).get(text, text)
+
+
+def _looks_source(vals):
+    """这组值是不是“中文原文”：（英/日译文再翻译不会再变）"""
+    for v in vals:
+        if isinstance(v, str) and _CJK.search(v):
+            try:
+                if tr_dynamic(v) != v:
+                    return True
+            except Exception:
+                pass
+    return False
+
+
+def combo_disp(w, text):
+    """原始中文值 → 当前显示值"""
+    for d, s in (_COMBO_REV.get(w) or {}).items():
+        if s == text:
+            return d
+    return text
+
+
+def _install_text_hook():
+    """挂钩 Widget.configure：动态写入的中文也能被记录/翻译"""
+    global _HOOK_ORIG, _HOOKED
+    if _HOOKED:
+        return
+    _HOOKED = True
+    _HOOK_ORIG = tk.Widget.configure
+
+    def configure(self, cnf=None, **kw):
+        try:
+            src = kw.get("text")
+            if src is None and isinstance(cnf, dict):
+                src = cnf.get("text")
+            if isinstance(src, str) and src and _CJK.search(src):
+                if src in _LANG_MENU:      # 语言菜单名字保持母语
+                    return _HOOK_ORIG(self, cnf, **kw)
+                # 已经是译文（再翻不会变）就不当原文记录，避免把日文当中文
+                if LANG == "zh" or tr_dynamic(src) != src:
+                    _ORIG_TEXT[str(self)] = src
+                if LANG != "zh":
+                    new = tr_dynamic(src)
+                    if new != src:
+                        if "text" in kw:
+                            kw["text"] = new
+                        elif isinstance(cnf, dict):
+                            cnf = dict(cnf)
+                            cnf["text"] = new
+                        try:
+                            if self.winfo_class() in ("TButton", "Button"):
+                                _fit_width(self, new)
+                        except Exception:
+                            pass
+        except Exception:
+            pass
+        return _HOOK_ORIG(self, cnf, **kw)
+
+    tk.Widget.configure = configure
+    tk.Widget.config = configure
+
+    # 下拉框动态换值（特性列表等）也要能记录/翻译
+    _orig_cfg = _HOOK_ORIG
+
+    def configure2(self, cnf=None, **kw):
+        try:
+            vals = kw.get("values")
+            if vals is None and isinstance(cnf, dict):
+                vals = cnf.get("values")
+            if isinstance(vals, (list, tuple)) and any(
+                    isinstance(x, str) and _CJK.search(x) for x in vals):
+                if LANG == "zh" or _looks_source(vals):
+                    _ORIG_COMBO[str(self)] = list(vals)
+                if LANG != "zh":
+                    disp, rev = [], {}
+                    for v in vals:
+                        d = tr_dynamic(v) if isinstance(v, str) else v
+                        disp.append(d)
+                        if d != v:
+                            rev[d] = v
+                    _COMBO_REV[self] = rev
+                    if "values" in kw:
+                        kw["values"] = disp
+                    elif isinstance(cnf, dict):
+                        cnf = dict(cnf)
+                        cnf["values"] = disp
+        except Exception:
+            pass
+        return configure(self, cnf, **kw)
+
+    tk.Widget.configure = configure2
+    tk.Widget.config = configure2
+
+    # 右键菜单：label 在创建时翻译（菜单每次弹出重建，不用管切换）
+    for _name in ("add_command", "add_cascade", "add_checkbutton", "add_radiobutton"):
+        _orig = getattr(tk.Menu, _name)
+
+        def _wrap(fn=_orig):
+            def inner(self, cnf={}, **kw):
+                try:
+                    if "label" in kw:
+                        kw["label"] = tr_dynamic(kw["label"])
+                    elif isinstance(cnf, dict) and "label" in cnf:
+                        cnf = dict(cnf)
+                        cnf["label"] = tr_dynamic(cnf["label"])
+                except Exception:
+                    pass
+                return fn(self, cnf, **kw)
+            return inner
+        setattr(tk.Menu, _name, _wrap())
+
+    # 新窗口（图鉴编辑/传说圣兽/训练家队伍…）建好后自动扫一遍文字
+    _OrigToplevel = tk.Toplevel
+
+    class _LocToplevel(_OrigToplevel):
+        def __init__(self, *a, **kw):
+            _OrigToplevel.__init__(self, *a, **kw)
+            _OPEN_TOPS.append(self)
+            try:
+                self.after(1, self._post_build)
+            except Exception:
+                pass
+
+        def _post_build(self):
+            """建好后扫一遍文字；气泡提示这类自己算尺寸的窗口只翻译、不重排"""
+            try:
+                localize_widgets(record=True, win=self)
+            except Exception:
+                pass
+            if getattr(self, "_no_fit", False):
+                return
+            try:
+                _fit_toplevel(self)
+            except Exception:
+                pass
+
+    tk.Toplevel = _LocToplevel
+
+
+
+def load_lang_data():
+    """读 lang_data.json（和 image 同目录；exe 裏也会被一起打包）"""
+    global LANG_DATA
+    if LANG == "zh":
+        return
+    for path in (os.path.join(BASE_DIR, "lang_data.json"),
+                 os.path.join(APP_DIR, "lang_data.json")):
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                LANG_DATA = json.load(f)
+            break
+        except Exception:
+            continue
+
+
+def _lang_lookup(s):
+    if not s:
+        return None
+    for key in ("ui", "species", "items", "moves", "abilities", "natures", "areas"):
+        m = LANG_DATA.get(key) or {}
+        ent = m.get(s)
+        if ent:
+            v = ent.get(LANG)
+            if v:
+                return v
+    return None
+
+
+_SPLIT_RE = re.compile(r"(\s+-\s+|[·・：:（）()／/&，,、【】]|Lv\.?\s*)")
+
+
+def tr(s):
+    """静态文本翻译：先整句，再按分隔符逐段"""
+    if LANG == "zh" or not isinstance(s, str) or not s:
+        return s
+    cached = _TR_CACHE.get(s)
+    if cached is not None:
+        return cached
+    hit = _lang_lookup(s)
+    if hit:
+        _TR_CACHE[s] = hit
+        return hit
+    if "{" in s:          # 模板句交给 tr_dynamic
+        _TR_CACHE[s] = s
+        return s
+    parts = _SPLIT_RE.split(s)
+    out = []
+    all_hit = True
+    for p in parts:
+        if not p or not _CJK.search(p):
+            out.append(p)
+            continue
+        t = _lang_lookup(p.strip())
+        if t:
+            out.append(t)
+        else:
+            all_hit = False
+            break
+    res = "".join(out) if all_hit else s
+    _TR_CACHE[s] = res
+    return res
+
+
+def build_lang_templates():
+    """把带 {xxx} 的句子编成正则，运行时消息才能按模板翻译"""
+    if LANG == "zh":
+        return
+    items = []
+    for zh, ent in (LANG_DATA.get("ui") or {}).items():
+        tgt = ent.get(LANG)
+        if not tgt or "{" not in zh:
+            continue
+        # 字面量越长 = 模板越具体，排在前面，避免被宽泛模板抢走
+        lit_len = len(re.sub(r"\{[^}]*\}", "", zh))
+        items.append((lit_len, zh, tgt))
+    items.sort(key=lambda x: -x[0])
+    for _n, zh, tgt in items:
+        pat = re.escape(zh)
+        pat = re.sub(r"\\\{[^}]*\\\}", "(.+?)", pat)
+        try:
+            _LANG_TEMPLATES.append((re.compile("^" + pat + "$"), tgt))
+        except Exception:
+            pass
+
+
+def tr_dynamic(s):
+    """运行时消息：精确命中 → 模板匹配 → 片段拼接 → 原样"""
+    if LANG == "zh" or not isinstance(s, str) or not s:
+        return s
+    hit = _lang_lookup(s)
+    if hit:
+        return hit
+    for rx, tgt in _LANG_TEMPLATES:
+        m = rx.match(s)
+        if not m:
+            continue
+        out = tgt
+        for g in m.groups():
+            out = re.sub(r"\{[^}]*\}", lambda _m, g=g: g, out, count=1)
+        return out
+    comp = _compose(s)
+    return comp if comp else s
+
+
+_PUNCT = {"（": "(", "）": ")", "，": ", ", "：": ": ", "！": "!",
+          "？": "?", "。": ". ", "、": ", "}
+
+
+def _piece(core):
+    e = _lang_lookup(core)
+    if e:
+        return e
+    seg = (LANG_DATA.get("seg") or {}).get(core)
+    if seg:
+        return seg.get(LANG)
+    return None
+
+
+def _compose(s):
+    """把长消息按 {占位符} 切片，逐段用短语表拼出翻译"""
+    if not LANG_DATA.get("seg"):
+        return None
+    parts = re.split(r"(\{[^}]*\})", s)
+    out = []
+    for p in parts:
+        if not p:
+            continue
+        if p.startswith("{") and p.endswith("}"):
+            out.append(p)
+            continue
+        lead_ws = p[:len(p) - len(p.lstrip())]
+        trail_ws = p[len(p.rstrip()):]
+        core = p.strip()
+        if not core or not _CJK.search(core):
+            out.append(p)
+            continue
+        lead = re.match(r"^[（），：！？、。]+", core)
+        trail = re.search(r"[（），：！？、。]+$", core)
+        lstr = lead.group(0) if lead else ""
+        tstr = trail.group(0) if trail else ""
+        mid = core[len(lstr):len(core) - (len(tstr) if tstr else 0)]
+        t = _piece(mid) if mid else ""
+        if t is None:
+            return None
+        conv = lambda ss: "".join(_PUNCT.get(ch, ch) for ch in ss)
+        out.append(lead_ws + conv(lstr) + t + conv(tstr) + trail_ws)
+    return "".join(out)
+
+
+def _fit_width(w, text):
+    """英文/日文变长后，按字符数把固定宽度的控件改宽，避免裁字"""
+    try:
+        cur = int(float(w.cget("width")))
+    except Exception:
+        return
+    need = sum(2 if ord(ch) > 127 else 1 for ch in str(text))
+    if need > cur:
+        try:
+            w.configure(width=need)
+        except Exception:
+            pass
+
+
+def localize_widgets(record=False, win=None):
+    """把界面文字换成当前语言；record=True 时顺便记住中文原文，供运行时切换"""
+    base = win if win is not None else root
+    def walk(w):
+        try:
+            cls = w.winfo_class()
+            if cls in ("Label", "Button", "Checkbutton", "Radiobutton",
+                       "TLabel", "TButton", "TCheckbutton", "TRadiobutton"):
+                raw = w.cget("text")
+                if raw:
+                    # 先记原始宽度：必须在“按语言加宽”之前记，否则记到的是加宽后的值
+                    if record:
+                        try:
+                            _ORIG_WIDTH[str(w)] = int(float(w.cget("width")))
+                        except Exception:
+                            pass
+                    if (record and str(w) not in _ORIG_TEXT
+                            and _CJK.search(raw) and not _KANA.search(raw)
+                            and raw not in _LANG_MENU):
+                        _ORIG_TEXT[str(w)] = raw
+                    if LANG != "zh" and raw not in _LANG_MENU:
+                        new = tr(raw)
+                        if new != raw:
+                            _HOOK_ORIG(w, text=new)
+                            if cls in ("TButton", "Button"):
+                                _fit_width(w, new)
+            elif cls == "TCombobox":
+                vals = list(w.cget("values"))
+                if record and vals and str(w) not in _ORIG_COMBO:
+                    if LANG == "zh" or _looks_source(vals):
+                        _ORIG_COMBO[str(w)] = vals
+                if LANG != "zh":
+                    combo_apply_lang(w)
+            elif cls == "Menu":
+                for i in range(w.index("end") + 1):
+                    try:
+                        lbl = w.entrycget(i, "label")
+                    except Exception:
+                        continue
+                    if record and _CJK.search(lbl):
+                        _ORIG_MENU[(str(w), i)] = lbl
+                    if LANG != "zh":
+                        new = tr(lbl)
+                        if new != lbl:
+                            w.entryconfig(i, label=new)
+        except Exception:
+            pass
+        for c in w.winfo_children():
+            walk(c)
+
+    walk(base)
+
+    for tip in list(_TOOLTIPS):
+        try:
+            # src 只记一次（Tooltip 建的时候就记了中文原文），
+            # 否则切到英文后再扫描会把中文原文覆盖成译文，切回中文就回不去了
+            if record and not getattr(tip, "src", None):
+                tip.src = tip.text
+            if LANG != "zh":
+                tip.text = tr(tip.src)
+        except Exception:
+            pass
+
+
+def _wrap_messages():
+    """状态栏/弹窗统一过翻译（运行时切换语言也能跟着变）"""
+    global _MSG_WRAPPED
+    if _MSG_WRAPPED:
+        return
+    _MSG_WRAPPED = True
+    try:
+        orig = lbl_status.config
+
+        def _status_cfg(**kw):
+            if "text" in kw:
+                kw["text"] = tr_dynamic(kw["text"])
+            return orig(**kw)
+
+        lbl_status.config = _status_cfg
+    except Exception:
+        pass
+
+    for _name in ("ui_info", "ui_warn", "ui_error"):
+        fn = globals().get(_name)
+        if fn is None:
+            continue
+
+        def _wrap(fn=fn):
+            def inner(title, text, *a, **kw):
+                return fn(tr_dynamic(title), tr_dynamic(text), *a, **kw)
+            return inner
+        globals()[_name] = _wrap()
+
+    ask = globals().get("ui_ask")
+    if ask is not None:
+        def _ask_inner(title, text, *a, **kw):
+            return ask(tr_dynamic(title), tr_dynamic(text), *a, **kw)
+        globals()["ui_ask"] = _ask_inner
+
+
+def _fit_toplevel(t):
+    """弹窗按当前语言的内容重新定尺寸（换语言后文字变长不会裁切）"""
+    try:
+        raw = _ORIG_TITLES.get(str(t)) or t.title()
+        _ORIG_TITLES[str(t)] = raw
+        t.title(raw if LANG == "zh" else tr_dynamic(raw))
+    except Exception:
+        pass
+    try:
+        t.update_idletasks()
+        w = max(320, t.winfo_reqwidth())
+        fw = getattr(t, "_fixed_w", 0)
+        if isinstance(fw, dict):
+            fw = fw.get(LANG, fw.get("_default", 0))
+        if fw:
+            w = fw if getattr(t, "_fit_exact", False) else max(w, fw)
+        h = max(200, t.winfo_reqheight())
+        sw, sh = t.winfo_screenwidth(), t.winfo_screenheight()
+        t.geometry(f"{min(w, sw - 40)}x{min(h, sh - 80)}")
+    except Exception:
+        pass
+
+
+def _tune_editor():
+    """精灵编辑：按语言给几个长下拉设置合适的固定宽度"""
+    try:
+        w = (globals().get("EDIT") or {}).get("widgets") or {}
+        if not w:
+            return
+        if LANG == "zh":
+            w["exp"].config(width=16)
+            w["item"].config(width=14)
+            w["metloc"].config(width=14)
+            w["ball"].config(width=7)
+            w["game"].config(width=5)
+            w["nature"].config(width=5)
+        elif LANG == "ja":
+            w["exp"].config(width=12)
+            w["item"].config(width=20)
+            w["metloc"].config(width=22)
+            w["ball"].config(width=16)
+            w["game"].config(width=16)
+            w["nature"].config(width=10)
+        else:
+            w["exp"].config(width=12)
+            w["item"].config(width=20)
+            w["metloc"].config(width=22)
+            w["ball"].config(width=12)
+            w["game"].config(width=9)
+            w["nature"].config(width=9)
+    except Exception:
+        pass
+
+
+def _tune_bag():
+    """背包：语言不同时给行宽和窗口最小宽度留够位置"""
+    w = 348 if LANG == "zh" else 430
+    try:
+        # 中文跟旧版一致，道具（背包）窗口按 550 宽显示；英/日才放宽到 700
+        TAB_MIN_WIDTH["bag"] = {"zh": 550, "ja": 640}.get(LANG, 700)
+    except Exception:
+        pass
+    try:
+        # 遭遇页：日文文案长，单独给 600；其他语言保持 470
+        TAB_MIN_WIDTH["enc"] = 610 if LANG == "ja" else 470
+        TAB_MIN_WIDTH["event"] = 700 if LANG == "ja" else 600
+    except Exception:
+        pass
+    try:
+        for views in (globals().get("BAG_STATE") or {}).get("views", {}).values():
+            for rd in views["rows"]:
+                rd["widgets"][1].config(width=w)
+    except Exception:
+        pass
+
+
+def _tune_player():
+    """玩家信息：按当前语言最长的标签定标签列宽，数值列自然对齐、不会被盖住"""
+    boxes = globals().get("PLAYER_IDENT_BOXES") or []
+    if not boxes:
+        return
+    try:
+        need = 0
+        for b in boxes:
+            try:
+                lbl = b.winfo_children()[0]
+                need = max(need, FONT_UI.measure(lbl.cget("text")))
+            except Exception:
+                pass
+        w = max(62, need + 12)
+        for b in boxes:
+            try:
+                b.configure(width=w)
+            except Exception:
+                pass
+    except Exception:
+        pass
+
+
+def _tune_ecard():
+    """E+卡复刻页：按实际文字宽度给按钮定宽，英文/日文不裁字"""
+    btns = globals().get("ECARD_BUTTONS") or {}
+    if not btns:
+        return
+    try:
+        unit = FONT_UI.measure("0") or 7
+        for name, b in btns.items():
+            if LANG == "zh":
+                w = _ORIG_WIDTH.get(str(b)) or 9
+            else:
+                px = FONT_UI.measure(str(b.cget("text")))
+                w = int(px / unit) + 3
+            b.configure(width=w)
+    except Exception:
+        pass
+
+
+def _tune_layout():
+    """按当前语言统一调整各处控件宽度"""
+    _tune_editor()
+    _tune_bag()
+    _tune_player()
+    _tune_ecard()
+
+
+def apply_language():
+    """程序 build 完之后调一次：记住中文原文，若当前非中文则直接翻译"""
+    global _TITLE_SRC
+    _wrap_messages()
+    if LANG != "zh" and not LANG_DATA:
+        load_lang_data()
+        build_lang_templates()
+    localize_widgets(record=True)
+    _tune_layout()
+    try:
+        _TITLE_SRC = root.title()
+        if LANG != "zh":
+            root.title(tr(_TITLE_SRC))
+    except Exception:
+        pass
+
+
+def switch_language_live(code):
+    """运行中切语言：不重启，直接把所有控件文字重算一遍"""
+    global LANG
+    if code == LANG:
+        return
+    LANG = code
+    data = load_config()
+    data["lang"] = code
+    save_config(data)
+
+    _TR_CACHE.clear()
+    _LANG_TEMPLATES.clear()
+    if code != "zh":
+        load_lang_data()
+        build_lang_templates()
+
+    for key, src in list(_ORIG_TEXT.items()):
+        if src in _LANG_MENU:
+            continue
+        try:
+            w = root.nametowidget(key)
+        except Exception:
+            continue
+        try:
+            new = src if code == "zh" else tr_dynamic(src)
+            try:
+                same_text = str(w.cget("text")) == new
+            except Exception:
+                same_text = False
+            if not same_text:
+                _HOOK_ORIG(w, text=new)
+            ow = _ORIG_WIDTH.get(key)
+            if ow:
+                try:
+                    if int(float(w.cget("width"))) != ow:
+                        w.configure(width=ow)
+                except Exception:
+                    pass
+            if code != "zh":
+                try:
+                    if w.winfo_class() in ("TButton", "Button"):
+                        _fit_width(w, new)
+                except Exception:
+                    pass
+        except Exception:
+            pass
+
+    for key in list(_ORIG_COMBO):
+        try:
+            w = root.nametowidget(key)
+            combo_apply_lang(w)
+        except Exception:
+            pass
+
+    _tune_layout()
+
+    for t in list(_OPEN_TOPS):
+        try:
+            if not t.winfo_exists():
+                _OPEN_TOPS.remove(t)
+                continue
+            localize_widgets(record=True, win=t)
+            if not getattr(t, "_no_fit", False):
+                _fit_toplevel(t)
+        except Exception:
+            pass
+
+    for _f in list(_DEX_RETRANS):
+        try:
+            _f()
+        except Exception:
+            pass
+
+    try:
+        if globals().get("_BOX_LOG", {}).get("hint_only"):
+            box_log_write([("dim", BOX_LOG_HINT)])
+    except Exception:
+        pass
+
+    for (key, idx), src in list(_ORIG_MENU.items()):
+        try:
+            w = root.nametowidget(key)
+            w.entryconfig(idx, label=(src if code == "zh" else tr(src)))
+        except Exception:
+            pass
+
+    for tip in list(_TOOLTIPS):
+        try:
+            tip.text = getattr(tip, "src", tip.text) if code == "zh" else tr(getattr(tip, "src", tip.text))
+        except Exception:
+            pass
+
+    try:
+        root.title(_TITLE_SRC if code == "zh" else tr(_TITLE_SRC))
+    except Exception:
+        pass
+
+    try:
+        fit_window()
+    except Exception:
+        pass
+
+
+def set_language(code):
+    """菜单点语言：当场切换"""
+    try:
+        switch_language_live(code)
+    except Exception as e:
+        ui_error("语言切换", str(e))
+
+
+
+
+# 先挂上文字钩子（要在建界面之前）
+_install_text_hook()
+
+# 提前加载翻译：界面 build 过程中直接调用 tr()/tr_dynamic() 的地方（如日志）也能用
+if LANG != "zh":
+    load_lang_data()
+    build_lang_templates()
 
 # ---------- 底层通信 ----------
 def send_tcp_nolock(cmd, expect_reply=True):
@@ -9615,8 +10420,467 @@ def probe_pointer_support():
         if re.fullmatch(r"[0-9A-Fa-f]{1,16}", r):
             pointer_ok = True
 
+
+# ================= 美版地址/数值映射（由 FRLG指针对照表-v5.xlsx 生成，勿手改） =================
+# 日版表达式 → 美版表达式；只在检测到美版卡带时生效。
+US_PTR = {
+    'us_fr': {
+        '[[main+041F8688]+49A0]+22AA8': '[[main+041F8688]+49A0]+22B48',
+        '[[main+041F8688]+49A0]+23B40': '[[main+041F8688]+49A0]+23BE0',
+        '[[main+041F8688]+49A0]+23B90': '[[main+041F8688]+49A0]+23C30',
+        '[[main+041F8688]+49A0]+23B92': '[[main+041F8688]+49A0]+23C32',
+        '[[main+041F8688]+49A0]+23B98': '[[main+041F8688]+49A0]+23C38',
+        '[[main+041F8688]+49A0]+23BE8': '[[main+041F8688]+49A0]+23C88',
+        '[[main+041F8688]+49A0]+23BEA': '[[main+041F8688]+49A0]+23C8A',
+        '[[main+041F8688]+49A0]+23BEB': '[[main+041F8688]+49A0]+23C8B',
+        '[[main+041F8688]+49A0]+23BF0': '[[main+041F8688]+49A0]+23C90',
+        '[[main+041F8688]+49A0]+23C40': '[[main+041F8688]+49A0]+23CE0',
+        '[[main+041F8688]+49A0]+23C42': '[[main+041F8688]+49A0]+23CE2',
+        '[[main+041F8688]+49A0]+23C48': '[[main+041F8688]+49A0]+23CE8',
+        '[[main+041F8688]+49A0]+23C98': '[[main+041F8688]+49A0]+23D38',
+        '[[main+041F8688]+49A0]+23C9A': '[[main+041F8688]+49A0]+23D3A',
+        '[[main+041F8688]+49A0]+23CCE': '[[main+041F8688]+49A0]+23D6E',
+        '[[main+041F8688]+49A0]+23CD0': '[[main+041F8688]+49A0]+23D70',
+        '[[main+041F8688]+49A0]+23D5C': '[[main+041F8688]+49A0]+23DFC',
+        '[[main+041F8688]+49A0]+23D64': '[[main+041F8688]+49A0]+23E04',
+        '[[main+041F8688]+49A0]+23DE6': '[[main+041F8688]+49A0]+23E86',
+        '[[main+041F8688]+49A0]+23E78': '[[main+041F8688]+49A0]+23F18',
+        '[[main+041F8688]+49A0]+23F2E': '[[main+041F8688]+49A0]+23FCE',
+        '[[main+041F8688]+49A0]+23F88': '[[main+041F8688]+49A0]+24028',
+        '[[main+041F8688]+49A0]+244E4': '[[main+041F8688]+49A0]+24584',
+        '[[main+041F8688]+49A0]+244EC': '[[main+041F8688]+49A0]+2458C',
+        '[[main+041F8688]+49A0]+244EE': '[[main+041F8688]+49A0]+2458E',
+        '[[main+041F8688]+49A0]+244F0': '[[main+041F8688]+49A0]+24590',
+        '[[main+041F8688]+49A0]+244F2': '[[main+041F8688]+49A0]+24592',
+        '[[main+041F8688]+49A0]+244F4': '[[main+041F8688]+49A0]+24594',
+        '[[main+041F8688]+49A0]+2450C': '[[main+041F8688]+49A0]+245AC',
+        '[[main+041F8688]+49A0]+24540': '[[main+041F8688]+49A0]+245E0',
+        '[[main+041F8688]+49A0]+254B8': '[[main+041F8688]+49A0]+25558',
+        '[[main+041F8688]+49A0]+25718': '[[main+041F8688]+49A0]+257B8',
+        '[[main+041F8688]+49A0]+2571C': '[[main+041F8688]+49A0]+257BC',
+        '[[main+041F8688]+49A0]+25720': '[[main+041F8688]+49A0]+257C0',
+        '[[main+041F8688]+49A0]+25798': '[[main+041F8688]+49A0]+25838',
+        '[[main+041F8688]+49A0]+25840': '[[main+041F8688]+49A0]+258E0',
+        '[[main+041F8688]+49A0]+258B8': '[[main+041F8688]+49A0]+25958',
+        '[[main+041F8688]+49A0]+258EC': '[[main+041F8688]+49A0]+2598C',
+        '[[main+041F8688]+49A0]+259D4': '[[main+041F8688]+49A0]+25A74',
+        '[[main+041F8688]+49A0]+25A80': '[[main+041F8688]+49A0]+25B20',
+        '[[main+041F8688]+49A0]+25AC0': '[[main+041F8688]+49A0]+25B60',
+        '[[main+041F8688]+49A0]+2636D': '[[main+041F8688]+49A0]+2640D',
+        '[[main+041F8688]+49A0]+2636E': '[[main+041F8688]+49A0]+2640D',
+        '[[main+041F8688]+49A0]+26372': '[[main+041F8688]+49A0]+26412',
+        '[[main+041F8688]+49A0]+26373': '[[main+041F8688]+49A0]+26413',
+        '[[main+041F8688]+49A0]+26374': '[[main+041F8688]+49A0]+26414',
+        '[[main+041F8688]+49A0]+26378': '[[main+041F8688]+49A0]+26418',
+        '[[main+041F8688]+49A0]+2637B': '[[main+041F8688]+49A0]+2641B',
+        '[[main+041F8688]+49A0]+263B0': '[[main+041F8688]+49A0]+26450',
+        '[[main+041F8688]+49A0]+263B1': '[[main+041F8688]+49A0]+26451',
+        '[[main+041F8688]+49A0]+263B2': '[[main+041F8688]+49A0]+26452',
+        '[[main+041F8688]+49A0]+263B3': '[[main+041F8688]+49A0]+26453',
+        '[[main+041F8688]+49A0]+263B6': '[[main+041F8688]+49A0]+26456',
+        '[[main+041F8688]+49A0]+263B7': '[[main+041F8688]+49A0]+26457',
+        '[[main+041F8688]+49A0]+263C3': '[[main+041F8688]+49A0]+26463',
+        '[[main+041F8688]+49A0]+263C4': '[[main+041F8688]+49A0]+26464',
+        '[[main+041F8688]+49A0]+263C5': '[[main+041F8688]+49A0]+26465',
+        '[[main+041F8688]+49A0]+263C6': '[[main+041F8688]+49A0]+26466',
+        '[[main+041F8688]+49A0]+263E5': '[[main+041F8688]+49A0]+26485',
+        '[[main+041F8688]+49A0]+26408': '[[main+041F8688]+49A0]+264A8',
+        '[[main+041F8688]+49A0]+26468': '[[main+041F8688]+49A0]+26508',
+        '[[main+041F8688]+49A0]+2648C': '[[main+041F8688]+49A0]+2652C',
+        '[[main+041F8688]+49A0]+264C8': '[[main+041F8688]+49A0]+26568',
+        '[[main+041F8688]+49A0]+264D0': '[[main+041F8688]+49A0]+26570',
+        '[[main+041F8688]+49A0]+264EA': '[[main+041F8688]+49A0]+2658A',
+        '[[main+041F8688]+49A0]+26532': '[[main+041F8688]+49A0]+265D2',
+        '[[main+041F8688]+49A0]+2653A': '[[main+041F8688]+49A0]+265DA',
+        '[[main+041F8688]+49A0]+26574': '[[main+041F8688]+49A0]+26614',
+        '[[main+041F8688]+49A0]+26688': '[[main+041F8688]+49A0]+26728',
+        '[[main+041F8688]+49A0]+2668C': '[[main+041F8688]+49A0]+2672C',
+        '[[main+041F8688]+49A0]+2668D': '[[main+041F8688]+49A0]+2672D',
+        '[[main+041F8688]+49A0]+2668E': '[[main+041F8688]+49A0]+2672E',
+        '[[main+041F8688]+49A0]+2669C': '[[main+041F8688]+49A0]+2673C',
+        '[[main+041F8688]+49A0]+266A4': '[[main+041F8688]+49A0]+26744',
+        '[[main+041F8688]+49A0]+266A8': '[[main+041F8688]+49A0]+26748',
+        '[[main+041F8688]+49A0]+266AC': '[[main+041F8688]+49A0]+2674C',
+        '[[main+041F8688]+49A0]+266B0': '[[main+041F8688]+49A0]+26750',
+        '[[main+041F8688]+49A0]+266B4': '[[main+041F8688]+49A0]+26754',
+        '[[main+041F8688]+49A0]+266B8': '[[main+041F8688]+49A0]+26758',
+        '[[main+041F8688]+49A0]+266BC': '[[main+041F8688]+49A0]+2675C',
+        '[[main+041F8688]+49A0]+266C0': '[[main+041F8688]+49A0]+26760',
+        '[[main+041F8688]+49A0]+266C4': '[[main+041F8688]+49A0]+26764',
+        '[[main+041F8688]+49A0]+266CC': '[[main+041F8688]+49A0]+2676C',
+        '[[main+041F8688]+49A0]+266D0': '[[main+041F8688]+49A0]+26770',
+        '[[main+041F8688]+49A0]+266D4': '[[main+041F8688]+49A0]+26774',
+        '[[main+041F8688]+49A0]+266DC': '[[main+041F8688]+49A0]+2677C',
+        '[[main+041F8688]+49A0]+266E4': '[[main+041F8688]+49A0]+26784',
+        '[[main+041F8688]+49A0]+266E8': '[[main+041F8688]+49A0]+26788',
+        '[[main+041F8688]+49A0]+266EC': '[[main+041F8688]+49A0]+2678C',
+        '[[main+041F8688]+49A0]+266F0': '[[main+041F8688]+49A0]+26790',
+        '[[main+041F8688]+49A0]+266F4': '[[main+041F8688]+49A0]+26794',
+        '[[main+041F8688]+49A0]+266F8': '[[main+041F8688]+49A0]+26798',
+        '[[main+041F8688]+49A0]+266FC': '[[main+041F8688]+49A0]+2679C',
+        '[[main+041F8688]+49A0]+26720': '[[main+041F8688]+49A0]+267C0',
+        '[[main+041F8688]+49A0]+2672C': '[[main+041F8688]+49A0]+267CC',
+        '[[main+041F8688]+49A0]+26730': '[[main+041F8688]+49A0]+267D0',
+        '[[main+041F8688]+49A0]+26734': '[[main+041F8688]+49A0]+267D4',
+        '[[main+041F8688]+49A0]+28492': '[[main+041F8688]+49A0]+28532',
+        '[[main+041F8688]+49A0]+2851E': '[[main+041F8688]+49A0]+285BE',
+        '[[main+041F8688]+49A0]+28521': '[[main+041F8688]+49A0]+285C1',
+        '[[main+041F8688]+49A0]+28522': '[[main+041F8688]+49A0]+285C2',
+        '[[main+041F8688]+49A0]+28558': '[[main+041F8688]+49A0]+285F8',
+        '[[main+041F8688]+49A0]+2855C': '[[main+041F8688]+49A0]+285FC',
+        '[[main+041F8688]+49A0]+28560': '[[main+041F8688]+49A0]+28600',
+        '[[main+041F8688]+49A0]+28562': '[[main+041F8688]+49A0]+28602',
+        '[[main+041F8688]+49A0]+28564': '[[main+041F8688]+49A0]+28604',
+        '[[main+041F8688]+49A0]+2856B': '[[main+041F8688]+49A0]+2860B',
+        '[[main+041F8688]+49A0]+28EA0': '[[main+041F8688]+49A0]+28F40',
+        '[[main+041F8688]+49A0]+28ED4': '[[main+041F8688]+49A0]+28F74',
+        '[[main+041F8688]+49A0]+2924C': '[[main+041F8688]+49A0]+29314',
+        '[[main+041F8688]+49A0]+31CEC': '[[main+041F8688]+49A0]+31DB8',
+        '[[main+041F8688]+49A0]+36D9C': '[[main+041F8688]+49A0]+36E68',
+        '[[main+041F8688]+49A0]+36DA0': '[[main+041F8688]+49A0]+36E6C',
+        '[[main+041F8688]+49A0]+36FF2': '[[main+041F8688]+49A0]+370CC',
+        '[[main+041F8688]+49A0]+37002': '[[main+041F8688]+49A0]+370CE',
+        '[[main+041F8688]+49A0]+37868': '[[main+041F8688]+49A0]+37934',
+        '[[main+041F8688]+49A0]+38620': '[[main+041F8688]+49A0]+386D4',
+        '[[main+041F8688]+49A0]+39884': '[[main+041F8688]+49A0]+39938',
+        '[[main+041F8688]+49A0]+39908': '[[main+041F8688]+49A0]+39990',
+        '[[main+041F8688]+49A0]+3990A': '[[main+041F8688]+49A0]+39992',
+        '[[main+041F8688]+49A0]+3F31E': '[[main+041F8688]+49A0]+3F3AA',
+        '[[main+041F8688]+49D8]+42F2': '[[main+041F8688]+49D8]+4392',
+        '[[main+041F8688]+49D8]+42FA': '[[main+041F8688]+49D8]+439A',
+        '[[main+041F8688]+49D8]+4368': '[[main+041F8688]+49D8]+4408',
+        '[[main+041F8688]+49D8]+436E': '[[main+041F8688]+49D8]+440E',
+        '[[main+041F8688]+4AD0]+10739B': '[[main+041F8688]+4AD0]+10652B',
+        '[[main+041F8688]+4AD0]+124F22': '[[main+041F8688]+4AD0]+12463A',
+        '[[main+041F8688]+4AD0]+128B68': '[[main+041F8688]+4AD0]+12810C',
+        '[[main+041F8688]+4AD0]+128FD4': '[[main+041F8688]+4AD0]+128578',
+        '[[main+041F8688]+4AD0]+12B141': '[[main+041F8688]+4AD0]+12A70D',
+        '[[main+041F8688]+4AD0]+12B161': '[[main+041F8688]+4AD0]+12A72D',
+        '[[main+041F8688]+4AD0]+13A50F': '[[main+041F8688]+4AD0]+139BF3',
+        '[[main+041F8688]+4AD0]+18C70': '[[main+041F8688]+4AD0]+19470',
+        '[[main+041F8688]+4AD0]+20424': '[[main+041F8688]+4AD0]+20C28',
+        '[[main+041F8688]+4AD0]+24BFE': '[[main+041F8688]+4AD0]+25402',
+        '[[main+041F8688]+4AD0]+3058E': '[[main+041F8688]+4AD0]+30DCA',
+        '[[main+041F8688]+4AD0]+30BC1C': '[[main+041F8688]+4AD0]+34BE30',
+        '[[main+041F8688]+4AD0]+30BC20': '[[main+041F8688]+4AD0]+34BE34',
+        '[[main+041F8688]+4AD0]+30BC32': '[[main+041F8688]+4AD0]+34BE46',
+        '[[main+041F8688]+4AD0]+30BC34': '[[main+041F8688]+4AD0]+34BE48',
+        '[[main+041F8688]+4AD0]+30BC36': '[[main+041F8688]+4AD0]+34BE4A',
+        '[[main+041F8688]+4AD0]+37B90C': '[[main+041F8688]+4AD0]+3BBB40',
+        '[[main+041F8688]+4AD0]+37B910': '[[main+041F8688]+4AD0]+3BBB44',
+        '[[main+041F8688]+4AD0]+37B914': '[[main+041F8688]+4AD0]+3BBB48',
+        '[[main+041F8688]+4AD0]+37B91B': '[[main+041F8688]+4AD0]+3BBB4F',
+        '[[main+041F8688]+4AD0]+37B928': '[[main+041F8688]+4AD0]+3BBB5C',
+        '[[main+041F8688]+4AD0]+38AE48': '[[main+041F8688]+4AD0]+3C8218',
+        '[[main+041F8688]+4AD0]+38AE54': '[[main+041F8688]+4AD0]+3C8224',
+        '[[main+041F8688]+4AD0]+38AE60': '[[main+041F8688]+4AD0]+3C8230',
+        '[[main+041F8688]+4AD0]+38AE6C': '[[main+041F8688]+4AD0]+3C823C',
+        '[[main+041F8688]+4AD0]+38AE78': '[[main+041F8688]+4AD0]+3C8248',
+        '[[main+041F8688]+4AD0]+38AE84': '[[main+041F8688]+4AD0]+3C8254',
+        '[[main+041F8688]+4AD0]+38AE90': '[[main+041F8688]+4AD0]+3C8260',
+        '[[main+041F8688]+4AD0]+40CB6': '[[main+041F8688]+4AD0]+4155E',
+        '[[main+041F8688]+4AD0]+43534': '[[main+041F8688]+4AD0]+43E54',
+        '[[main+041F8688]+4AD0]+4354A': '[[main+041F8688]+4AD0]+43E6A',
+        '[[main+041F8688]+4AD0]+45E4C': '[[main+041F8688]+4AD0]+46770',
+        '[[main+041F8688]+4AD0]+45E50': '[[main+041F8688]+4AD0]+46774',
+        '[[main+041F8688]+4AD0]+45E58': '[[main+041F8688]+4AD0]+4677C',
+        '[[main+041F8688]+4AD0]+45E5C': '[[main+041F8688]+4AD0]+46780',
+        '[[main+041F8688]+4AD0]+4D3E4': '[[main+041F8688]+4AD0]+4DAAC',
+        '[[main+041F8688]+4AD0]+4F020': '[[main+041F8688]+4AD0]+4F80C',
+        '[[main+041F8688]+4AD0]+4F0F8': '[[main+041F8688]+4AD0]+4F8E2',
+        '[[main+041F8688]+4AD0]+58D70': '[[main+041F8688]+4AD0]+59458',
+        '[[main+041F8688]+4AD0]+5E5A0': '[[main+041F8688]+4AD0]+5EC88',
+        '[[main+041F8688]+4AD0]+5ED0A': '[[main+041F8688]+4AD0]+5F3F2',
+        '[[main+041F8688]+4AD0]+84FBE': '[[main+041F8688]+4AD0]+85312',
+        '[[main+041F8688]+4AD0]+85F58': '[[main+041F8688]+4AD0]+862AC',
+        '[[main+041F8688]+4AD0]+85F5E': '[[main+041F8688]+4AD0]+862B2',
+        '[[main+041F8688]+4AD0]+867C8': '[[main+041F8688]+4AD0]+86B1C',
+        '[[main+041F8688]+4AD0]+9136': '[[main+041F8688]+4AD0]+9182',
+        '[[main+041F8688]+4AD0]+9DB30': '[[main+041F8688]+4AD0]+9E07A',
+        '[[main+041F8688]+4AD0]+C1F70': '[[main+041F8688]+4AD0]+C0C08',
+        '[[main+041F8688]+4AD0]+C9C1A': '[[main+041F8688]+4AD0]+C88AA',
+        '[[main+041F8688]+4AD0]+D336D': '[[main+041F8688]+4AD0]+D20C5',
+        '[[main+041F8688]+4AD0]+F0D9A': '[[main+041F8688]+4AD0]+EFCE6',
+        '[[main+041F8688]+4AD0]+F0DA4': '[[main+041F8688]+4AD0]+EFCF0',
+    },
+    'us_lg': {
+        '[[main+041F8688]+49A0]+22AA8': '[[main+041F8688]+49A0]+22B48',
+        '[[main+041F8688]+49A0]+23B40': '[[main+041F8688]+49A0]+23BE0',
+        '[[main+041F8688]+49A0]+23B90': '[[main+041F8688]+49A0]+23C30',
+        '[[main+041F8688]+49A0]+23B92': '[[main+041F8688]+49A0]+23C32',
+        '[[main+041F8688]+49A0]+23B98': '[[main+041F8688]+49A0]+23C38',
+        '[[main+041F8688]+49A0]+23BE8': '[[main+041F8688]+49A0]+23C88',
+        '[[main+041F8688]+49A0]+23BEA': '[[main+041F8688]+49A0]+23C8A',
+        '[[main+041F8688]+49A0]+23BEB': '[[main+041F8688]+49A0]+23C8B',
+        '[[main+041F8688]+49A0]+23BF0': '[[main+041F8688]+49A0]+23C90',
+        '[[main+041F8688]+49A0]+23C40': '[[main+041F8688]+49A0]+23CE0',
+        '[[main+041F8688]+49A0]+23C42': '[[main+041F8688]+49A0]+23CE2',
+        '[[main+041F8688]+49A0]+23C48': '[[main+041F8688]+49A0]+23CE8',
+        '[[main+041F8688]+49A0]+23C98': '[[main+041F8688]+49A0]+23D38',
+        '[[main+041F8688]+49A0]+23C9A': '[[main+041F8688]+49A0]+23D3A',
+        '[[main+041F8688]+49A0]+23CCE': '[[main+041F8688]+49A0]+23D6E',
+        '[[main+041F8688]+49A0]+23CD0': '[[main+041F8688]+49A0]+23D70',
+        '[[main+041F8688]+49A0]+23D5C': '[[main+041F8688]+49A0]+23DFC',
+        '[[main+041F8688]+49A0]+23D64': '[[main+041F8688]+49A0]+23E04',
+        '[[main+041F8688]+49A0]+23DE6': '[[main+041F8688]+49A0]+23E86',
+        '[[main+041F8688]+49A0]+23E78': '[[main+041F8688]+49A0]+23F18',
+        '[[main+041F8688]+49A0]+23F2E': '[[main+041F8688]+49A0]+23FCE',
+        '[[main+041F8688]+49A0]+23F88': '[[main+041F8688]+49A0]+24028',
+        '[[main+041F8688]+49A0]+244E4': '[[main+041F8688]+49A0]+24584',
+        '[[main+041F8688]+49A0]+244EC': '[[main+041F8688]+49A0]+2458C',
+        '[[main+041F8688]+49A0]+244EE': '[[main+041F8688]+49A0]+2458E',
+        '[[main+041F8688]+49A0]+244F0': '[[main+041F8688]+49A0]+24590',
+        '[[main+041F8688]+49A0]+244F2': '[[main+041F8688]+49A0]+24592',
+        '[[main+041F8688]+49A0]+244F4': '[[main+041F8688]+49A0]+24594',
+        '[[main+041F8688]+49A0]+2450C': '[[main+041F8688]+49A0]+245AC',
+        '[[main+041F8688]+49A0]+24540': '[[main+041F8688]+49A0]+245E0',
+        '[[main+041F8688]+49A0]+254B8': '[[main+041F8688]+49A0]+25558',
+        '[[main+041F8688]+49A0]+25718': '[[main+041F8688]+49A0]+257B8',
+        '[[main+041F8688]+49A0]+2571C': '[[main+041F8688]+49A0]+257BC',
+        '[[main+041F8688]+49A0]+25720': '[[main+041F8688]+49A0]+257C0',
+        '[[main+041F8688]+49A0]+25798': '[[main+041F8688]+49A0]+25838',
+        '[[main+041F8688]+49A0]+25840': '[[main+041F8688]+49A0]+258E0',
+        '[[main+041F8688]+49A0]+258B8': '[[main+041F8688]+49A0]+25958',
+        '[[main+041F8688]+49A0]+258EC': '[[main+041F8688]+49A0]+2598C',
+        '[[main+041F8688]+49A0]+259D4': '[[main+041F8688]+49A0]+25A74',
+        '[[main+041F8688]+49A0]+25A80': '[[main+041F8688]+49A0]+25B20',
+        '[[main+041F8688]+49A0]+25AC0': '[[main+041F8688]+49A0]+25B60',
+        '[[main+041F8688]+49A0]+2636D': '[[main+041F8688]+49A0]+2640D',
+        '[[main+041F8688]+49A0]+2636E': '[[main+041F8688]+49A0]+2640D',
+        '[[main+041F8688]+49A0]+26372': '[[main+041F8688]+49A0]+26412',
+        '[[main+041F8688]+49A0]+26373': '[[main+041F8688]+49A0]+26413',
+        '[[main+041F8688]+49A0]+26374': '[[main+041F8688]+49A0]+26414',
+        '[[main+041F8688]+49A0]+26378': '[[main+041F8688]+49A0]+26418',
+        '[[main+041F8688]+49A0]+2637B': '[[main+041F8688]+49A0]+2641B',
+        '[[main+041F8688]+49A0]+263B0': '[[main+041F8688]+49A0]+26450',
+        '[[main+041F8688]+49A0]+263B1': '[[main+041F8688]+49A0]+26451',
+        '[[main+041F8688]+49A0]+263B2': '[[main+041F8688]+49A0]+26452',
+        '[[main+041F8688]+49A0]+263B3': '[[main+041F8688]+49A0]+26453',
+        '[[main+041F8688]+49A0]+263B6': '[[main+041F8688]+49A0]+26456',
+        '[[main+041F8688]+49A0]+263B7': '[[main+041F8688]+49A0]+26457',
+        '[[main+041F8688]+49A0]+263C3': '[[main+041F8688]+49A0]+26463',
+        '[[main+041F8688]+49A0]+263C4': '[[main+041F8688]+49A0]+26464',
+        '[[main+041F8688]+49A0]+263C5': '[[main+041F8688]+49A0]+26465',
+        '[[main+041F8688]+49A0]+263C6': '[[main+041F8688]+49A0]+26466',
+        '[[main+041F8688]+49A0]+263E5': '[[main+041F8688]+49A0]+26485',
+        '[[main+041F8688]+49A0]+26408': '[[main+041F8688]+49A0]+264A8',
+        '[[main+041F8688]+49A0]+26468': '[[main+041F8688]+49A0]+26508',
+        '[[main+041F8688]+49A0]+2648C': '[[main+041F8688]+49A0]+2652C',
+        '[[main+041F8688]+49A0]+264C8': '[[main+041F8688]+49A0]+26568',
+        '[[main+041F8688]+49A0]+264D0': '[[main+041F8688]+49A0]+26570',
+        '[[main+041F8688]+49A0]+264EA': '[[main+041F8688]+49A0]+2658A',
+        '[[main+041F8688]+49A0]+26532': '[[main+041F8688]+49A0]+265D2',
+        '[[main+041F8688]+49A0]+2653A': '[[main+041F8688]+49A0]+265DA',
+        '[[main+041F8688]+49A0]+26574': '[[main+041F8688]+49A0]+26614',
+        '[[main+041F8688]+49A0]+26688': '[[main+041F8688]+49A0]+26728',
+        '[[main+041F8688]+49A0]+2668C': '[[main+041F8688]+49A0]+2672C',
+        '[[main+041F8688]+49A0]+2668D': '[[main+041F8688]+49A0]+2672D',
+        '[[main+041F8688]+49A0]+2668E': '[[main+041F8688]+49A0]+2672E',
+        '[[main+041F8688]+49A0]+2669C': '[[main+041F8688]+49A0]+2673C',
+        '[[main+041F8688]+49A0]+266A4': '[[main+041F8688]+49A0]+26744',
+        '[[main+041F8688]+49A0]+266A8': '[[main+041F8688]+49A0]+26748',
+        '[[main+041F8688]+49A0]+266AC': '[[main+041F8688]+49A0]+2674C',
+        '[[main+041F8688]+49A0]+266B0': '[[main+041F8688]+49A0]+26750',
+        '[[main+041F8688]+49A0]+266B4': '[[main+041F8688]+49A0]+26754',
+        '[[main+041F8688]+49A0]+266B8': '[[main+041F8688]+49A0]+26758',
+        '[[main+041F8688]+49A0]+266BC': '[[main+041F8688]+49A0]+2675C',
+        '[[main+041F8688]+49A0]+266C0': '[[main+041F8688]+49A0]+26760',
+        '[[main+041F8688]+49A0]+266C4': '[[main+041F8688]+49A0]+26764',
+        '[[main+041F8688]+49A0]+266CC': '[[main+041F8688]+49A0]+2676C',
+        '[[main+041F8688]+49A0]+266D0': '[[main+041F8688]+49A0]+26770',
+        '[[main+041F8688]+49A0]+266D4': '[[main+041F8688]+49A0]+26774',
+        '[[main+041F8688]+49A0]+266DC': '[[main+041F8688]+49A0]+2677C',
+        '[[main+041F8688]+49A0]+266E4': '[[main+041F8688]+49A0]+26784',
+        '[[main+041F8688]+49A0]+266E8': '[[main+041F8688]+49A0]+26788',
+        '[[main+041F8688]+49A0]+266EC': '[[main+041F8688]+49A0]+2678C',
+        '[[main+041F8688]+49A0]+266F0': '[[main+041F8688]+49A0]+26790',
+        '[[main+041F8688]+49A0]+266F4': '[[main+041F8688]+49A0]+26794',
+        '[[main+041F8688]+49A0]+266F8': '[[main+041F8688]+49A0]+26798',
+        '[[main+041F8688]+49A0]+266FC': '[[main+041F8688]+49A0]+2679C',
+        '[[main+041F8688]+49A0]+26720': '[[main+041F8688]+49A0]+267C0',
+        '[[main+041F8688]+49A0]+2672C': '[[main+041F8688]+49A0]+267CC',
+        '[[main+041F8688]+49A0]+26730': '[[main+041F8688]+49A0]+267D0',
+        '[[main+041F8688]+49A0]+26734': '[[main+041F8688]+49A0]+267D4',
+        '[[main+041F8688]+49A0]+28492': '[[main+041F8688]+49A0]+28532',
+        '[[main+041F8688]+49A0]+2851E': '[[main+041F8688]+49A0]+285BE',
+        '[[main+041F8688]+49A0]+28521': '[[main+041F8688]+49A0]+285C1',
+        '[[main+041F8688]+49A0]+28522': '[[main+041F8688]+49A0]+285C2',
+        '[[main+041F8688]+49A0]+28558': '[[main+041F8688]+49A0]+285F8',
+        '[[main+041F8688]+49A0]+2855C': '[[main+041F8688]+49A0]+285FC',
+        '[[main+041F8688]+49A0]+28560': '[[main+041F8688]+49A0]+28600',
+        '[[main+041F8688]+49A0]+28562': '[[main+041F8688]+49A0]+28602',
+        '[[main+041F8688]+49A0]+28564': '[[main+041F8688]+49A0]+28604',
+        '[[main+041F8688]+49A0]+2856B': '[[main+041F8688]+49A0]+2860B',
+        '[[main+041F8688]+49A0]+28EA0': '[[main+041F8688]+49A0]+28F40',
+        '[[main+041F8688]+49A0]+28ED4': '[[main+041F8688]+49A0]+28F74',
+        '[[main+041F8688]+49A0]+2924C': '[[main+041F8688]+49A0]+29314',
+        '[[main+041F8688]+49A0]+31CEC': '[[main+041F8688]+49A0]+31DB8',
+        '[[main+041F8688]+49A0]+36D9C': '[[main+041F8688]+49A0]+36E68',
+        '[[main+041F8688]+49A0]+36DA0': '[[main+041F8688]+49A0]+36E6C',
+        '[[main+041F8688]+49A0]+37000': '[[main+041F8688]+49A0]+370BE',
+        '[[main+041F8688]+49A0]+37002': '[[main+041F8688]+49A0]+370CE',
+        '[[main+041F8688]+49A0]+37868': '[[main+041F8688]+49A0]+37934',
+        '[[main+041F8688]+49A0]+38620': '[[main+041F8688]+49A0]+386D4',
+        '[[main+041F8688]+49A0]+39884': '[[main+041F8688]+49A0]+39938',
+        '[[main+041F8688]+49A0]+39908': '[[main+041F8688]+49A0]+39990',
+        '[[main+041F8688]+49A0]+3990A': '[[main+041F8688]+49A0]+39992',
+        '[[main+041F8688]+49A0]+3F31E': '[[main+041F8688]+49A0]+3F3AA',
+        '[[main+041F8688]+49D8]+42F2': '[[main+041F8688]+49D8]+4392',
+        '[[main+041F8688]+49D8]+42FA': '[[main+041F8688]+49D8]+439A',
+        '[[main+041F8688]+49D8]+4368': '[[main+041F8688]+49D8]+4408',
+        '[[main+041F8688]+49D8]+436E': '[[main+041F8688]+49D8]+440E',
+        '[[main+041F8688]+4AD0]+107373': '[[main+041F8688]+4AD0]+106503',
+        '[[main+041F8688]+4AD0]+124EFA': '[[main+041F8688]+4AD0]+124612',
+        '[[main+041F8688]+4AD0]+128B40': '[[main+041F8688]+4AD0]+1280E4',
+        '[[main+041F8688]+4AD0]+128FAC': '[[main+041F8688]+4AD0]+128550',
+        '[[main+041F8688]+4AD0]+12B119': '[[main+041F8688]+4AD0]+12A6E5',
+        '[[main+041F8688]+4AD0]+12B139': '[[main+041F8688]+4AD0]+12A705',
+        '[[main+041F8688]+4AD0]+13A4E7': '[[main+041F8688]+4AD0]+139BCB',
+        '[[main+041F8688]+4AD0]+18C70': '[[main+041F8688]+4AD0]+19470',
+        '[[main+041F8688]+4AD0]+20424': '[[main+041F8688]+4AD0]+20C28',
+        '[[main+041F8688]+4AD0]+24BFE': '[[main+041F8688]+4AD0]+25402',
+        '[[main+041F8688]+4AD0]+3058E': '[[main+041F8688]+4AD0]+30DCA',
+        '[[main+041F8688]+4AD0]+30BBFC': '[[main+041F8688]+4AD0]+34BE10',
+        '[[main+041F8688]+4AD0]+30BC00': '[[main+041F8688]+4AD0]+34BE14',
+        '[[main+041F8688]+4AD0]+30BC12': '[[main+041F8688]+4AD0]+34BE26',
+        '[[main+041F8688]+4AD0]+30BC14': '[[main+041F8688]+4AD0]+34BE28',
+        '[[main+041F8688]+4AD0]+30BC16': '[[main+041F8688]+4AD0]+34BE2A',
+        '[[main+041F8688]+4AD0]+37B8EC': '[[main+041F8688]+4AD0]+3BBB20',
+        '[[main+041F8688]+4AD0]+37B8F0': '[[main+041F8688]+4AD0]+3BBB24',
+        '[[main+041F8688]+4AD0]+37B8F4': '[[main+041F8688]+4AD0]+3BBB28',
+        '[[main+041F8688]+4AD0]+37B8FB': '[[main+041F8688]+4AD0]+3BBB2F',
+        '[[main+041F8688]+4AD0]+37B908': '[[main+041F8688]+4AD0]+3BBB3C',
+        '[[main+041F8688]+4AD0]+38AE48': '[[main+041F8688]+4AD0]+3C8218',
+        '[[main+041F8688]+4AD0]+38AE54': '[[main+041F8688]+4AD0]+3C8224',
+        '[[main+041F8688]+4AD0]+38AE60': '[[main+041F8688]+4AD0]+3C8230',
+        '[[main+041F8688]+4AD0]+38AE6C': '[[main+041F8688]+4AD0]+3C823C',
+        '[[main+041F8688]+4AD0]+38AE78': '[[main+041F8688]+4AD0]+3C8248',
+        '[[main+041F8688]+4AD0]+38AE84': '[[main+041F8688]+4AD0]+3C8254',
+        '[[main+041F8688]+4AD0]+38AE90': '[[main+041F8688]+4AD0]+3C8260',
+        '[[main+041F8688]+4AD0]+40CB6': '[[main+041F8688]+4AD0]+4155E',
+        '[[main+041F8688]+4AD0]+43534': '[[main+041F8688]+4AD0]+43E54',
+        '[[main+041F8688]+4AD0]+4354A': '[[main+041F8688]+4AD0]+43E6A',
+        '[[main+041F8688]+4AD0]+45E4C': '[[main+041F8688]+4AD0]+46770',
+        '[[main+041F8688]+4AD0]+45E50': '[[main+041F8688]+4AD0]+46774',
+        '[[main+041F8688]+4AD0]+45E58': '[[main+041F8688]+4AD0]+4677C',
+        '[[main+041F8688]+4AD0]+45E5C': '[[main+041F8688]+4AD0]+46780',
+        '[[main+041F8688]+4AD0]+4D3E4': '[[main+041F8688]+4AD0]+4DAAC',
+        '[[main+041F8688]+4AD0]+4F020': '[[main+041F8688]+4AD0]+4F80C',
+        '[[main+041F8688]+4AD0]+4F0F8': '[[main+041F8688]+4AD0]+4F8E2',
+        '[[main+041F8688]+4AD0]+58D70': '[[main+041F8688]+4AD0]+59458',
+        '[[main+041F8688]+4AD0]+5E5A0': '[[main+041F8688]+4AD0]+5EC88',
+        '[[main+041F8688]+4AD0]+5ED0A': '[[main+041F8688]+4AD0]+5F3F2',
+        '[[main+041F8688]+4AD0]+84F92': '[[main+041F8688]+4AD0]+852E6',
+        '[[main+041F8688]+4AD0]+85F2C': '[[main+041F8688]+4AD0]+86280',
+        '[[main+041F8688]+4AD0]+85F32': '[[main+041F8688]+4AD0]+86286',
+        '[[main+041F8688]+4AD0]+8679C': '[[main+041F8688]+4AD0]+86AF0',
+        '[[main+041F8688]+4AD0]+9136': '[[main+041F8688]+4AD0]+9182',
+        '[[main+041F8688]+4AD0]+9DB04': '[[main+041F8688]+4AD0]+9E04E',
+        '[[main+041F8688]+4AD0]+C1F44': '[[main+041F8688]+4AD0]+C0BDC',
+        '[[main+041F8688]+4AD0]+C9BEE': '[[main+041F8688]+4AD0]+C887E',
+        '[[main+041F8688]+4AD0]+D3341': '[[main+041F8688]+4AD0]+D2099',
+        '[[main+041F8688]+4AD0]+F0D72': '[[main+041F8688]+4AD0]+EFCBE',
+        '[[main+041F8688]+4AD0]+F0D7C': '[[main+041F8688]+4AD0]+EFCC8',
+    },
+}
+
+# 日版数值 → 美版数值：键是 (原指针, 原值)，只在美版生效。
+US_VAL = {
+    'us_fr': {
+        ('[[main+041F8688]+4AD0]+24BFE', '223F'): '243F',
+        ('[[main+041F8688]+4AD0]+24BFE', '4642'): '4644',
+        ('[[main+041F8688]+4AD0]+37B914', '08192709'): '0817417D',
+        ('[[main+041F8688]+4AD0]+37B928', '0837B90C'): '083BBB40',
+        ('[[main+041F8688]+4AD0]+45E4C', '5E84'): '69A8',
+        ('[[main+041F8688]+4AD0]+45E4C', '5E9A'): '67BE',
+        ('[[main+041F8688]+4AD0]+45E4C', '5F94'): '68B8',
+        ('[[main+041F8688]+4AD0]+45E50', '5E84'): '69A8',
+        ('[[main+041F8688]+4AD0]+45E50', '5E9A'): '67BE',
+        ('[[main+041F8688]+4AD0]+45E50', '5F94'): '68B8',
+        ('[[main+041F8688]+4AD0]+45E58', '5F94'): '68B8',
+        ('[[main+041F8688]+4AD0]+45E58', '5FA2'): '68C6',
+        ('[[main+041F8688]+4AD0]+45E5C', '5F94'): '68B8',
+        ('[[main+041F8688]+4AD0]+45E5C', '5FA2'): '68C6',
+        ('[[main+041F8688]+4AD0]+9DB30', '8988'): '8A00',
+        ('[[main+041F8688]+4AD0]+F0D9A', 'FBCFF70F'): 'FC35F710',
+        ('[[main+041F8688]+4AD0]+F0DA4', '07C1D9'): '07C9D9',
+        ('[[main+041F8688]+4AD0]+F0DA4', '0F100D'): '0EFF85',
+    },
+    'us_lg': {
+        ('[[main+041F8688]+4AD0]+24BFE', '223F'): '243F',
+        ('[[main+041F8688]+4AD0]+24BFE', '4642'): '4644',
+        ('[[main+041F8688]+4AD0]+37B8F4', '081926E5'): '08174159',
+        ('[[main+041F8688]+4AD0]+37B908', '0837B8EC'): '083BBB20',
+        ('[[main+041F8688]+4AD0]+45E4C', '5E84'): '69A8',
+        ('[[main+041F8688]+4AD0]+45E4C', '5E9A'): '67BE',
+        ('[[main+041F8688]+4AD0]+45E4C', '5F94'): '68B8',
+        ('[[main+041F8688]+4AD0]+45E50', '5E84'): '69A8',
+        ('[[main+041F8688]+4AD0]+45E50', '5E9A'): '67BE',
+        ('[[main+041F8688]+4AD0]+45E50', '5F94'): '68B8',
+        ('[[main+041F8688]+4AD0]+45E58', '5F94'): '68B8',
+        ('[[main+041F8688]+4AD0]+45E58', '5FA2'): '68C6',
+        ('[[main+041F8688]+4AD0]+45E5C', '5F94'): '68B8',
+        ('[[main+041F8688]+4AD0]+45E5C', '5FA2'): '68C6',
+        ('[[main+041F8688]+4AD0]+9DB04', '8988'): '8A00',
+        ('[[main+041F8688]+4AD0]+F0D72', 'FBE3F70F'): 'FC49F710',
+        ('[[main+041F8688]+4AD0]+F0D7C', '07C1D9'): '07C9D9',
+        ('[[main+041F8688]+4AD0]+F0D7C', '0F0FE5'): '0EFF5D',
+    },
+}
+
+# 同一日版字节在美版被拆成不同地址：按 (表达式, 写入值) 区分
+US_PTR_VAL = {
+    ('[[main+041F8688]+49A0]+2636D', '18'): '[[main+041F8688]+49A0]+265DA',
+}
+
+# 美版地址与日版相同（表里填成一样，说明已确认无需翻译）
+US_IDENTITY = {
+    '[[main+041F8688]+49A0]+2D6E': 1,
+    '[[main+041F8688]+49A0]+2D74': 1,
+    '[[main+041F8688]+49A0]+2D78': 1,
+    '[[main+041F8688]+49A0]+2D7C': 1,
+    '[[main+041F8688]+49A0]+2D80': 1,
+    '[[main+041F8688]+49A0]+2D82': 1,
+    '[[main+041F8688]+49A0]+2D84': 1,
+    '[[main+041F8688]+49A0]+2DB0': 1,
+}
+
+
+def tr_expr(expr):
+    """美版：把日版表达式换成美版表达式（没登记的原样返回）"""
+    if not is_us():
+        return expr
+    return US_PTR.get(game_version(), {}).get(expr, expr)
+
+
+def tr_expr_val(expr, hexstr):
+    """美版：同一日版字节对应多个美版地址时，按 (表达式, 写入值) 选"""
+    if not is_us():
+        return expr
+    key = (expr, str(hexstr).strip().upper())
+    return US_PTR_VAL.get(key, tr_expr(expr))
+
+
+def tr_val(expr, hexstr):
+    """美版：把日版写入值换成美版指令值（没登记的原样返回）"""
+    if not is_us() or hexstr is None:
+        return hexstr
+    return US_VAL.get(game_version(), {}).get((expr, str(hexstr).strip().upper()), hexstr)
+
+
+def us_addr_known(expr):
+    """这个日版地址有没有美版对应（映射表里登记过，或表里确认过两版相同）"""
+    if not is_us():
+        return True
+    ver = game_version()
+    return (expr in US_PTR.get(ver, {})) or (expr in US_IDENTITY)
+
+
 def get_final_address(expr):
     global main_base
+
+    # 美版：先把日版表达式换成美版表达式
+    expr = tr_expr(expr)
 
     # 快路径：让 Switch 自己走指针链，1 条命令就能拿到最终地址
     if pointer_ok:
@@ -9663,7 +10927,7 @@ def resolve_plan(patches, key):
         addr = get_final_address(p["expr"])
         if addr is None:
             return None, p
-        plan.append((addr, p[key], p.get("size")))
+        plan.append((addr, tr_val(p["expr"], p[key]), p.get("size")))
     return plan, None
 
 
@@ -9681,7 +10945,7 @@ def write_loop(items_fn, stop_event):
         for expr, val, size in items_fn():
             addr = get_final_address(expr)
             if addr is not None:
-                poke_hex(addr, val, size)
+                poke_hex(addr, tr_val(expr, val), size)
         stop_event.wait(LOCK_INTERVAL)
 
 
@@ -9729,11 +10993,36 @@ def read_game_info():
                 lbl.config(text=chunk.hex().upper(), fg=FG_TEXT)
 
 
+def game_version():
+    """返回 jp_fr / jp_lg / us_fr / us_lg；读不到信息时按日版火红算"""
+    code = str(INFO_VALUES.get("code", "")).strip().upper()
+    rom = INFO_VALUES.get("rom")
+    crc = INFO_VALUES.get("crc")
+    if code == "BPGJ" and rom == 0x0A and crc == 0x72:
+        return "jp_lg"
+    if code == "BPGE" and rom == 0x0A and crc == 0x77:
+        return "us_lg"
+    if code == "BPRE" and rom == 0x0A and crc == 0x5E:
+        return "us_fr"
+    return "jp_fr"
+
+
+def is_us():
+    return game_version().startswith("us")
+
+
 def is_leafgreen():
-    """编号 BPGJ / 版本 0A / CRC 72 = 叶绿（代欧奇希斯用 410_1）"""
-    return (str(INFO_VALUES.get("code", "")).strip().upper() == "BPGJ"
-            and INFO_VALUES.get("rom") == 0x0A
-            and INFO_VALUES.get("crc") == 0x72)
+    """日版/美版的叶绿都算（代欧奇希斯用 410_1，也决定用哪套 lg 地址）"""
+    return game_version() in ("jp_lg", "us_lg")
+
+
+def version_label():
+    name = {"jp_fr": "日版火红", "jp_lg": "日版叶绿",
+            "us_fr": "美版火红", "us_lg": "美版叶绿"}.get(game_version(), "未知版本")
+    try:
+        return tr(name)
+    except Exception:
+        return name
 
 def clear_game_info():
     INFO_VALUES.clear()
@@ -9858,7 +11147,7 @@ def duo_worker(index, label, val):
 
     t0 = time.perf_counter()
     # 不传 size：5E84 / 5F94 是 2 字节的 Thumb 指令，按字符串长度自动算成 2
-    if not poke_hex(addr, write_val):
+    if not poke_hex(addr, tr_val(feat["expr"], write_val)):
         lbl_status.config(text=f"写入失败: {feat['name']} @ 0x{addr:X}", fg="red")
         return
 
@@ -9934,7 +11223,7 @@ def on_adjust_click(index, delta):
 # ---------- 传送门（下拉选地点 → 锁定数值） ----------
 def teleport_index():
     """当前选中的下标：优先按文字反查（可搜索下拉会把列表筛短），再退回 current()"""
-    txt = tp_combo.get().strip()
+    txt = combo_src(tp_combo, tp_combo.get().strip())
     if txt in TP_DISPLAY:
         return TP_DISPLAY.index(txt)
     idx = tp_combo.current()
@@ -10073,49 +11362,49 @@ def teleport_watch_loop(stop_event):
 
 def on_tp_enter(event=None):
     """输入关键字后按回车：精确命中就用它，否则取筛选结果的第一项"""
-    txt = tp_combo.get().strip()
+    txt = combo_src(tp_combo, tp_combo.get().strip())
     if txt not in TP_DISPLAY:
-        vals = list(tp_combo.cget("values"))
-        if not vals:
+        disp_vals = list(tp_combo.cget("values"))
+        if not disp_vals:
             return "break"
-        txt = vals[0]
-        tp_combo.set(txt)
-    tp_combo["values"] = TP_DISPLAY      # 还原完整列表
+        txt = combo_src(tp_combo, disp_vals[0])
+        tp_combo.set(combo_disp(tp_combo, txt))
+    tp_combo["values"] = [_disp(v) for v in TP_DISPLAY]
     on_teleport_select()
     return "break"
 
 def tp_sync_text(text):
-    """两个下拉（基础页 / 精灵事件页）保持一致"""
+    """两个下拉（基础页 / 精灵事件页）保持一致（text 传中文原文）"""
     if "tp_combo2" in globals():
         try:
-            if tp_combo2.get() != text:
-                tp_combo2.set(text)
+            if combo_src(tp_combo2, tp_combo2.get()) != text:
+                tp_combo2.set(combo_disp(tp_combo2, text))
         except Exception:
             pass
 
 def on_tp_select2(event=None):
     """精灵事件页的下拉：先把文本同步到主下拉，再走同一套逻辑"""
-    txt = tp_combo2.get().strip()
+    txt = combo_src(tp_combo2, tp_combo2.get().strip())
     if txt not in TP_DISPLAY:
         return
-    tp_combo.set(txt)
+    tp_combo.set(combo_disp(tp_combo, txt))
     on_teleport_select()
 
 def on_tp_enter2(event=None):
-    txt = tp_combo2.get().strip()
+    txt = combo_src(tp_combo2, tp_combo2.get().strip())
     if txt not in TP_DISPLAY:
-        vals = list(tp_combo2.cget("values"))
-        if not vals:
+        disp_vals = list(tp_combo2.cget("values"))
+        if not disp_vals:
             return "break"
-        txt = vals[0]
-        tp_combo2.set(txt)
-    tp_combo2["values"] = TP_DISPLAY
-    tp_combo.set(txt)
+        txt = combo_src(tp_combo2, disp_vals[0])
+        tp_combo2.set(combo_disp(tp_combo2, txt))
+    tp_combo2["values"] = [_disp(v) for v in TP_DISPLAY]
+    tp_combo.set(combo_disp(tp_combo, txt))
     on_teleport_select()
     return "break"
 
 def on_teleport_select(event=None):
-    tp_sync_text(tp_combo.get().strip())
+    tp_sync_text(combo_src(tp_combo, tp_combo.get().strip()))
     value = teleport_value()
     if value is None:
         return
@@ -10168,6 +11457,10 @@ def shop_plan(values):
 def shop_write_once(values):
     """三项地址全部解析成功才写，避免写一半"""
     plan = shop_plan(values)
+    for expr, _, _ in plan:
+        if not us_addr_known(expr):
+            lbl_status.config(text=f"美版未提供该地址的映射：{expr.rsplit('+', 1)[-1]}", fg="red")
+            return False
     addrs = []
     for expr, _, _ in plan:
         addr = get_final_address(expr)
@@ -10182,9 +11475,11 @@ def shop_write_once(values):
 def shop_loop(stop_event, values):
     while not stop_event.is_set():
         for expr, val, size in shop_plan(values):
+            if not us_addr_known(expr):
+                continue
             addr = get_final_address(expr)
             if addr is not None:
-                poke_hex(addr, val, size)
+                poke_hex(addr, tr_val(expr, val), size)
         stop_event.wait(LOCK_INTERVAL)
 
 def shop_stop():
@@ -10264,7 +11559,7 @@ def toggle_shop_free():
 
     expr = SHOP_FREE_EXPR["lg" if is_leafgreen() else "fr"]
     addr = get_final_address(expr)
-    if addr is None or not poke_hex(addr, target, 2):
+    if addr is None or not poke_hex(addr, tr_val(expr, target), 2):
         lbl_status.config(text="写入失败：商店 0 元购", fg="red")
         return
 
@@ -10292,10 +11587,11 @@ def enc_write(entry, value):
     """把 value 写到该条的地址；地址解析失败返回 False"""
     item = entry["item"]
     # 地址按当前卡带取：火红 expr / 叶绿 expr_lg
-    addr = get_final_address(enc_expr(item))
+    expr = enc_expr(item)
+    addr = get_final_address(expr)
     if addr is None:
         return False
-    return poke_hex(addr, value, item.get("size"))
+    return poke_hex(addr, tr_val(expr, value), item.get("size"))
 
 def enc_lock_loop(entry, stop_event, value):
     item = entry["item"]
@@ -10379,12 +11675,23 @@ def enc_make_row(parent, item):
         entry["combo"] = combo
 
     elif kind == "level":
+        limit = item.get("max", 100)
         btn = ttk.Button(row, text="开启", width=6, state="disabled",
                          style="Compact.TButton",
                          command=lambda: on_enc_level(entry))
         btn.pack(side=tk.RIGHT)
         num = ttk.Entry(row, width=4, justify="center", state="disabled")
         num.pack(side=tk.RIGHT, padx=(0, 4))
+
+        def _num_fix(event=None, e=num, lim=limit):
+            """输入超过上限就当场夹回来（和精灵编辑页的等级框一致）"""
+            t = e.get().strip()
+            if t.isdigit() and int(t) > lim:
+                e.delete(0, tk.END)
+                e.insert(0, str(lim))
+
+        num.bind("<KeyRelease>", _num_fix)
+        num.bind("<FocusOut>", _num_fix)
         entry["btn"] = btn
         entry["num"] = num
 
@@ -10672,17 +11979,28 @@ TAB_DEFS = [
 ]
 TAB_LABELS = {}
 TAB_PAGES = {}           # 在布局段填充
-TAB_MIN_WIDTH = {"bag": 550, "battle": 650, "pokemon": 900, "decrypt": 700, "enc": 470}   # 背包 550、对战 650、解密 700、遭遇 470，其余页保持 600
+TAB_MIN_WIDTH = {"base": 580, "bag": 550, "battle": 650, "pokemon": 900, "decrypt": 700, "enc": 470, "ecard": 510}   # 背包 550、对战 650、解密 700、遭遇 470、E+卡 510（只有一排按钮）
+TAB_MIN_HEIGHT = {"ecard": 200}    # E+卡页内容很少，单独给个小高度；其余页保持 320
 current_tab = {"key": "base"}
 
+def tab_blocked(key):
+    """分页是否不可用：未解密，或者美版开 E+卡（日版专属）"""
+    if key == "ecard" and is_us():
+        return True
+    for _n, k, locked in TAB_DEFS:
+        if k == key and locked and not decrypt_done["done"]:
+            return True
+    return False
+
+
 def refresh_tab_bar():
-    """当前页高亮；未解密的分页显示为浅灰"""
+    """当前页高亮；未解密 / 美版不支持的分页显示为浅灰"""
     for name, key, locked in TAB_DEFS:
         lbl = TAB_LABELS.get(key)
         if lbl is None:
             continue
         active = (key == current_tab["key"])
-        blocked = locked and not decrypt_done["done"]
+        blocked = tab_blocked(key)
         lbl.config(bg="#EAF2FE" if active else BG_WIN,
                    fg="#2A6FDB" if active else ("#B9B9B9" if blocked else FG_DIM))
 
@@ -10693,7 +12011,7 @@ def fit_window():
     """按当前页内容重新计算尺寸；窗口中心点保持不动"""
     root.update_idletasks()
     w = max(TAB_MIN_WIDTH.get(current_tab["key"], 600), root.winfo_reqwidth())
-    h = min(max(320, root.winfo_reqheight()), 1050)
+    h = min(max(TAB_MIN_HEIGHT.get(current_tab["key"], 320), root.winfo_reqheight()), 1050)
     if WIN_POS["x"] is None:
         root.geometry(f"{w}x{h}")
         return
@@ -10705,6 +12023,10 @@ def fit_window():
     root.geometry(f"{w}x{h}+{x}+{y}")
 
 def switch_tab(key):
+    if key == "ecard" and is_us():
+        lbl_status.config(text="E+卡复刻是日版专属功能，美版（BPRE/BPGE）无法使用", fg=FG_HINT)
+        return
+
     for name, k, locked in TAB_DEFS:
         if k == key and locked and not decrypt_done["done"]:
             lbl_status.config(text=f"「{name}」需要先点「解密」才能使用", fg=FG_HINT)
@@ -10871,6 +12193,42 @@ def player_load_icon(value_hex):
     except Exception:
         return None
 
+# ---------- 精灵捕获总数（写入 4 字节） ----------
+CAUGHT_TOTAL_EXPR = "[[main+041F8688]+49A0]+266B4"
+CAUGHT_TOTAL_MAX = 0xFFFFFFFF
+
+
+def player_write_caught():
+    """写精灵捕获总数（u32），上限 4294967295 = FF FF FF FF"""
+    if switch_socket is None:
+        lbl_status.config(text="请先连接 Switch", fg="red")
+        return
+
+    txt = caught_entry.get().strip()
+    if not txt.isdigit():
+        lbl_status.config(text="精灵捕获总数：请输入数字", fg="red")
+        return
+
+    val = min(int(txt), CAUGHT_TOTAL_MAX)
+    addr = get_final_address(CAUGHT_TOTAL_EXPR)
+    if addr is None:
+        lbl_status.config(text="精灵捕获总数 寻址失败", fg="red")
+        return
+
+    t0 = time.perf_counter()
+    if not poke_hex(addr, "%08X" % val, 4):
+        lbl_status.config(text="精灵捕获总数 写入失败", fg="red")
+        return
+
+    lbl = PLAYER_LABELS.get("caught_total")
+    if lbl is not None:
+        lbl.config(text=str(val), fg=FG_TEXT)
+    cost = (time.perf_counter() - t0) * 1000
+    lbl_status.config(
+        text=f"精灵捕获总数 已写入 {val}（0x{val:X}，4 字节，{cost:.1f}ms）",
+        fg="green")
+
+
 def player_read_all():
     """一次性读取全部玩家信息"""
     if switch_socket is None:
@@ -10891,6 +12249,18 @@ def player_read_all():
             lbl.config(text=val, fg=FG_TEXT)
 
     player_read_face()
+
+    # 捕获总数读数顺手填进右上角输入框，方便直接改
+    try:
+        ct = player_read_field({"kind": "u32", "expr": CAUGHT_TOTAL_EXPR})
+        if ct is not None:
+            _st = str(caught_entry.cget("state"))
+            caught_entry.config(state="normal")
+            caught_entry.delete(0, tk.END)
+            caught_entry.insert(0, ct)
+            caught_entry.config(state=_st)
+    except Exception:
+        pass
 
     cost = (time.perf_counter() - t0) * 1000
     if fails == 0:
@@ -10932,6 +12302,10 @@ def player_read_face():
     """读形象字节，00/01 对应 image\00.png / 01.png"""
     lbl = PLAYER_FACE_LABEL
     if lbl is None or switch_socket is None:
+        return
+
+    if not us_addr_known(PLAYER_FACE_EXPR):
+        lbl.config(image="", text="美版未映射", fg=FG_DIM)
         return
 
     addr = get_final_address(PLAYER_FACE_EXPR)
@@ -11089,7 +12463,7 @@ def resolve_item_patches(item):
         ve = item.get("ver_expr")
         if ve:
             expr = ve["lg" if is_leafgreen() else "fr"]
-        out.append((expr, val, size))
+        out.append((expr, tr_val(expr, val), size))
     return out
 
 def lock_do(entry):
@@ -11218,7 +12592,7 @@ def battle_combo(entry):
     t0 = time.perf_counter()
     for expr, val, size in patches:
         a = get_final_address(expr)
-        if a is None or not poke_hex(a, val, size):
+        if a is None or not poke_hex(a, tr_val(expr, val), size):
             lbl_status.config(text=f"{name} 写入失败", fg="red")
             return
 
@@ -11256,7 +12630,7 @@ def battle_set_option(entry):
         return
 
     t0 = time.perf_counter()
-    if not poke_hex(addr, val, 1):
+    if not poke_hex(addr, tr_val(item["expr"], val), 1):
         lbl_status.config(text=f"{item['name']} 写入失败", fg="red")
         return
 
@@ -11307,7 +12681,7 @@ def battle_verify_worker(item):
         except Exception:
             data = None
         samples.append("读失败" if data is None else data.hex().upper())
-    ok = samples[-1].upper() == want.upper()
+    ok = samples[-1].upper() == tr_val(expr, want).upper()
     at = "+" + expr.rsplit("+", 1)[-1] if addr is not None else "寻址失败"
     lbl_status.config(
         text=f"{item['name']} 回读{at}：" + " / ".join(samples)
@@ -11328,7 +12702,7 @@ def battle_click(entry):
         t0 = time.perf_counter()
         for expr, val, size in battle_patches(item):
             a = get_final_address(expr)
-            if a is None or not poke_hex(a, val, size):
+            if a is None or not poke_hex(a, tr_val(expr, val), size):
                 lbl_status.config(text=f"{name} 写入失败", fg="red")
                 return
         cost = (time.perf_counter() - t0) * 1000
@@ -11350,7 +12724,7 @@ def battle_click(entry):
     patches = battle_patches(item)
     for expr, val, size in patches:
         a = get_final_address(expr)
-        if a is None or not poke_hex(a, val, size):
+        if a is None or not poke_hex(a, tr_val(expr, val), size):
             lbl_status.config(text=f"{name} 写入失败", fg="red")
             return
 
@@ -11382,7 +12756,7 @@ def battle_toggle(entry):
     t0 = time.perf_counter()
     for expr in exprs:
         a = get_final_address(expr)
-        if a is None or not poke_hex(a, val, size):
+        if a is None or not poke_hex(a, tr_val(expr, val), size):
             lbl_status.config(text=f"{name} 写入失败", fg="red")
             return
 
@@ -11425,7 +12799,7 @@ def battle_pick(entry, label, val):
     t0 = time.perf_counter()
     for expr in item["exprs"]:
         a = get_final_address(expr)
-        if a is None or not poke_hex(a, val, 1):
+        if a is None or not poke_hex(a, tr_val(expr, val), 1):
             lbl_status.config(text=f"{name} 写入失败", fg="red")
             return
 
@@ -12169,15 +13543,12 @@ def _ui_call(fn):
 
 
 def ui_info(title, text):
+    """信息/警告/错误共用同一个对话框，只是保留三个名字方便调用"""
     _ui_call(lambda: _ui_dialog(title, text))
 
 
-def ui_warn(title, text):
-    _ui_call(lambda: _ui_dialog(title, text))
-
-
-def ui_error(title, text):
-    _ui_call(lambda: _ui_dialog(title, text))
+ui_warn = ui_info
+ui_error = ui_info
 
 
 def ui_ask(title, text):
@@ -12570,6 +13941,192 @@ def box_read():
                       fg=DECRYPT_GREEN if got else "red")
 
 
+def team_show(i, ek):
+    """队伍第 i 只：只显示精灵图（和箱子格子同一套样式）"""
+    cell = TEAM_UI["cells"][i]
+    info = gen3_summary(ek)
+    TEAM_UI.setdefault("raw", {})[i] = bytes(ek) if not info["empty"] else None
+    if info["empty"]:
+        cell["icon"].config(image="", text="")
+        cell["img"] = None
+        return
+    img = party_sprite(info["sid"], info.get("shiny", False))
+    cell["img"] = img
+    if img is None:
+        cell["icon"].config(image="", text="")
+    else:
+        cell["icon"].config(image=img, text="")
+
+
+def team_read():
+    """读 6 只队伍精灵（地址按版本）"""
+    if switch_socket is None:
+        lbl_status.config(text="请先连接 Switch", fg="red")
+        return
+    base = get_final_address(team_base_expr())
+    if base is None:
+        lbl_status.config(text="队伍 寻址失败", fg="red")
+        return
+
+    t0 = time.perf_counter()
+    got = 0
+    for i in range(PARTY_COUNT):
+        raw = read_raw(base + i * PARTY_STRIDE, PARTY_STRIDE)
+        if raw is None or len(raw) < PARTY_STRIDE:
+            continue
+        ek, _ok = gen3_decrypt(raw)
+        got += 1
+        team_show(i, ek)
+
+    cost = (time.perf_counter() - t0) * 1000
+    lbl_status.config(text=f"队伍已读取 {got}/{PARTY_COUNT} 只（{cost:.1f}ms）",
+                      fg=DECRYPT_GREEN if got else "red")
+
+
+def team_slot_addr(i):
+    base = get_final_address(team_base_expr())
+    return None if base is None else base + i * PARTY_STRIDE
+
+
+def team_load_to_editor(i):
+    """队伍第 i 只载入左侧编辑器（复用箱子的载入逻辑）"""
+    ek = TEAM_UI.get("raw", {}).get(i)
+    if ek is None:
+        lbl_status.config(text="请先点「读取队伍」", fg=FG_DIM)
+        return
+    BOX_UI["raw"][98] = bytes(ek[:0x50])
+    box_load_to_editor(98)
+    EDIT["slot"] = None
+    w = EDIT["widgets"]
+    if w:
+        w["slot_lbl"].config(text=f"队伍第 {i + 1} 只（右键队伍格子选目标写入）")
+    lbl_status.config(text=f"已载入队伍第 {i + 1} 只", fg=DECRYPT_GREEN)
+
+
+def team_write_to_slot(i, ask=True):
+    """把编辑器当前精灵写入队伍第 i 只（0x50 加密块 + 保留尾部 0x14）"""
+    if switch_socket is None:
+        lbl_status.config(text="请先连接 Switch", fg="red")
+        return
+    plain = box_build_from_editor()
+    if plain is None:
+        ui_warn("提示", "左边还没有载入宝可梦（右键格子 → 读取到编辑器）")
+        return
+
+    info = box_summary(plain)                 # plain 是 0x50，用箱子摘要（不是队伍 0x64 摘要）
+    addr = team_slot_addr(i)
+    if addr is None:
+        lbl_status.config(text="队伍 寻址失败", fg="red")
+        return
+
+    if ask and TEAM_UI.get("raw", {}).get(i):
+        tinfo = gen3_summary(TEAM_UI["raw"][i])
+        if not tinfo.get("empty"):
+            if not ui_ask("覆盖确认",
+                          f"队伍第 {i + 1} 只已有：{tinfo['species']} Lv.{tinfo['level']}\n"
+                          f"确定覆盖成 {info['name']} Lv.{info['level']} 吗？\n"
+                          f"（只写 0x50 数据块，能力值/HP 保持原样，升级或去精灵中心后会重算）"):
+                return
+
+    old = read_raw(addr, PARTY_STRIDE) or bytes(PARTY_STRIDE)
+    enc = gen3_encrypt(plain)                      # 0x50
+    tail = bytearray(old[0x50:0x64]) if len(old) >= 0x64 else bytearray(0x14)
+
+    w = EDIT.get("widgets")
+    lvl = ed_int(w["level"], 1, 100) if w else 1
+    tail[0x00:0x04] = b"\x00\x00\x00\x00"          # +0x50 异常状态 (u32)
+    tail[0x04] = lvl & 0xFF                          # +0x54 等级
+    if not any(tail[0x06:0x0A]):                     # 原本空的：给 1 点 HP，避免 0 血
+        tail[0x06:0x08] = (1).to_bytes(2, "little")  # +0x56 当前 HP
+        tail[0x08:0x0A] = (1).to_bytes(2, "little")  # +0x58 最大 HP
+
+    payload = enc + bytes(tail)
+    t0 = time.perf_counter()
+    if not poke_raw(addr, payload.hex().upper()):
+        lbl_status.config(text=f"队伍第 {i + 1} 只写入失败", fg="red")
+        return
+
+    back = read_raw(addr, PARTY_STRIDE)
+    if back and len(back) >= PARTY_STRIDE:
+        ek2, _ = gen3_decrypt(back)
+        team_show(i, ek2)
+    else:
+        team_show(i, plain)
+
+    cost = (time.perf_counter() - t0) * 1000
+    lbl_status.config(
+        text=f"已写入队伍第 {i + 1} 只：{info['name']} Lv.{info['level']}（{cost:.1f}ms）",
+        fg=DECRYPT_GREEN)
+
+
+def team_clear_slot(i):
+    if switch_socket is None:
+        lbl_status.config(text="请先连接 Switch", fg="red")
+        return
+    ek = TEAM_UI.get("raw", {}).get(i)
+    info = gen3_summary(ek) if ek else {"empty": True}
+    if info.get("empty"):
+        lbl_status.config(text=f"队伍第 {i + 1} 只本来就是空的", fg=FG_DIM)
+        return
+    if not ui_ask("删除确认", f"确定删除队伍第 {i + 1} 只的 {info['species']} 吗？"):
+        return
+
+    addr = team_slot_addr(i)
+    if addr is None:
+        lbl_status.config(text="队伍 寻址失败", fg="red")
+        return
+    if not poke_raw(addr, "00" * PARTY_STRIDE):
+        lbl_status.config(text=f"队伍第 {i + 1} 只删除失败", fg="red")
+        return
+
+    zeros, _ = gen3_decrypt(bytes(PARTY_STRIDE))
+    team_show(i, zeros)
+    lbl_status.config(text=f"队伍第 {i + 1} 只已清空", fg=DECRYPT_GREEN)
+
+
+def team_export(i):
+    ek = TEAM_UI.get("raw", {}).get(i)
+    if not ek:
+        lbl_status.config(text="这只还没有读取到数据", fg=FG_DIM)
+        return
+    info = gen3_summary(ek)
+    path = filedialog.asksaveasfilename(
+        parent=root, title="导出队伍 pk3", defaultextension=".pk3",
+        initialfile=f"{info.get('species', 'team')}.pk3",
+        filetypes=[("PK3 文件", "*.pk3"), ("所有文件", "*.*")])
+    if not path:
+        return
+    try:
+        with open(path, "wb") as f:
+            f.write(bytes(ek[:0x50]))
+        lbl_status.config(text=f"已导出 {os.path.basename(path)}", fg=DECRYPT_GREEN)
+    except Exception as e:
+        ui_error("导出失败", str(e))
+
+
+def team_menu(event, i):
+    menu = tk.Menu(root, tearoff=0, font=FONT_UI)
+    ek = TEAM_UI.get("raw", {}).get(i)
+    info = gen3_summary(ek) if ek else {"empty": True}
+    if info.get("empty"):
+        menu.add_command(label=f"队伍第 {i + 1} 只：（空）", state="disabled")
+    else:
+        menu.add_command(label=f"队伍第 {i + 1} 只：{tr_dynamic(info['species'])} Lv.{info['level']}",
+                         state="disabled")
+    menu.add_separator()
+    menu.add_command(label="读取", command=lambda: team_load_to_editor(i))
+    menu.add_command(label="写入", command=lambda: team_write_to_slot(i, ask=not info.get("empty")))
+    if not info.get("empty"):
+        menu.add_command(label="删除", command=lambda: team_clear_slot(i))
+    menu.add_separator()
+    menu.add_command(label="导出 pk3", command=lambda: team_export(i))
+    TEAM_UI["menu"] = menu
+    try:
+        menu.tk_popup(event.x_root, event.y_root)
+    finally:
+        menu.grab_release()
+
+
 def ball_icon(n):
     """精灵球图标直接用 image/items 里同编号的道具图"""
     if n <= 0:
@@ -12719,18 +14276,18 @@ def gen3_legality_report(info, slot=None):
     warns = {"n": 0}
 
     def ok(t):
-        lines.append(("ok", "\u2714 " + t))
+        lines.append(("ok", "\u2714 " + tr_dynamic(t)))
 
     def warn(t):
         warns["n"] += 1
-        lines.append(("warn", "\u26a0 " + t))
+        lines.append(("warn", "\u26a0 " + tr_dynamic(t)))
 
     def err(t):
         errs["n"] += 1
-        lines.append(("err", "\u2716 " + t))
+        lines.append(("err", "\u2716 " + tr_dynamic(t)))
 
     def dim(t):
-        lines.append(("dim", "\u00b7 " + t))
+        lines.append(("dim", "\u00b7 " + tr_dynamic(t)))
 
     sid = info.get("sid", 0)
     pid = info.get("pid", 0)
@@ -12738,9 +14295,9 @@ def gen3_legality_report(info, slot=None):
     evs = info.get("evs", [0] * 6)
     lv = info.get("level", 0)
 
-    head = f"{info.get('name', '?')} Lv.{lv}"
+    head = f"{tr_dynamic(str(info.get('name', '?')))} Lv.{lv}"
     if slot is not None:
-        head = f"第 {slot + 1} 格 \u00b7 " + head
+        head = tr_dynamic(f"第 {slot + 1} 格") + " \u00b7 " + head
     lines.append(("head", head))
 
     # 种族
@@ -12793,7 +14350,7 @@ def gen3_legality_report(info, slot=None):
     # 语言
     lang = info.get("lang", 0)
     if 1 <= lang <= 6:
-        ok(f"语言：{LANG_NAMES[lang - 1]}")
+        ok(f"语言：{tr_dynamic(LANG_NAMES[lang - 1])}")
     else:
         err(f"语言值 {lang} 非法")
 
@@ -12806,7 +14363,7 @@ def gen3_legality_report(info, slot=None):
     if not (1 <= ball <= 12):
         warn(f"精灵球编号 {ball} 异常")
     if gname is not None and 1 <= ball <= 12:
-        ok(f"版本 / 精灵球：{gname} / {BALL_NAMES[ball]}")
+        ok(f"版本 / 精灵球：{tr_dynamic(gname)} / {tr_dynamic(BALL_NAMES[ball])}")
 
     # 相遇等级
     if info.get("metlevel", 0) > lv:
@@ -12831,7 +14388,7 @@ def gen3_legality_report(info, slot=None):
     problems = []
     egg_only = []
     for m in mv:
-        nm = MOVE_BY_ID.get(m, f"0x{m:03X}")
+        nm = tr_dynamic(MOVE_BY_ID.get(m, f"0x{m:03X}"))
         names.append(nm)
         srcs, need = _move_check(nat, m, lv, game_v)
         if not srcs:
@@ -12912,7 +14469,7 @@ def box_load_to_editor(i):
         w["gender"].current(0)
         w["nature"].current(0)
         w["ling"].current(0)
-        w["ball"].current(0)
+        w["ball"].current(-1)
         w["game"].current(0)
         w["otgender"].current(0)
         for k in range(6):
@@ -12964,7 +14521,7 @@ def box_load_to_editor(i):
     nidx = next((k for k, nm in enumerate(NATURE_NAMES) if nm == info["nature"]), 0)
     w["nature"].current(nidx)
     w["ling"].current(max(0, min(info["lang"] - 1, len(LANG_NAMES) - 1)))
-    w["ball"].current(min(info["ball"], len(BALL_NAMES) - 1))
+    w["ball"].current(max(-1, min(info["ball"] - 1, len(BALL_NAMES) - 2)))
     g = next((k for k, (code, _n) in enumerate(GAME_CHOICES) if code == info["game"]), 0)
     w["game"].current(g)
     bimg = ball_icon(info["ball"])
@@ -12987,7 +14544,7 @@ def box_load_to_editor(i):
         w["ppup"][k].current((info["ppups"] >> (2 * k)) & 3)
 
     w["slot_lbl"].config(
-        text=(f"第 {i + 1} 格 · {info['name']} Lv.{info['level']}"
+        text=(f"第 {i + 1} 格 · {tr_dynamic(info['name'])} Lv.{info['level']}"
               + ("  蛋" if info.get("egg") else "")
               + ("  ★" if info["shiny"] else "")))
     ed_refresh_sprite()
@@ -13132,7 +14689,7 @@ def box_build_from_editor():
     plain[0x12] = max(1, min(6, w["ling"].current() + 1))
 
     game = GAME_CHOICES[max(0, w["game"].current())][0]
-    ball = max(0, min(15, w["ball"].current()))
+    ball = max(0, min(15, w["ball"].current() + 1))
     metloc = max(0, min(255, _combo_index(w["metloc"])))
     origins = ((ed_int(w["metlevel"], 0, 100) & 0x7F)
                | ((game & 0xF) << 7)
@@ -13320,7 +14877,7 @@ def box_menu(event, i):
     if info.get("empty"):
         menu.add_command(label=f"第 {i + 1} 格：（空）", state="disabled")
     else:
-        menu.add_command(label=f"第 {i + 1} 格：{info['name']} Lv.{info['level']}",
+        menu.add_command(label=f"第 {i + 1} 格：{tr_dynamic(info['name'])} Lv.{info['level']}",
                          state="disabled")
     menu.add_separator()
     menu.add_command(label="读取", command=lambda: box_load_to_editor(i))
@@ -13503,7 +15060,7 @@ def bag_on_wheel(event):
 
 def bag_on_select(rd, pairs):
     names = [n for n, _ in pairs]
-    txt = rd["combo"].get()
+    txt = combo_src(rd["combo"], rd["combo"].get())
     i = names.index(txt) if txt in names else rd["combo"].current()
     if not (0 <= i < len(pairs)):
         return
@@ -13543,18 +15100,22 @@ def bag_build_rows(idx):
     for i in range(p["slots"]):
         icon = tk.Label(box, text=f"{i + 1:02d}", bg=BG_WIN, fg=FG_DIM,
                         font=FONT_UI, anchor="center")
-        holder = tk.Frame(box, bg=BG_WIN, width=BAG_COMBO_W, height=23)
+        holder = tk.Frame(box, bg=BG_WIN, width=(348 if LANG == "zh" else 430), height=23)
         holder.pack_propagate(False)
         combo = ttk.Combobox(holder, values=names, state="disabled", width=10,
                              height=16, justify="center")
         combo.pack(fill="both", expand=True)
+        # 这个口袋可能是切语言之后才第一次建的：补上原文记录/翻译
+        _ORIG_COMBO[str(combo)] = list(names)
+        if LANG != "zh":
+            combo_apply_lang(combo)
         qty = ttk.Entry(box, width=4, justify="center", state="disabled",
                         validate="key", validatecommand=vcmd)
         btn = ttk.Button(box, text="写入", width=5, style="Compact.TButton",
                          state="disabled")
 
         icon.grid(row=i + 1, column=0, padx=(0, 4), pady=1)
-        holder.grid(row=i + 1, column=1, sticky="w", pady=1)
+        holder.grid(row=i + 1, column=1, sticky="ew", pady=1)
         qty.grid(row=i + 1, column=2, padx=(8, 0), pady=1)
         btn.grid(row=i + 1, column=3, padx=(8, 0), pady=1)
 
@@ -13651,7 +15212,7 @@ def bag_read_pocket(idx=None):
 
         j = v["hmap"].get(hx)
         if j is None:
-            rd["combo"].set(f"未知 {hx}")
+            rd["combo"].set(tr_dynamic(f"未知 {hx}"))
             bag_set_icon(rd, "")
             if item_id:
                 unknown += 1
@@ -13817,8 +15378,10 @@ def open_dex_editor():
     win.title("图鉴编辑")
     win.configure(bg=BG_WIN)
     win.transient(root)
-    win.grab_set()
+    # 不做 grab_set：模态会挡住主窗口，导致打开图鉴时切不了语言
 
+    win._fixed_w = {"zh": 280, "_default": 0}   # 中文跟原来一样 280，其他语言自适应
+    win._fit_exact = True
     center_over_root(win, 280, 420)
     win.resizable(False, False)
 
@@ -13881,7 +15444,15 @@ def open_dex_editor():
     inner = tk.Frame(canvas, bg=BG_WIN)
     inner_item = canvas.create_window((0, 0), window=inner, anchor="nw")
     canvas.bind("<Configure>", lambda e: canvas.itemconfigure(inner_item, width=e.width))
-    inner.columnconfigure(0, weight=1)
+    def _dex_cols():
+        """图标列固定 90px、图标居中；余宽给名字列（各语言一致）"""
+        try:
+            inner.columnconfigure(0, weight=1)
+            inner.columnconfigure(1, weight=1)
+        except Exception:
+            pass
+
+    _dex_cols()
     # 行是分批加的：内容高度一变就同步滚动区域，否则最后一批滚不到
     inner.bind("<Configure>",
               lambda e: canvas.configure(scrollregion=canvas.bbox("all")))
@@ -13893,6 +15464,26 @@ def open_dex_editor():
 
     # 分批渲染：窗口先出来，行内容每次 60 行补上
     build_state = {"next": 1}
+    _dex_rows = {}
+
+    def _dex_text(sp):
+        return f"{sp:03d} {tr_dynamic(species_name(sp))}"
+
+    def _retrans_dex():
+        """切语言时重译已建出来的行，并按语言重排列宽"""
+        _dex_cols()
+        anchor = "w" if LANG == "zh" else "center"
+        for sp, lbl in list(_dex_rows.items()):
+            try:
+                lbl.config(text=_dex_text(sp), anchor=anchor)
+            except Exception:
+                pass
+        try:
+            _fit_toplevel(win)
+        except Exception:
+            pass
+
+    _DEX_RETRANS.append(_retrans_dex)
 
     def build_rows():
         start_sp = build_state["next"]
@@ -13900,10 +15491,11 @@ def open_dex_editor():
         for sp in range(start_sp, end_sp + 1):
             i = sp - 1
             tk.Label(inner, image=dex_icon(sp), bg=BG_WIN, bd=0, padx=0, pady=0
-                     ).grid(row=i, column=0, sticky="w", padx=(6, 2))
-            tk.Label(inner, text=f"{sp:03d} {species_name(sp)}", bg=BG_WIN, fg=FG_TEXT,
-                     font=FONT_UI, anchor="w").grid(row=i, column=1, sticky="w",
-                                                    padx=(2, 4))
+                     ).grid(row=i, column=0, sticky="n", padx=(6, 2))
+            _nm = tk.Label(inner, text=_dex_text(sp), bg=BG_WIN, fg=FG_TEXT,
+                           font=FONT_UI, anchor=("w" if LANG == "zh" else "center"))
+            _nm.grid(row=i, column=1, sticky="ew", padx=(2, 4))
+            _dex_rows[sp] = _nm
             tk.Checkbutton(inner, text="见", variable=seen_vars[i], bg=BG_WIN,
                            font=FONT_UI, activebackground=BG_WIN, bd=0,
                            command=make_toggle("seen", seen_vars[i])
@@ -14014,6 +15606,10 @@ def open_dex_editor():
             canvas.unbind_all("<MouseWheel>")
         except Exception:
             pass
+        try:
+            _DEX_RETRANS.remove(_retrans_dex)
+        except Exception:
+            pass
         win.destroy()
 
     # ---- 底部按钮：等距 ----
@@ -14098,6 +15694,9 @@ def apply_decrypt_state():
 
     # 断开/失去解密后，不能停在锁着的页上
     if current_tab["key"] != "base" and not decrypt_done["done"] and switch_socket is None:
+        switch_tab("base")
+    # 美版没有 E+ 卡：如果正停在那页就退回基础页
+    if current_tab["key"] == "ecard" and is_us():
         switch_tab("base")
 
 def on_decrypt():
@@ -14230,7 +15829,9 @@ def _connect_body(ip):
         apply_enc_state(entry)
 
     connecting["on"] = False
-    lbl_status.config(text=f"已连接（{connect_ms:.0f}ms，往返 {rtt_ms:.1f}ms，指针命令 {'开' if pointer_ok else '关'}）", fg="green")
+    lbl_status.config(
+        text=f"已连接【{version_label()}】（{connect_ms:.0f}ms，往返 {rtt_ms:.1f}ms，"
+             f"指针命令 {tr('开') if pointer_ok else tr('关')}）", fg="green")
 
 def disconnect_switch():
     global switch_socket
@@ -14367,6 +15968,9 @@ def build_menubar():
     bar.pack(side=tk.TOP, fill="x")
 
     make_menu_item(bar, "关于", show_about)
+    make_menu_item(bar, "中文", lambda e=None: set_language("zh"))
+    make_menu_item(bar, "日本語", lambda e=None: set_language("ja"))
+    make_menu_item(bar, "English", lambda e=None: set_language("en"))
 
     tk.Frame(root, bg="#d8d8d8", height=1).pack(side=tk.TOP, fill="x")
 
@@ -14389,6 +15993,7 @@ class Tooltip:
     def __init__(self, widget, text, delay=350, wrap=360):
         self.widget = widget
         self.text = text
+        self.src = text        # 中文原文：切语言时以它为准重算，避免来回切换后卡在译名
         self.delay = delay
         self.wrap = wrap
         self._job = None
@@ -14417,6 +16022,7 @@ class Tooltip:
         y = self.widget.winfo_rooty() + self.widget.winfo_height() + 4
 
         tip = tk.Toplevel(self.widget)
+        tip._no_fit = True                     # 尺寸由这里自己算，别被 _fit_toplevel 撑成 320×200
         tip.wm_overrideredirect(True)          # 无标题栏、不占任务栏
         tip.configure(bg="#8c8c8c")
 
@@ -14473,7 +16079,7 @@ def make_group(parent, title=""):
 # ---------- GUI 布局 ----------
 root = tk.Tk()
 root.withdraw()          # 先藏起来，尺寸和位置都算好再显示，避免闪一下
-root.title("Switch 口袋妖怪 火红/叶绿 JP 修改器 by露易娘 for sys-botbase")
+root.title("Switch 口袋妖怪 火红/叶绿(JP/EN)修改器 by露易娘 for sys-botbase")
 root.geometry("600x800")
 root.configure(bg=BG_WIN)
 root.resizable(False, False)
@@ -14588,21 +16194,21 @@ frame_conn.pack(fill="x", padx=PAD_X, pady=(PAD_Y, 0))
 ttk.Label(frame_conn, text="IP").pack(side=tk.LEFT)
 
 # justify="center" 让输入的文字在框内居中
-ip_entry = ttk.Entry(frame_conn, width=16, justify="center") 
+ip_entry = ttk.Entry(frame_conn, width=15, justify="center") 
 ip_entry.insert(0, load_ip())
-ip_entry.pack(side=tk.LEFT, padx=5)
+ip_entry.pack(side=tk.LEFT, padx=4)
 
-btn_conn = ttk.Button(frame_conn, text="连接", width=8, command=connect_switch)
-btn_conn.pack(side=tk.LEFT, padx=2)
+btn_conn = ttk.Button(frame_conn, text="连接", width=6, command=connect_switch)
+btn_conn.pack(side=tk.LEFT, padx=1)
 
-btn_disconn = ttk.Button(frame_conn, text="断开", width=8, command=disconnect_switch, state="disabled")
-btn_disconn.pack(side=tk.LEFT, padx=2)
+btn_disconn = ttk.Button(frame_conn, text="断开", width=6, command=disconnect_switch, state="disabled")
+btn_disconn.pack(side=tk.LEFT, padx=1)
 
 # 解密位：未解密显示按钮；解密后换成绿色文字（不可点）
 dec_slot = tk.Frame(frame_conn, bg=BG_WIN)
-dec_slot.pack(side=tk.LEFT, padx=2)
+dec_slot.pack(side=tk.LEFT, padx=1)
 
-btn_decrypt = ttk.Button(dec_slot, text="解密", width=7, command=on_decrypt, state="disabled")
+btn_decrypt = ttk.Button(dec_slot, text="解密", width=5, command=on_decrypt, state="disabled")
 btn_decrypt.pack()
 
 lbl_decrypted = tk.Label(dec_slot, text="已解密", bg=BG_WIN, fg=DECRYPT_GREEN,
@@ -14611,13 +16217,18 @@ lbl_decrypted = tk.Label(dec_slot, text="已解密", bg=BG_WIN, fg=DECRYPT_GREEN
 make_info_mark(frame_conn, "解密后可解锁更多功能使用", padx=(2, 0))
 
 # 跳过标题：放在「解密」旁边（标题画面的代码补丁，双版本）
-_b_title = ttk.Button(frame_conn, text="跳过标题", width=8, state="disabled",
+_b_title = ttk.Button(frame_conn, text="跳过标题", width=7, state="disabled",
                       style="Compact.TButton", command=lambda: on_title_skip())
-_b_title.pack(side=tk.LEFT, padx=(6, 0))
+_b_title.pack(side=tk.LEFT, padx=(4, 0))
+
+# 禁用 R 键帮助：接在「跳过标题」后面
+_b_rhelp = ttk.Button(frame_conn, text="删除帮助", width=7, state="disabled",
+                      style="Compact.TButton", command=lambda: on_r_help())
+_b_rhelp.pack(side=tk.LEFT, padx=(4, 0))
 
 # [区域 2] 分页栏（IP 那一行始终在它上方，不随切页消失）
 tab_bar = tk.Frame(root, bg=BG_WIN)
-tab_bar.pack(fill="x", padx=PAD_X, pady=(6, 2))
+tab_bar.pack(fill="x", padx=PAD_X, pady=(8, 4))
 
 # 分页内容容器：一次只显示一页
 pages_host = tk.Frame(root, bg=BG_WIN)
@@ -14641,8 +16252,8 @@ TAB_PAGES.update({
 
 for _name, _key, _locked in TAB_DEFS:
     _t = tk.Label(tab_bar, text=_name, bg=BG_WIN, fg=FG_DIM, font=FONT_UI,
-                  padx=3, pady=3, cursor="hand2")
-    _t.pack(side=tk.LEFT, padx=(0, 1))
+                  padx=4, pady=4, cursor="hand2")
+    _t.pack(side=tk.LEFT, padx=(0, 2))
     _t.bind("<Button-1>", lambda e, k=_key: switch_tab(k))
     TAB_LABELS[_key] = _t
 
@@ -14655,7 +16266,7 @@ inner_info.pack(fill="x", padx=10, pady=(2, 5))
 
 # 信息栏的上下行距：只改这一个数字
 INFO_ROW_PAD = 3
-INFO_COL_GAP = 34      # 左半（TID/BID）与右半（MAIN/HEAP）之间的横向间距
+INFO_COL_GAP = 24      # 左半（TID/BID）与右半（MAIN/HEAP）之间的横向间距
 
 # --- 左侧：TID / BID / MAIN / HEAP ---
 left_info = tk.Frame(inner_info, bg=BG_WIN)
@@ -14676,11 +16287,11 @@ def info_value(parent, row, col, width):
     return lbl
 
 info_caption(left_info, "TID:", 0, 0)
-lbl_tid = info_value(left_info, 0, 1, 18)
+lbl_tid = info_value(left_info, 0, 1, 17)
 lbl_tid.grid_configure(padx=(0, INFO_COL_GAP))
 
 info_caption(left_info, "BID:", 1, 0)
-lbl_bid = info_value(left_info, 1, 1, 18)
+lbl_bid = info_value(left_info, 1, 1, 17)
 lbl_bid.grid_configure(padx=(0, INFO_COL_GAP))
 
 # TID/BID 是 16 位十六进制，实测 116px；原来的 width=16（即 112px）会裁掉最后一个字符，
@@ -14698,10 +16309,10 @@ right_info.pack(side=tk.RIGHT, padx=(12, 2))
 stat_cols = [("编号", "code"), ("版本", "rom"), ("CRC", "crc")]
 for c, (cap, key) in enumerate(stat_cols):
     tk.Label(right_info, text=cap, bg=BG_WIN, fg=FG_DIM, font=FONT_UI,
-             bd=0, padx=0, pady=0).grid(row=0, column=c, padx=6, pady=INFO_ROW_PAD)
+             bd=0, padx=0, pady=0).grid(row=0, column=c, padx=4, pady=INFO_ROW_PAD)
     val = tk.Label(right_info, text="-", bg=BG_WIN, fg=FG_TEXT, font=FONT_UI,
                    width=6, anchor="center", bd=0, padx=0, pady=0)
-    val.grid(row=1, column=c, padx=6, pady=INFO_ROW_PAD)
+    val.grid(row=1, column=c, padx=4, pady=INFO_ROW_PAD)
     info_labels[key] = val
 
 # [区域 3] 功能面板
@@ -14714,7 +16325,7 @@ counter_widgets = {}      # index -> {"minus", "plus", "value"}（数值型）
 
 # 两栏布局：每栏一列，均匀分宽
 grid_box = tk.Frame(frame_features.inner, bg=BG_WIN)
-grid_box.pack(fill="both", expand=True, padx=8, pady=(0, 4))
+grid_box.pack(fill="both", expand=True, padx=6, pady=(0, 4))
 grid_box.columnconfigure(0, weight=1, uniform="col")
 grid_box.columnconfigure(1, weight=1, uniform="col")
 
@@ -14763,7 +16374,10 @@ for i, feat in enumerate(FEATURES):
     # 用 tk.Label 而不是 ttk.Label：颜色控制更直接
     name_lbl = tk.Label(cell, text=feat["name"], bg=BG_WIN, fg=FG_TEXT,
                         font=FONT_UI, anchor="w")
-    name_lbl.pack(side=tk.LEFT, fill="x", expand=True)
+    name_lbl.pack(side=tk.LEFT)
+    if feat.get("hint"):
+        make_info_mark(cell, feat["hint"], padx=(4, 0))
+    tk.Frame(cell, bg=BG_WIN).pack(side=tk.LEFT, fill="x", expand=True)
     feature_labels[i] = name_lbl
 
     feature_states[i] = False
@@ -14821,8 +16435,8 @@ shop_row.pack(fill="x", padx=10, pady=(1, 3))
 tk.Label(shop_row, text="道具", bg=BG_WIN, fg=FG_TEXT, font=FONT_UI).pack(side=tk.LEFT)
 
 shop_combo = ttk.Combobox(shop_row, values=[n for n, _ in SHOP_LIST],
-                          state="readonly", width=13, height=20)
-shop_combo.pack(side=tk.LEFT, padx=(4, 10))
+                          state="readonly", width=14, height=20)
+shop_combo.pack(side=tk.LEFT, padx=(3, 4))
 shop_combo.bind("<<ComboboxSelected>>", on_shop_select)
 
 tk.Label(shop_row, text="金额", bg=BG_WIN, fg=FG_TEXT, font=FONT_UI).pack(side=tk.LEFT)
@@ -14831,10 +16445,10 @@ tk.Label(shop_row, text="金额", bg=BG_WIN, fg=FG_TEXT, font=FONT_UI).pack(side
 v_money = (root.register(lambda p: p == "" or (p.isdigit() and len(p) <= len(str(SHOP_MONEY_MAX)))), "%P")
 v_qty = (root.register(lambda p: p == "" or (p.isdigit() and len(p) <= len(str(SHOP_QTY_MAX)))), "%P")
 
-shop_money_entry = ttk.Entry(shop_row, width=7, justify="center",
+shop_money_entry = ttk.Entry(shop_row, width=6, justify="center",
                              validate="key", validatecommand=v_money)
 shop_money_entry.insert(0, "0")
-shop_money_entry.pack(side=tk.LEFT, padx=(4, 10))
+shop_money_entry.pack(side=tk.LEFT, padx=(3, 4))
 shop_money_entry.bind("<KeyRelease>", on_shop_entry_change)
 
 tk.Label(shop_row, text="数量", bg=BG_WIN, fg=FG_TEXT, font=FONT_UI).pack(side=tk.LEFT)
@@ -14842,7 +16456,7 @@ tk.Label(shop_row, text="数量", bg=BG_WIN, fg=FG_TEXT, font=FONT_UI).pack(side
 shop_qty_entry = ttk.Entry(shop_row, width=4, justify="center",
                            validate="key", validatecommand=v_qty)
 shop_qty_entry.insert(0, "0")
-shop_qty_entry.pack(side=tk.LEFT, padx=(4, 10))
+shop_qty_entry.pack(side=tk.LEFT, padx=(3, 4))
 shop_qty_entry.bind("<KeyRelease>", on_shop_entry_change)
 
 # 锁定紧跟在数量后面
@@ -14856,7 +16470,7 @@ btn_free = ttk.Button(shop_row, text="开启", width=6, state="disabled",
 btn_free.pack(side=tk.RIGHT)
 
 free_lbl = tk.Label(shop_row, text="免费购物", bg=BG_WIN, fg=FG_TEXT, font=FONT_UI)
-free_lbl.pack(side=tk.RIGHT, padx=(0, 6))
+free_lbl.pack(side=tk.RIGHT, padx=(0, 2))
 
 # [区域 6] 遭遇功能页：遭遇定制 + 洞窟遭遇
 frame_enc = make_group(page_enc, "遭遇定制")
@@ -14871,7 +16485,7 @@ _order = ["闪光", "遭遇种族", None, "LV", "性别", "性格"]
 _cells = [_by_name[_n] if _n else None for _n in _order if (_n is None or _n in _by_name)]
 # 以后新加的条目接在后面，不会因为没写进 _order 而丢失
 _cells += [it for it in _gen if it["name"] not in _order]
-enc_place_grid(frame_enc.inner, _cells, 3)
+enc_place_grid(frame_enc.inner, _cells, 2)
 
 frame_cave = make_group(page_enc, "洞窟遭遇")
 frame_cave.pack(fill="x", padx=PAD_X, pady=(0, 4))
@@ -14895,6 +16509,9 @@ frame_player.pack(fill="x", padx=PAD_X, pady=(4, 0))
 p_top = tk.Frame(frame_player.inner, bg=BG_WIN)
 p_top.pack(fill="x", padx=10, pady=(4, 2))
 
+# 精灵捕获总数改到「游戏时间」那一行的右侧（在 ident 网格里，见下方）
+
+
 # 整块（图片 + 身份信息）在框内居中
 holder = tk.Frame(p_top, bg=BG_WIN)
 holder.pack(anchor="center")
@@ -14915,6 +16532,7 @@ def ident_pair(f, row, col):
     cell.grid(row=row, column=col, sticky="w", padx=(0, 26), pady=3)
 
     name_box = tk.Frame(cell, bg=BG_WIN, width=62, height=18)
+    PLAYER_IDENT_BOXES.append(name_box)
     name_box.pack(side=tk.LEFT)
     name_box.pack_propagate(False)
     tk.Label(name_box, text=f["label"], bg=BG_WIN, fg=FG_DIM, font=FONT_UI,
@@ -14938,6 +16556,45 @@ for _r, (_lk, _rk) in enumerate(_pairs):
         ident_pair(_ident[_lk], _r, 0)
     if _rk in _ident:
         ident_pair(_ident[_rk], _r, 1)
+
+# ---- 精灵捕获总数：和「游戏时间」同一行（下面第 2 行），放在它右侧 ----
+p_caught = tk.Frame(ident, bg=BG_WIN)
+p_caught.grid(row=1, column=2, sticky="w", padx=(30, 0), pady=3)
+
+tk.Label(p_caught, text="精灵捕获总数", bg=BG_WIN, fg=FG_DIM,
+         font=FONT_UI).pack(side=tk.LEFT)
+make_info_mark(p_caught,
+               "名人堂后捕获数不足 60 可修改这里\n"
+               "然后和大木博士对话获得正式的全国图鉴\n"
+               "历代的全国图鉴金手指指向的是这个地址\n"
+               "用法就是要通关后对话获得全国图鉴",
+               padx=(4, 6))
+
+caught_entry = ttk.Entry(p_caught, width=11, justify="center", state="disabled",
+                         validate="key",
+                         validatecommand=(root.register(
+                             lambda s: s == "" or (s.isdigit() and len(s) <= 10)),
+                             "%P"))
+caught_entry.pack(side=tk.LEFT)
+
+btn_caught_write = ttk.Button(p_caught, text="写入", width=6, state="disabled",
+                              style="Compact.TButton",
+                              command=lambda: threading.Thread(
+                                  target=player_write_caught, daemon=True).start())
+btn_caught_write.pack(side=tk.LEFT, padx=(6, 0))
+PLAYER_BUTTONS.append(caught_entry)
+PLAYER_BUTTONS.append(btn_caught_write)
+
+
+def _caught_fix(event=None):
+    """超过 4294967295 直接压回上限"""
+    txt = caught_entry.get().strip()
+    if txt.isdigit() and int(txt) > CAUGHT_TOTAL_MAX:
+        caught_entry.delete(0, tk.END)
+        caught_entry.insert(0, str(CAUGHT_TOTAL_MAX))
+
+caught_entry.bind("<KeyRelease>", _caught_fix)
+caught_entry.bind("<FocusOut>", _caught_fix)
 
 # ---- 统计项：三列，标签左/数值右 ----
 p_stats = tk.Frame(frame_player.inner, bg=BG_WIN)
@@ -14997,8 +16654,8 @@ OTHER_ORDER = [
     ("lock", "开启喷雾"),
     ("lock", "山洞常亮"),
     ("block", "wild_reset"),
-    ("lock", "狩猎地带球"),
-    ("lock", "狩猎地步数"),
+    ("lock", "狩猎地带球MAX"),
+    ("lock", "狩猎地步数MAX"),
     ("lock", "对战搜寻器无限使用"),
     ("block", "trainer_beaten"),
     ("block", "trainer_rematch"),
@@ -15158,7 +16815,7 @@ for _si, _sf in enumerate(SLOT_FEATURES):
 
         _row = {"item": {"name": _sf["name"], "patches": []},
                 "label": _lbl, "btn": _btn, "job": None, "entry": _entry}
-        _btn.config(text="启用")
+        _btn.config(text="写入")
         _btn.config(command=lambda r=_row: threading.Thread(target=slot_payout_send, args=(r,), daemon=True).start())
         PLAYER_BUTTONS.append(_entry)
         DEX_BUTTONS.append(_btn)
@@ -15184,7 +16841,7 @@ for _bi, _bp in enumerate(BAG_POCKETS):
     _t = tk.Label(_bag_tabs, text=_bp["label"], bg=BG_WIN, fg=FG_DIM, font=FONT_UI,
                   image=_ico if _ico is not None else "", compound="left",
                   padx=5, pady=2, cursor="hand2")
-    _t.pack(side=tk.LEFT, padx=(0, 2))
+    _t.pack(side=tk.LEFT, padx=(0, 1))
     _t.bind("<Button-1>", lambda e, n=_bi: bag_show_page(n))
     BAG_TAB_LABELS[_bi] = _t
 
@@ -15209,10 +16866,10 @@ _bag_inner.bind("<Configure>",
                 lambda e: _bag_canvas.configure(scrollregion=_bag_canvas.bbox("all")))
 
 _bag_inner.columnconfigure(0, minsize=26)
-_bag_inner.columnconfigure(1)
+_bag_inner.columnconfigure(1, weight=1)
 _bag_inner.columnconfigure(2, minsize=46)
 _bag_inner.columnconfigure(3, minsize=52)
-_bag_inner.columnconfigure(4, weight=1)
+_bag_inner.columnconfigure(4, weight=0)
 
 BAG_UI.update({"grid": _bag_inner, "canvas": _bag_canvas})
 
@@ -15293,6 +16950,7 @@ for _i, _side in enumerate(BATTLE_MON_SIDES):
 _pk = tk.Frame(page_pokemon, bg=BG_WIN)
 _pk.pack(fill="both", expand=True, padx=PAD_X, pady=(4, 6))
 _pk.columnconfigure(0, minsize=300)
+_pk.rowconfigure(0, weight=1)          # 两栏一起向下排满窗口高度
 
 frame_edit = make_group(_pk, "精灵编辑")
 frame_edit.grid(row=0, column=0, sticky="nsew", padx=(0, 8))
@@ -15357,7 +17015,7 @@ def _combo_index(combo):
     i = combo.current()
     if full is None:
         return i
-    txt = (combo.get() or "").strip()
+    txt = combo_src(combo, (combo.get() or "").strip())
     if 0 <= i < len(full) and full[i] == txt:
         return i
     if txt in full:
@@ -15372,7 +17030,8 @@ def ed_refresh_held():
 
 def reset_search_combos():
     for _c, _full in COMBO_FULL.items():
-        _c["values"] = _full
+        _ORIG_COMBO[str(_c)] = list(_full)
+        combo_apply_lang(_c)
 
 
 def make_searchable(combo, values):
@@ -15392,30 +17051,39 @@ def make_searchable(combo, values):
         if event.keysym in nav:
             return
         q = combo.get().strip().lower()
-        combo["values"] = ([v for v in full if q in v.lower()]
-                           if q else full)
+        if not q:
+            combo["values"] = [_disp(v) for v in full]
+            return
+        keep = []
+        for v in full:
+            d = _disp(v)
+            if q in v.lower() or q in d.lower():
+                keep.append(d)
+        combo["values"] = keep
 
     def resolve():
         txt = combo.get().strip()
-        if txt not in full:
+        src = combo_src(combo, txt)
+        if src not in full:
             return False
-        if tuple(combo["values"]) != tuple(full):
-            combo["values"] = full
-        i = full.index(txt)
+        disp_full = [_disp(v) for v in full]
+        if tuple(combo["values"]) != tuple(disp_full):
+            combo["values"] = disp_full
+        i = full.index(src)
         if combo.current() != i:
             combo.current(i)
         return True
 
     def on_selected(event=None):
         resolve()
-        combo["values"] = full
+        combo["values"] = [_disp(v) for v in full]
 
     def on_focus_out(event=None):
         if _combo_popdown_open(combo):
             return
         before = combo.current()
         ok = resolve()
-        combo["values"] = full
+        combo["values"] = [_disp(v) for v in full]
         if not ok:
             combo.set(prev["text"])
             if prev["idx"] >= 0:
@@ -15433,16 +17101,19 @@ def make_searchable(combo, values):
 
 # 第 1 行：PID（随机贴左列右缘，闪光落在右侧标签列）
 _lbl("PID", 1, 0)
-_pid = ttk.Entry(_ed, width=11, justify="center", state="disabled", validate="key",
+_pid = ttk.Entry(_ed, width=12, justify="center", state="disabled", validate="key",
                  validatecommand=(root.register(
                      lambda s: s == "" or (len(s) <= 8 and all(c in "0123456789abcdefABCDEF" for c in s))), "%P"))
 _pid.grid(row=1, column=1, sticky="w", pady=3)
-_b_rand = ttk.Button(_ed, text="随机", width=5, state="disabled",
-                     style="Compact.TButton", command=ed_pid_random)
-_b_rand.grid(row=1, column=1, sticky="e", pady=3)
-_b_shiny = ttk.Button(_ed, text="闪光", width=5, state="disabled",
+# 随机/闪光 两个按钮放到标题行右侧，不再和 PID 输入框抢位置
+_pid_btns = tk.Frame(_ed, bg=BG_WIN)
+_pid_btns.grid(row=0, column=3, sticky="e")
+_b_shiny = ttk.Button(_pid_btns, text="闪光", width=5, state="disabled",
                       style="Compact.TButton", command=ed_pid_shiny)
-_b_shiny.grid(row=1, column=2, sticky="e", pady=3)
+_b_shiny.pack(side=tk.RIGHT)
+_b_rand = ttk.Button(_pid_btns, text="随机", width=5, state="disabled",
+                     style="Compact.TButton", command=ed_pid_random)
+_b_rand.pack(side=tk.RIGHT, padx=(0, 4))
 
 # 第 2 行：种族 + 形态
 _lbl("种族", 2, 0)
@@ -15465,11 +17136,11 @@ _clamp(_level, 100)
 _lbl("经验", 4, 2)
 _exp = ttk.Entry(_ed, width=16, justify="center", state="disabled", validate="key",
                  validatecommand=_digits())
-_exp.grid(row=4, column=3, sticky="ew", pady=3)
+_exp.grid(row=4, column=3, sticky="w", pady=3)
 
 # 第 5 行：性别 / 性格
 _lbl("性别", 5, 0)
-_gender = ttk.Combobox(_ed, values=["公", "母", "-"], state="disabled", width=8)
+_gender = ttk.Combobox(_ed, values=["♂", "♀", "-"], state="disabled", width=8)
 _gender.grid(row=5, column=1, sticky="w", pady=3)
 _lbl("性格", 5, 2)
 _nature = ttk.Combobox(_ed, values=NATURE_NAMES, state="disabled", width=5)
@@ -15483,7 +17154,7 @@ _friend.grid(row=6, column=1, sticky="w", pady=3)
 _clamp(_friend, 255)
 _lbl("持有物", 6, 2)
 _item = ttk.Combobox(_ed, values=[n for _hx, n in ITEM_LIST], state="disabled", width=14)
-_item.grid(row=6, column=3, sticky="ew", pady=3)
+_item.grid(row=6, column=3, sticky="w", pady=3)
 
 # 第 7 行：特性 / 语言
 _lbl("特性", 7, 0)
@@ -15561,12 +17232,14 @@ for _k in range(4):
     _pps.append(_p)
     _ppups.append(_u)
 
-# 第 11 行：精灵球 / 版本
+# 第 11 行：精灵球 / 版本（图标单独占位，不会盖住下拉框）
 _lbl("精灵球", 11, 0)
-_ball = ttk.Combobox(_ed, values=BALL_NAMES, state="disabled", width=7)
-_ball.grid(row=11, column=1, sticky="w", pady=3)
-_ball_icon = tk.Label(_ed, bg=BG_WIN, text="")
-_ball_icon.grid(row=11, column=1, sticky="e", padx=(0, 26), pady=3)
+_ball_wrap = tk.Frame(_ed, bg=BG_WIN)
+_ball_wrap.grid(row=11, column=1, sticky="w", pady=3)
+_ball_icon = tk.Label(_ball_wrap, bg=BG_WIN, text="")
+_ball_icon.pack(side=tk.LEFT, padx=(0, 4))
+_ball = ttk.Combobox(_ball_wrap, values=BALL_NAMES[1:], state="disabled", width=7)
+_ball.pack(side=tk.LEFT)
 _lbl("版本", 11, 2)
 _game = ttk.Combobox(_ed, values=[n for _c, n in GAME_CHOICES], state="disabled", width=5)
 _game.grid(row=11, column=3, sticky="w", pady=3)
@@ -15580,7 +17253,7 @@ _clamp(_metlevel, 100)
 _lbl("相遇地点", 12, 2)
 _metloc = ttk.Combobox(_ed, values=[LOC_NAMES.get(i, "") for i in range(256)],
                        state="disabled", width=14)
-_metloc.grid(row=12, column=3, sticky="ew", pady=3)
+_metloc.grid(row=12, column=3, sticky="w", pady=3)
 
 # 第 13 行：命中注定
 _fateful = tk.BooleanVar(value=False)
@@ -15637,6 +17310,16 @@ EDIT["widgets"] = {
 }
 EDIT["buttons"] = (_b_export, _b_import, _b_shiny, _b_rand)
 
+# 几个长下拉的语言宽度上限（避免按最长项无限加宽）
+_COMBO_CAP.update({_metloc: 22, _item: 20, _ball: 16, _nature: 10, _game: 16})
+
+# 窗口变高时，让编辑器的各行均匀拉开，把整列填满（底部按钮钉在最后）
+_ed.pack_configure(fill="both", expand=True)
+_rows = sorted({int(_w.grid_info()["row"]) for _w in _ed.grid_slaves()
+                if _w.grid_info()})
+for _r in _rows[:-1]:                 # 最后一行是导出/导入按钮，不参与拉伸
+    _ed.rowconfigure(_r, weight=1)
+
 # 可搜索下拉要在应用自己的 <<ComboboxSelected>> 之前注册：
 # 选中时先把索引纠正成完整列表里的下标，ed_species_changed 才能读到正确值
 for _c, _cv in ((_species, SPECIES_LABELS),
@@ -15666,7 +17349,7 @@ _form.bind("<<ComboboxSelected>>", lambda e: ed_refresh_sprite())
 _gender.bind("<<ComboboxSelected>>", lambda e: ed_pid_apply())
 _nature.bind("<<ComboboxSelected>>", lambda e: ed_pid_apply())
 _ball.bind("<<ComboboxSelected>>", lambda e: _ball_icon.config(
-    image=ball_icon(_ball.current()) or "", text=""))
+    image=ball_icon(max(0, _ball.current() + 1)) or "", text=""))
 _item.bind("<<ComboboxSelected>>", lambda e: ed_refresh_held(), add="+")
 _pid.bind("<FocusOut>", lambda e: ed_refresh_sprite())
 _game.bind("<<ComboboxSelected>>", lambda e: ed_refresh_sprite())
@@ -15745,6 +17428,35 @@ for _i in range(BOX_SLOTS):
         _w.bind("<Button-3>", lambda e, n=_i: box_menu(e, n))
         _w.bind("<Double-Button-1>", lambda e, n=_i: box_load_to_editor(n))
 
+# 队伍（6 只）：夹在箱子和合法性检查之间（列宽和上方箱子一致）
+_team_head = tk.Frame(frame_box.inner, bg=BG_WIN)
+_team_head.pack(fill="x", padx=10, pady=(6, 0))
+
+tk.Label(_team_head, text="队伍", bg=BG_WIN, fg=FG_DIM,
+         font=FONT_UI, anchor="w").pack(side=tk.LEFT)
+
+_btn_team_read = ttk.Button(_team_head, text="读取队伍", width=9, state="disabled",
+                            style="Compact.TButton",
+                            command=lambda: threading.Thread(
+                                target=team_read, daemon=True).start())
+_btn_team_read.pack(side=tk.RIGHT)
+DEX_BUTTONS.append(_btn_team_read)
+
+_team_row = tk.Frame(frame_box.inner, bg=BG_WIN)
+_team_row.pack(padx=6, pady=(2, 6))          # 不 fill，和上方 _bx 一样居中
+
+for _ti in range(PARTY_COUNT):
+    _tc = tk.Frame(_team_row, bg=BG_WIN, width=66, height=66,
+                   highlightthickness=1, highlightbackground=BORDER_GRAY)
+    _tc.grid(row=0, column=_ti, padx=8)
+    _tc.pack_propagate(False)
+    _tic = tk.Label(_tc, bg=BG_WIN, bd=0, padx=0, pady=0)
+    _tic.place(x=0, y=0, width=64, height=64)
+    TEAM_UI["cells"].append({"frame": _tc, "icon": _tic, "img": None})
+    for _w in (_tc, _tic):
+        _w.bind("<Button-3>", lambda e, n=_ti: team_menu(e, n))
+        _w.bind("<Double-Button-1>", lambda e, n=_ti: team_load_to_editor(n))
+
 # 合法性检查（填满网格下方空白）
 tk.Label(frame_box.inner, text="合法性检查", bg=BG_WIN, fg=FG_DIM,
          font=FONT_UI, anchor="w").pack(fill="x", padx=10, pady=(6, 2))
@@ -15764,15 +17476,27 @@ _box_log.tag_configure("dim", foreground="#777777")
 _box_log.tag_configure("head", foreground=FG_TEXT, font=FONT_HEAD)
 
 
+BOX_LOG_HINT = "右键箱子格子 →「读取」，这里显示合法性检查结果"
+_BOX_LOG = {"hint_only": True}
+
+
 def box_log_write(lines):
+    try:
+        _BOX_LOG["hint_only"] = (len(lines) == 1 and str(lines[0][1]) == BOX_LOG_HINT)
+    except Exception:
+        _BOX_LOG["hint_only"] = False
     _box_log.config(state="normal")
     _box_log.delete("1.0", tk.END)
     for _tag, _text in lines:
-        _box_log.insert(tk.END, _text + "\n", _tag)
+        try:
+            _text = tr_dynamic(_text)
+        except Exception:
+            pass
+        _box_log.insert(tk.END, str(_text) + "\n", _tag)
     _box_log.config(state="disabled")
 
 
-box_log_write([("dim", "右键箱子格子 →「读取」，这里显示合法性检查结果")])
+box_log_write([("dim", BOX_LOG_HINT)])
 
 
 
@@ -16575,6 +18299,57 @@ TITLE_SKIP = {
 TITLE_SKIP_STATE = {"on": False}
 
 
+# ---------- 禁用 R 键帮助（4 种卡带，各一条 4 字节指令） ----------
+R_HELP_TABLE = {
+    ("jp", "fr"): ("[[main+041F8688]+4AD0]+512", "FB91F13F"),
+    ("jp", "lg"): ("[[main+041F8688]+4AD0]+512", "FB7DF13F"),
+    ("us", "fr"): ("[[main+041F8688]+4AD0]+52A", "FF1FF13E"),
+    ("us", "lg"): ("[[main+041F8688]+4AD0]+52A", "FF0BF13E"),
+}
+R_HELP_STATE = {"on": False}
+
+
+def r_help_apply():
+    """名字不变，用蓝字表示已禁用"""
+    try:
+        _b_rhelp.config(style="Active.TButton" if R_HELP_STATE["on"] else "Compact.TButton")
+    except tk.TclError:
+        pass
+
+
+def on_r_help():
+    threading.Thread(target=r_help_worker, daemon=True).start()
+
+
+def r_help_worker():
+    """开启 = 写 00000000（掉指令），关闭 = 写回原指令"""
+    if switch_socket is None:
+        lbl_status.config(text="请先连接 Switch", fg="red")
+        return
+
+    expr, off_val = R_HELP_TABLE[("us" if is_us() else "jp",
+                                  "lg" if is_leafgreen() else "fr")]
+    addr = get_final_address(expr)
+    if addr is None:
+        lbl_status.config(text="禁用R键帮助 寻址失败", fg="red")
+        return
+
+    turning_on = not R_HELP_STATE["on"]
+    val = "00000000" if turning_on else off_val
+
+    t0 = time.perf_counter()
+    if not poke_hex(addr, val, 4):
+        lbl_status.config(text=f"禁用R键帮助 写入失败（{val}）", fg="red")
+        return
+
+    R_HELP_STATE["on"] = turning_on
+    r_help_apply()
+    cost = (time.perf_counter() - t0) * 1000
+    lbl_status.config(
+        text=f"禁用R键帮助 {'已禁用' if turning_on else '已还原'}（{val}，{cost:.1f}ms）",
+        fg=DECRYPT_GREEN if turning_on else FG_DIM)
+
+
 def title_skip_apply():
     """名字不变，用蓝字表示当前已开启"""
     on = TITLE_SKIP_STATE["on"]
@@ -16618,6 +18393,7 @@ def title_skip_worker():
 
 
 DEX_BUTTONS.append(_b_title)      # 顶部「跳过标题」（跟着连接状态启用）
+DEX_BUTTONS.append(_b_rhelp)      # 顶部「禁用R键帮助」
 
 _b_legend = ttk.Button(_event_top, text="传说圣兽", width=10, state="disabled",
                        style="Compact.TButton", command=open_legend)
@@ -16640,6 +18416,7 @@ DEX_BUTTONS.append(btn_tp2)
 tp_combo2 = ttk.Combobox(_event_top, values=TP_DISPLAY, state="normal",
                          width=16, height=20)
 tp_combo2.pack(side=tk.RIGHT, fill="x", expand=True)
+_COMBO_CAP[tp_combo2] = 18     # 长地点名只在下拉列表里完整显示，别把整页撑宽
 tp_combo2.bind("<<ComboboxSelected>>", on_tp_select2)
 tp_combo2.bind("<Return>", on_tp_enter2)
 make_searchable(tp_combo2, TP_DISPLAY)
@@ -16668,6 +18445,7 @@ make_info_mark(_c1, STARTER_ITEM["hint"], padx=(4, 0))
 _scombo = ttk.Combobox(_c1, values=[n for n, _ in STARTER_OPTIONS],
                        state="disabled", width=9, height=24)
 _scombo.pack(side=tk.RIGHT)
+_COMBO_CAP[_scombo] = 13      # アンノーン（Ａ）等超长项只在下拉列表里完整显示
 
 _starter_row = {"item": STARTER_ITEM, "label": lbl_starter_bag, "btn": None,
                 "combo": _scombo, "num": None, "active": False, "job": None}
@@ -16690,7 +18468,7 @@ for _c in range(2):
 add_toggle_cells(_fossil_box, FOSSIL_TOGGLES, 2, by_column=True)   # 月见山一列、琥珀一列
 
 # ---------------- 精灵再战 ----------------
-frame_sprite = make_group(page_event, "精灵再战")
+frame_sprite = make_group(page_event, "精灵再战（开启后移动人物出现）")
 frame_sprite.pack(fill="x", padx=PAD_X, pady=(0, 4))
 
 _sprite_box = tk.Frame(frame_sprite.inner, bg=BG_WIN)
@@ -16733,6 +18511,7 @@ def on_close():
 root.protocol("WM_DELETE_WINDOW", on_close)
 
 # 默认显示基础功能页（首次也会把窗口调到合适尺寸）
+apply_language()
 switch_tab("base")
 refresh_tab_bar()
 
