@@ -26,6 +26,8 @@ MAIN_LOOP_SLEEP_MS = 1    # sys-botbase 每条命令后的休眠，默认 50ms �
 USE_POINTER_CMDS = True   # 优先让 Switch 自己走指针链（pointerAll，1 条命令）
 
 APP_NAME = "Switch 口袋妖怪 火红/叶绿(JP/EN)修改器"
+# 窗口标题的默认值；想改标题不用动代码，在 lang_data.json 顶层加 "title" 段即可
+TITLE_DEFAULT = "Switch 口袋妖怪 火红/叶绿(JP/EN)修改器 by露易娘 for sys-botbase"
 APP_VERSION = "1.0.0"
 
 # ---------------------------------------------------------------
@@ -2094,7 +2096,7 @@ def set_group_enabled(name, enabled):
 STARTER_BUSY = {"on": False}            # 有开关操作正在进行（连点保护）
 
 def on_starter_toggle(name):
-    if switch_socket is None:
+    if not is_linked():
         lbl_status.config(text="请先连接 Switch", fg="red")
         return
     if STARTER_BUSY["on"]:
@@ -2117,7 +2119,7 @@ def starter_toggle_worker(name):
         finally:
             STARTER_BUSY["on"] = False
             starter_toggle_sync_state()
-            set_group_enabled(name, switch_socket is not None)
+            set_group_enabled(name, is_linked())
 
 def _starter_toggle_body(name):
     spec = starter_toggle_spec(name)
@@ -2298,7 +2300,7 @@ def legend_stop_all():
     legend_paint()
 
 def legend_toggle(name):
-    if switch_socket is None:
+    if not is_linked():
         lbl_status.config(text="请先连接 Switch", fg="red")
         return
     ev = LEGEND_UI["locks"].get(name)
@@ -2330,7 +2332,7 @@ def legend_on_toggle(name):
     threading.Thread(target=legend_toggle, args=(name,), daemon=True).start()
 
 def legend_spray_click():
-    if switch_socket is None:
+    if not is_linked():
         lbl_status.config(text="请先连接 Switch", fg="red")
         return
     e = legend_spray_entry()
@@ -2375,7 +2377,7 @@ def legend_sel_apply(sel, idx):
         lbl_status.config(text=f"{sel['title']} 已锁定：{name}（{val}）", fg=DECRYPT_GREEN)
 
 def legend_sel_changed(sel, event=None):
-    if switch_socket is None:
+    if not is_linked():
         lbl_status.config(text="请先连接 Switch", fg="red")
         return
     cb = LEGEND_UI.get(sel["combo"])
@@ -2398,7 +2400,7 @@ def legend_sel_changed(sel, event=None):
     threading.Thread(target=legend_sel_apply, args=(sel, idx - 1), daemon=True).start()
 
 def legend_read():
-    if switch_socket is None:
+    if not is_linked():
         lbl_status.config(text="请先连接 Switch", fg="red")
         return
     threading.Thread(target=legend_read_worker, daemon=True).start()
@@ -2480,7 +2482,7 @@ def legend_read_worker():
         fg=DECRYPT_GREEN)
 
 def open_legend():
-    if switch_socket is None:
+    if not is_linked():
         lbl_status.config(text="请先连接 Switch", fg="red")
         return
     if LEGEND_UI["win"] is not None:
@@ -2657,7 +2659,7 @@ ENCOUNTER_TABS = [
          "off": "7821E20A", "on": "E209E009"},
         # 遭遇种族：6 字节写入 = 4 字节常量 + 2 字节指令（0x8840 是原版读结构体的指令）
         # 火红 / 叶绿地址不同，expr_lg 只在叶绿卡带上生效
-        {"name": "遭遇种族", "type": "select", "search": True, "width": 8,
+        {"name": "遭遇种族", "type": "select", "search": True, "width": 14,
          "expr": "[[main+041F8688]+4AD0]+85F58",
          "expr_lg": "[[main+041F8688]+4AD0]+85F2C",
          "default": "884018206878", "size": 6,
@@ -9464,7 +9466,7 @@ PLAYER_BUTTONS = []  # 玩家信息页的按钮（连接/解密后启用）
 PLAYER_LABELS = {}   # key -> 值 Label
 PLAYER_FACE_LABEL = None   # 形象图片的 Label
 decrypt_done = {"done": False}   # 是否已点过解密
-teleport_watch = {"event": None, "items": None}   # 当前地点的轮询线程 + 上次渲染的下拉表
+teleport_watch = {"event": None, "items": None, "cur": None}   # 当前地点的轮询线程 + 上次渲染的下拉表
 
 # ---- 字体 ----
 # 注意：真实的字体对象要等 root 建好才能创建（见下方“字体”一节），
@@ -9544,6 +9546,7 @@ LANG = str(load_config().get("lang", "zh")).lower()
 if LANG not in ("zh", "ja", "en"):
     LANG = "zh"
 LANG_DATA = {}
+LANG_LOAD_ERR = {"msg": None}     # lang_data.json 读取/解析错误（非空时界面上会提示）
 _LANG_TEMPLATES = []
 _TR_CACHE = {}
 _CJK = re.compile(r"[\u4e00-\u9fff]")
@@ -9698,8 +9701,6 @@ def _install_text_hook():
     tk.Widget.config = configure
 
     # 下拉框动态换值（特性列表等）也要能记录/翻译
-    _orig_cfg = _HOOK_ORIG
-
     def configure2(self, cnf=None, **kw):
         try:
             vals = kw.get("values")
@@ -9776,19 +9777,32 @@ def _install_text_hook():
 
 
 
+def lang_data_paths():
+    """lang_data.json 的查找顺序：程序同目录优先，再退回打包内的 _MEIPASS"""
+    out = []
+    for p in (os.path.join(APP_DIR, "lang_data.json"),
+              os.path.join(BASE_DIR, "lang_data.json")):
+        if p not in out:
+            out.append(p)
+    return out
+
+
 def load_lang_data():
-    """读 lang_data.json（和 image 同目录；exe 裏也会被一起打包）"""
+    """读 lang_data.json：同目录优先（改完文件重载即生效），再找打包内置的那份
+
+    中文界面也要读：窗口标题可以放在顶层 title 段里。
+    """
     global LANG_DATA
-    if LANG == "zh":
-        return
-    for path in (os.path.join(BASE_DIR, "lang_data.json"),
-                 os.path.join(APP_DIR, "lang_data.json")):
+    LANG_LOAD_ERR["msg"] = None
+    for path in lang_data_paths():
         try:
             with open(path, "r", encoding="utf-8") as f:
                 LANG_DATA = json.load(f)
-            break
-        except Exception:
+            return
+        except FileNotFoundError:
             continue
+        except Exception as e:
+            LANG_LOAD_ERR["msg"] = "%s：%s" % (os.path.basename(path), e)
 
 
 def _lang_lookup(s):
@@ -10145,7 +10159,7 @@ def _tune_ecard():
         return
     try:
         unit = FONT_UI.measure("0") or 7
-        for name, b in btns.items():
+        for b in btns.values():
             if LANG == "zh":
                 w = _ORIG_WIDTH.get(str(b)) or 9
             else:
@@ -10162,21 +10176,45 @@ def _tune_layout():
     _tune_bag()
     _tune_player()
     _tune_ecard()
+    _tune_party()
+
+
+def apply_window_title():
+    """窗口标题：优先用 lang_data.json 顶层的 title 段
+
+    "title": {"zh": "...", "ja": "...", "en": "..."}
+    没有 title 段时退回 TITLE_DEFAULT（非中文再按 ui 里的同名条目翻译）。
+    """
+    global _TITLE_SRC
+    try:
+        ent = LANG_DATA.get("title") if isinstance(LANG_DATA, dict) else None
+        if isinstance(ent, dict):
+            val = ent.get(LANG) or ent.get("zh")
+            if val:
+                _TITLE_SRC = str(val)
+                root.title(_TITLE_SRC)
+                return
+        _TITLE_SRC = TITLE_DEFAULT
+        root.title(_TITLE_SRC if LANG == "zh" else tr(_TITLE_SRC))
+    except Exception:
+        pass
 
 
 def apply_language():
     """程序 build 完之后调一次：记住中文原文，若当前非中文则直接翻译"""
     global _TITLE_SRC
     _wrap_messages()
-    if LANG != "zh" and not LANG_DATA:
+    if not LANG_DATA:
         load_lang_data()
+    if LANG != "zh" and not _LANG_TEMPLATES:
         build_lang_templates()
     localize_widgets(record=True)
     _tune_layout()
+    apply_window_title()
     try:
-        _TITLE_SRC = root.title()
-        if LANG != "zh":
-            root.title(tr(_TITLE_SRC))
+        if LANG_LOAD_ERR.get("msg"):
+            lbl_status.config(text="lang_data.json 读取失败：%s" % LANG_LOAD_ERR["msg"],
+                              fg="red")
     except Exception:
         pass
 
@@ -10237,6 +10275,11 @@ def switch_language_live(code):
 
     _tune_layout()
 
+    try:
+        teleport_paint()          # 「当前地区：xxx」按新语言重画（地名要翻译）
+    except Exception:
+        pass
+
     for t in list(_OPEN_TOPS):
         try:
             if not t.winfo_exists():
@@ -10274,7 +10317,7 @@ def switch_language_live(code):
             pass
 
     try:
-        root.title(_TITLE_SRC if code == "zh" else tr(_TITLE_SRC))
+        apply_window_title()
     except Exception:
         pass
 
@@ -10294,6 +10337,7 @@ def set_language(code):
 
 
 
+
 # 先挂上文字钩子（要在建界面之前）
 _install_text_hook()
 
@@ -10302,11 +10346,421 @@ if LANG != "zh":
     load_lang_data()
     build_lang_templates()
 
+# ==========================================================================
+# 模拟器直连（GDB Stub）—— 第二种连接方式
+# eden / yuzu 系模拟器自带 GDB Stub：不需要 sys-botbase，也不需要 emuhost。
+# 做法：把 sys-botbase 的文本命令翻译成 GDB 包，上层功能代码一行都不用改。
+# ==========================================================================
+GDB_HOST = "127.0.0.1"
+GDB_PORT = 6543
+GDB_READY_TIMEOUT = 180.0
+EMU = {"on": False, "gdb": None}
+
+HEX_ONLY = re.compile(r"^[0-9a-fA-F]+$")
+
+
+class GdbError(Exception):
+    pass
+
+
+class GdbClient:
+    """极简 GDB Remote Serial Protocol 客户端（只实现用得到的几条）"""
+
+    def __init__(self, host=GDB_HOST, port=GDB_PORT, timeout=6.0):
+        self.host = host
+        self.port = port
+        self.timeout = timeout
+        self.sock = None
+        self.buf = b""
+        self.console = []
+        self.lock = threading.Lock()
+
+    def connect(self):
+        self.sock = socket.create_connection((self.host, self.port), timeout=self.timeout)
+        self.sock.settimeout(self.timeout)
+        self.buf = b""
+        self.console = []
+        return self
+
+    def close(self):
+        try:
+            if self.sock:
+                self.sock.close()
+        except Exception:
+            pass
+        self.sock = None
+
+    @staticmethod
+    def _checksum(data):
+        return ("%02x" % (sum(data) & 0xFF)).encode()
+
+    def _send(self, payload):
+        data = payload.encode()
+        self.sock.sendall(b"$" + data + b"#" + self._checksum(data))
+
+    def _fill(self):
+        chunk = self.sock.recv(65536)
+        if not chunk:
+            raise GdbError("连接被对端关闭")
+        self.buf += chunk
+
+    def _read_packet(self):
+        while True:
+            while self.buf[:1] in (b"+", b"-"):
+                if self.buf[:1] == b"-":
+                    raise GdbError("收到 NAK")
+                self.buf = self.buf[1:]
+            if b"$" not in self.buf:
+                self._fill()
+                continue
+            start = self.buf.index(b"$")
+            end = self.buf.find(b"#", start)
+            if end < 0 or len(self.buf) < end + 3:
+                self._fill()
+                continue
+            payload = self.buf[start + 1:end]
+            self.buf = self.buf[end + 3:]
+            self.sock.sendall(b"+")
+            text = payload.decode("ascii", "replace")
+            # 标准控制台输出包 = O + 十六进制；"OK" 不是 O 包
+            if (len(text) > 2 and text[0] == "O"
+                    and (len(text) - 1) % 2 == 0 and HEX_ONLY.match(text[1:])):
+                try:
+                    self.console.append(bytes.fromhex(text[1:]).decode("utf-8", "replace"))
+                except ValueError:
+                    pass
+                continue
+            return text
+
+    def command(self, payload, timeout=None):
+        if not self.sock:
+            raise GdbError("尚未连接")
+        with self.lock:
+            return self._command(payload, timeout)
+
+    def _command(self, payload, timeout=None):
+        old = self.sock.gettimeout()
+        if timeout is not None:
+            self.sock.settimeout(timeout)
+        try:
+            self._send(payload)
+            return self._read_packet()
+        finally:
+            try:
+                self.sock.settimeout(old)
+            except Exception:
+                pass
+
+    def qsupported(self):
+        return self.command("qSupported:multiprocess+;swbreak+;hwbreak+")
+
+    def stop_reason(self):
+        return self.command("?")
+
+    def continue_(self):
+        """模拟器开 stub 时会停在入口：发 c 放行。运行中没有回包，所以只发不等。"""
+        with self.lock:
+            self._send("c")
+            try:
+                self.sock.settimeout(0.15)
+                self.sock.recv(64)
+            except Exception:
+                pass
+            finally:
+                try:
+                    self.sock.settimeout(self.timeout)
+                except Exception:
+                    pass
+
+    def read_mem(self, addr, length, chunk=0x1000):
+        out = bytearray()
+        done = 0
+        while done < length:
+            n = min(chunk, length - done)
+            r = self.command("m%x,%x" % (addr + done, n))
+            # 以 E 开头的也可能是正常数据（如 E5 0F 0F → 'E50F0F'），
+            # 真正的错误包 'E01' 是奇数长度；数据一定是偶数长度纯 hex。
+            if not r or not HEX_ONLY.match(r) or len(r) % 2:
+                raise GdbError("读内存失败 @0x%X：%r" % (addr + done, r))
+            out += bytes.fromhex(r)
+            done += n
+        return bytes(out)
+
+    def write_mem(self, addr, data, chunk=0x400):
+        data = bytes(data)
+        done = 0
+        while done < len(data):
+            part = data[done:done + chunk]
+            r = self.command("M%x,%x:%s" % (addr + done, len(part), part.hex().upper()))
+            if r != "OK":
+                raise GdbError("写内存失败 @0x%X：%r" % (addr + done, r))
+            done += len(part)
+        return True
+
+    def monitor(self, text):
+        """qRcmd。eden 的回复是十六进制文本（不是 O 包），这里统一解码。"""
+        self.console = []
+        r = self.command("qRcmd," + text.encode().hex())
+        if self.console:
+            return "".join(self.console)
+        if r and len(r) % 2 == 0 and HEX_ONLY.match(r):
+            try:
+                return bytes.fromhex(r).decode("utf-8", "replace")
+            except ValueError:
+                pass
+        return r
+
+    def libraries(self):
+        out, offset = [], 0
+        for _ in range(64):
+            try:
+                r = self.command("qXfer:libraries:read::%x,%x" % (offset, 0x2000))
+            except Exception:
+                break
+            if not r:
+                break
+            tag, data = r[0], r[1:]
+            out.append(data)
+            offset += len(data)
+            if tag == "l":
+                break
+        xml = "".join(out)
+        mods = []
+        for m in re.finditer(r"<library\b[^>]*>", xml):
+            tag = m.group(0)
+            name = re.search(r'name="([^"]*)"', tag)
+            addr = re.search(r'addr="(0x[0-9a-fA-F]+)"', tag)
+            if name and addr:
+                mods.append((name.group(1), int(addr.group(1), 16)))
+        return mods, xml
+
+
+# eden 的 mappings 行：00008046F000 - 000080471FFF  r-x  Code ...（没有 0x 前缀）
+RANGE_RE = re.compile(r"(?:0x)?([0-9A-Fa-f]+)\s*-\s*(?:0x)?([0-9A-Fa-f]+)\s+(\S+)(.*)")
+
+
+class EmuGdb(GdbClient):
+    """在 GdbClient 之上加「找 main / 等游戏加载完」"""
+
+    CHAIN_HEAD = 0x41F8688
+    ROM_MID = 0x4AD0
+    CODE_OFF = 0xAC
+    GAME_CODES = (b"BPRJ", b"BPGJ", b"BPRE", b"BPGE", b"BPEE")
+
+    def __init__(self, *a, **kw):
+        GdbClient.__init__(self, *a, **kw)
+        self.main = None
+        self.maps = []
+        self.ready = False
+
+    def mappings(self):
+        text = self.monitor("mappings")
+        self.maps = []
+        for line in (text or "").splitlines():
+            m = RANGE_RE.search(line)
+            if m:
+                self.maps.append((int(m.group(1), 16), int(m.group(2), 16),
+                                  m.group(3), m.group(4).strip()))
+        return self.maps
+
+    def info(self):
+        return self.monitor("info")
+
+    def program_id(self):
+        try:
+            m = re.search(r"Program Id:\s*(?:0x)?([0-9A-Fa-f]+)", self.info() or "")
+            if m:
+                return m.group(1).lower()      # 和 sys-botbase 的 getTitleID 一致：小写
+        except Exception:
+            pass
+        return "-"
+
+    def region_start(self, *names):
+        """按映射名找一段内存的起始地址（eden 的 mappings 第 3/4 列是 Code/Data/Heap…）"""
+        try:
+            maps = self.maps if self.maps else self.mappings()
+        except Exception:
+            return None
+        for start, _end, _perms, name in maps:
+            low = (name or "").lower()
+            if any(n in low for n in names):
+                return start
+        return None
+
+    def heap_base(self):
+        """HEAP：eden 在 info 的 Layout 里直接写了（mappings 只有 Code/CodeData/Free）"""
+        try:
+            m = re.search(r"Heap:\s*0x([0-9A-Fa-f]+)", self.info() or "")
+            if m:
+                return int(m.group(1), 16)
+        except Exception:
+            pass
+        return self.region_start("heap")
+
+    def rodata_range(self):
+        """main 的只读段：紧跟在 main 后面、r 且非 x 的第一段"""
+        try:
+            maps = sorted(self.maps if self.maps else self.mappings(), key=lambda r: r[0])
+        except Exception:
+            return None
+        for start, end, perms, _name in maps:
+            if start > (self.main or 0) and "r" in perms.lower() and "x" not in perms.lower():
+                return start, end
+        return None
+
+    def build_id(self):
+        """BID：只读段末尾的 GNU note —— 04 00 00 00 | 14 00 00 00 | 03 00 00 00 | "GNU\\0" | 20 字节
+
+        （和 breeze/emuhost 读的是同一处；取前 8 字节，和 sys-botbase 的 16 位长度一致）
+        """
+        try:
+            rng = self.rodata_range()
+            if rng:
+                _start, end = rng
+                tail = self.read_mem(end - 0x1FF, 0x200)
+                i = tail.rfind(b"GNU\x00")
+                if i >= 4:
+                    namesz = int.from_bytes(tail[i - 12:i - 8], "little")
+                    descsz = int.from_bytes(tail[i - 8:i - 4], "little")
+                    desc = tail[i + 4:i + 4 + min(descsz, 0x20)]
+                    if namesz == 4 and desc and any(desc[:8]):
+                        return desc[:8].hex().lower()      # 小写，与 sys-botbase 一致
+        except Exception:
+            pass
+        # 退路：info 里若以后加了 Build ID 字段
+        try:
+            m = re.search(r"(?i)build[ _-]?id\s*[:=]\s*(?:0x)?([0-9A-Fa-f]{8,})",
+                          self.info() or "")
+            if m:
+                return m.group(1).upper()[:16]
+        except Exception:
+            pass
+        return "-"
+
+    def _rom_code(self, base):
+        """u64[main+041F8688] → +0x4AD0 → +0xAC 的 4 字节游戏代号"""
+        try:
+            p = int.from_bytes(self.read_mem(base + self.CHAIN_HEAD, 8), "little")
+            if p < 0x10000:
+                return None, None
+            r = int.from_bytes(self.read_mem(p + self.ROM_MID, 8), "little")
+            if r < 0x10000:
+                return None, None
+            return r, self.read_mem(r + self.CODE_OFF, 4)
+        except Exception:
+            return None, None
+
+    def _mapped(self, addr):
+        return any(s0 <= addr <= e0 for s0, e0, _p, _n in self.maps)
+
+    def find_main(self, need_ready=True):
+        """顺序：libraries → info.Modules → 指针链+代号 → 可执行段兜底"""
+        maps = self.mappings()
+        if not maps:
+            raise GdbError("mappings 为空（模拟器还没给映射）")
+
+        try:
+            mods, _xml = self.libraries()
+            for name, base in mods:
+                if "main" in name.lower():
+                    self.main = base
+                    self.ready = True
+                    return base
+        except Exception:
+            pass
+
+        try:
+            text = self.info() or ""
+            if "Modules" in text:
+                for line in text.split("Modules", 1)[1].splitlines():
+                    m = re.search(r"0x([0-9A-Fa-f]{6,16})", line)
+                    if not m:
+                        continue
+                    base = int(m.group(1), 16)
+                    _r, code = self._rom_code(base)
+                    if code in self.GAME_CODES:
+                        self.main = base
+                        self.ready = True
+                        return base
+        except Exception:
+            pass
+
+        code_ranges = sorted([r for r in maps if "x" in r[2].lower()], key=lambda r: r[0])
+        soft = None
+        for start, _end, _perms, _name in code_ranges:
+            addr, code = self._rom_code(start)
+            if addr is None:
+                continue
+            if code in self.GAME_CODES:
+                self.main = start
+                self.ready = True
+                return start
+            if soft is None and self._mapped(addr):
+                soft = start
+
+        if soft is not None:
+            self.main = soft
+            self.ready = False
+            return soft
+        raise GdbError("没找到 main（游戏还没加载完？）")
+
+    def wait_ready(self, timeout=GDB_READY_TIMEOUT, interval=1.0):
+        """轮询到能读到游戏代号为止；超时就抛错，让调用方提示重试"""
+        end = time.time() + timeout
+        last = None
+        while time.time() < end:
+            try:
+                base = self.find_main()
+                if self.ready:
+                    return base
+                last = GdbError("代号还没出现")
+            except Exception as e:
+                last = e
+            time.sleep(interval)
+        raise GdbError("等待超时（%s）" % last)
+
+
+def is_linked():
+    """已连接：Switch 走 sys-botbase，或模拟器走 GDB"""
+    return switch_socket is not None or EMU.get("on", False)
+
+
+def emu_command(cmd, expect_reply=True):
+    """把 sys-botbase 的文本命令翻译成 GDB 包；不认识的返回 ERROR
+
+    注意 pokeAbsolute 的 hex 已经是「内存顺序」（poke_hex 内部按小端序列化过），
+    所以这里直接顺序写入，不能再倒序一次。
+    """
+    g = EMU.get("gdb")
+    if g is None:
+        return None
+    parts = cmd.split()
+    if not parts:
+        return None
+    head = parts[0].lower()
+    try:
+        if head == "peekabsolute" and len(parts) >= 3:
+            return g.read_mem(int(parts[1], 16), int(parts[2], 0)).hex().upper()
+        if head == "pokeabsolute" and len(parts) >= 3:
+            hx = parts[2][2:] if parts[2].lower().startswith("0x") else parts[2]
+            g.write_mem(int(parts[1], 16), bytes.fromhex(hx))
+            return "SUCCESS"
+        if head == "getmainnsobase":
+            return "%016X" % (g.main or 0)
+        if head == "configure":
+            return "SUCCESS"
+        return "ERROR: 模拟器不支持 " + parts[0]
+    except Exception as e:
+        return "ERROR: %s" % e
+
+
 # ---------- 底层通信 ----------
 def send_tcp_nolock(cmd, expect_reply=True):
     """不加锁的收发：只有已经持有 io_lock 的地方才能用（读-改-写要保持原子）"""
     global switch_socket
-    if switch_socket is None:
+    if EMU.get("on"):
+        return emu_command(cmd, expect_reply)
+    if not is_linked():
         return None
     try:
         switch_socket.sendall((cmd + "\r\n").encode())
@@ -10358,7 +10812,9 @@ def send_config(cmd, timeout=0.25):
     不能像普通命令那样死等 3 秒，否则一条不支持的命令就能把整个连接卡住。
     """
     global switch_socket
-    if switch_socket is None:
+    if EMU.get("on"):
+        return emu_command(cmd, True)
+    if not is_linked():
         return None
     with io_lock:
         try:
@@ -10409,7 +10865,7 @@ def probe_pointer_support():
     （用 0.4 秒短超时，不会卡）"""
     global pointer_ok
     pointer_ok = False
-    if not USE_POINTER_CMDS or switch_socket is None or not main_base:
+    if not USE_POINTER_CMDS or not is_linked() or not main_base:
         return
     args = pointer_args(INFO_FIELDS[0][1])
     if not args:
@@ -10803,7 +11259,7 @@ US_VAL = {
         ('[[main+041F8688]+4AD0]+45E5C', '5FA2'): '68C6',
         ('[[main+041F8688]+4AD0]+9DB30', '8988'): '8A00',
         ('[[main+041F8688]+4AD0]+F0D9A', 'FBCFF70F'): 'FC35F710',
-        ('[[main+041F8688]+4AD0]+F0DA4', '07C1D9'): '07C9D9',
+        ('[[main+041F8688]+4AD0]+F0DA4', '07C1D9'): '07C99D',
         ('[[main+041F8688]+4AD0]+F0DA4', '0F100D'): '0EFF85',
     },
     'us_lg': {
@@ -10823,7 +11279,7 @@ US_VAL = {
         ('[[main+041F8688]+4AD0]+45E5C', '5FA2'): '68C6',
         ('[[main+041F8688]+4AD0]+9DB04', '8988'): '8A00',
         ('[[main+041F8688]+4AD0]+F0D72', 'FBE3F70F'): 'FC49F710',
-        ('[[main+041F8688]+4AD0]+F0D7C', '07C1D9'): '07C9D9',
+        ('[[main+041F8688]+4AD0]+F0D7C', '07C1D9'): '07C99D',
         ('[[main+041F8688]+4AD0]+F0D7C', '0F0FE5'): '0EFF5D',
     },
 }
@@ -11033,7 +11489,7 @@ def clear_game_info():
 
 # ---------- 核心逻辑 ----------
 def toggle_feature(index):
-    if switch_socket is None:
+    if not is_linked():
         ui_warn("提示", "请先连接 Switch！")
         return
 
@@ -11110,7 +11566,7 @@ def set_row_enabled(index, enabled):
 def duo_apply_state(index):
     """当前选项蓝字，其余普通；未连接时全灰"""
     cur = DUO_ACTIVE.get(index)
-    linked = switch_socket is not None
+    linked = is_linked()
     locked = any(DUO_ACTIVE.get(k) for k in DUO_WIDGETS)   # 四个按钮里已有一个生效
     for label, b in DUO_WIDGETS.get(index, {}).items():
         active = (label == cur)
@@ -11132,7 +11588,7 @@ def duo_apply_all():
 
 def duo_worker(index, label, val):
     """点选项写该值；再点一次同一个选项 = 还原原版"""
-    if switch_socket is None:
+    if not is_linked():
         ui_warn("提示", "请先连接 Switch！")
         return
 
@@ -11186,7 +11642,7 @@ def refresh_counters():
 
 def adjust_value(index, delta):
     """在内存现有值上 +delta，再写回去（和 ACNHPokerCore 的做法一致）"""
-    if switch_socket is None:
+    if not is_linked():
         ui_warn("提示", "请先连接 Switch！")
         return
 
@@ -11247,11 +11703,21 @@ def teleport_cur_str(data):
     return f"{int.from_bytes(data, 'little'):0{TELEPORT_SIZE * 2}X}"
 
 def teleport_set_current(cur_hex):
-    """把“当前地区”写到下方居中的一行里（cur_hex 为 None 表示读不到）"""
+    """记住当前地区的值，并按当前语言重画那一行（cur_hex 为 None 表示读不到）"""
+    teleport_watch["cur"] = cur_hex
+    teleport_paint()
+
+def teleport_paint():
+    """按 LANG 重画「当前地区：xxx」——地名先去 areas 表翻译，切语言时再调一次"""
+    cur = teleport_watch.get("cur")
     name = ""
-    if cur_hex:
-        name = next((n for n, v in TELEPORT_LIST if v.upper() == cur_hex), "")
-    text = f"当前地区：{name}" if name else "当前地区：--"
+    if cur:
+        name = next((n for n, v in TELEPORT_LIST if v.upper() == cur), "")
+    if name:
+        shown = name if LANG == "zh" else tr(name)
+        text = tr_dynamic(f"当前地区：{shown}")
+    else:
+        text = tr_dynamic("当前地区：--")
 
     fg = FG_ACTIVE if teleport_job.get("event") is not None else FG_DIM
     if (text, fg) != (teleport_watch.get("text"), teleport_watch.get("fg")):
@@ -11287,7 +11753,7 @@ def teleport_stop():
         teleport_job["event"] = None
 
 def teleport_enable():
-    if switch_socket is None:
+    if not is_linked():
         ui_warn("提示", "请先连接 Switch！")
         return
 
@@ -11323,7 +11789,7 @@ def apply_tp_state():
     """按钮文字=下一步动作；没连接时整个按钮禁用"""
     active = teleport_job.get("event") is not None
     txt = "关闭" if active else "启用"
-    st = "normal" if switch_socket else "disabled"
+    st = "normal" if is_linked() else "disabled"
     btn_tp.config(text=txt, state=st)
     if "btn_tp2" in globals():
         try:
@@ -11340,7 +11806,7 @@ def on_tp_click():
 def teleport_watch_start():
     """每秒读一次当前地点（变化时才刷新文字，避免闪烁）"""
     teleport_watch_stop()
-    if not UI_REFRESH_MS or switch_socket is None:
+    if not UI_REFRESH_MS or not is_linked():
         return
     ev = threading.Event()
     teleport_watch["event"] = ev
@@ -11408,7 +11874,8 @@ def on_teleport_select(event=None):
     value = teleport_value()
     if value is None:
         return
-    lbl_status.config(text=f"已选择 {teleport_name()}（{value}）", fg=FG_DIM)
+    shown = teleport_name() if LANG == "zh" else tr(teleport_name())
+    lbl_status.config(text=tr_dynamic(f"已选择 {shown}（{value}）"), fg=FG_DIM)
     # 正在锁定中的话，换成新地点立即生效（不用再点一次启用）
     if teleport_job.get("event") is not None:
         threading.Thread(target=teleport_enable, daemon=True).start()
@@ -11492,15 +11959,15 @@ def apply_shop_state():
     """按钮文字=下一步动作；没连接时禁用"""
     active = shop_job.get("event") is not None
     btn_shop.config(text="关闭" if active else "锁定",
-                    state="normal" if switch_socket else "disabled")
+                    state="normal" if is_linked() else "disabled")
     # 0 元购
     on = shop_free_state["on"]
     btn_free.config(text="关闭" if on else "开启",
-                    state="normal" if switch_socket else "disabled")
+                    state="normal" if is_linked() else "disabled")
     free_lbl.config(foreground=FG_ACTIVE if on else FG_TEXT)
 
 def shop_enable():
-    if switch_socket is None:
+    if not is_linked():
         ui_warn("提示", "请先连接 Switch！")
         return
 
@@ -11549,7 +12016,7 @@ def on_shop_entry_change(event=None):
 
 # ---------- 商店 0 元购（普通开关） ----------
 def toggle_shop_free():
-    if switch_socket is None:
+    if not is_linked():
         ui_warn("提示", "请先连接 Switch！")
         return
 
@@ -11612,7 +12079,7 @@ def apply_enc_state(entry):
     item = entry["item"]
     kind = item.get("type", "toggle")
     lbl = entry["label"]
-    linked = switch_socket is not None
+    linked = is_linked()
 
     if kind in ("select", "seq"):
         # requires="decrypt" 的行，要先点过解密才能选
@@ -11757,7 +12224,7 @@ def enc_write_raw(entry, hexstr):
 
 def enc_do_seq(entry, idx=None):
     """连续 N 字节统一写成同一个值；选「默认」= 写回原始字节"""
-    if switch_socket is None:
+    if not is_linked():
         ui_warn("提示", "请先连接 Switch！")
         return
 
@@ -11792,7 +12259,7 @@ def enc_do_seq(entry, idx=None):
 
 def enc_do_select(entry, txt=None):
     """下拉选完就写；选「默认」等于关闭"""
-    if switch_socket is None:
+    if not is_linked():
         entry["label"].config(foreground=FG_TEXT)
         return
 
@@ -11825,7 +12292,7 @@ def enc_do_select(entry, txt=None):
 
 def enc_do_level(entry):
     """输入 0 = 恢复默认 1C29；输入 1~100 = 写 21XX；已开启时点关闭也恢复默认"""
-    if switch_socket is None:
+    if not is_linked():
         ui_warn("提示", "请先连接 Switch！")
         return
 
@@ -11866,7 +12333,7 @@ def enc_do_level(entry):
                       fg="green" if new_active else FG_DIM)
 
 def enc_do(entry):
-    if switch_socket is None:
+    if not is_linked():
         ui_warn("提示", "请先连接 Switch！")
         return
 
@@ -11995,7 +12462,7 @@ def tab_blocked(key):
 
 def refresh_tab_bar():
     """当前页高亮；未解密 / 美版不支持的分页显示为浅灰"""
-    for name, key, locked in TAB_DEFS:
+    for _name, key, _locked in TAB_DEFS:
         lbl = TAB_LABELS.get(key)
         if lbl is None:
             continue
@@ -12049,7 +12516,7 @@ def value_spec(key):
     return None
 
 def value_read(key):
-    if switch_socket is None:
+    if not is_linked():
         lbl_status.config(text="请先连接 Switch", fg="red")
         return
     spec = value_spec(key)
@@ -12070,7 +12537,7 @@ def value_read(key):
     lbl_status.config(text=f"{spec['label']}：{val}", fg=FG_DIM)
 
 def value_write(key):
-    if switch_socket is None:
+    if not is_linked():
         lbl_status.config(text="请先连接 Switch", fg="red")
         return
     spec = value_spec(key)
@@ -12200,7 +12667,7 @@ CAUGHT_TOTAL_MAX = 0xFFFFFFFF
 
 def player_write_caught():
     """写精灵捕获总数（u32），上限 4294967295 = FF FF FF FF"""
-    if switch_socket is None:
+    if not is_linked():
         lbl_status.config(text="请先连接 Switch", fg="red")
         return
 
@@ -12231,7 +12698,7 @@ def player_write_caught():
 
 def player_read_all():
     """一次性读取全部玩家信息"""
-    if switch_socket is None:
+    if not is_linked():
         lbl_status.config(text="请先连接 Switch", fg="red")
         return
 
@@ -12301,7 +12768,7 @@ def load_face_image(name):
 def player_read_face():
     """读形象字节，00/01 对应 image\00.png / 01.png"""
     lbl = PLAYER_FACE_LABEL
-    if lbl is None or switch_socket is None:
+    if lbl is None or not is_linked():
         return
 
     if not us_addr_known(PLAYER_FACE_EXPR):
@@ -12347,7 +12814,7 @@ def block_write_bytes(idx, data):
 
 def block_apply(idx):
     """启用：一次性写入整块"""
-    if switch_socket is None:
+    if not is_linked():
         lbl_status.config(text="请先连接 Switch", fg="red")
         return
 
@@ -12366,7 +12833,7 @@ def block_apply(idx):
 
 def block_export(idx):
     """备份：整块读出来存 .bin"""
-    if switch_socket is None:
+    if not is_linked():
         lbl_status.config(text="请先连接 Switch", fg="red")
         return
 
@@ -12397,7 +12864,7 @@ def block_export(idx):
 
 def block_import(idx):
     """恢复：选 .bin，校验后整块写回"""
-    if switch_socket is None:
+    if not is_linked():
         lbl_status.config(text="请先连接 Switch", fg="red")
         return
 
@@ -12453,7 +12920,7 @@ LOCK_ROWS = []
 def lock_apply_state(entry):
     on = entry["job"] is not None
     entry["btn"].config(text="关闭" if on else "开启",
-                        state="normal" if switch_socket else "disabled")
+                        state="normal" if is_linked() else "disabled")
     entry["label"].config(foreground=FG_ACTIVE if on else FG_TEXT)
 
 def resolve_item_patches(item):
@@ -12468,7 +12935,7 @@ def resolve_item_patches(item):
 
 def lock_do(entry):
     """开启：写一次后持续回写；关闭：只停线程，不改内存"""
-    if switch_socket is None:
+    if not is_linked():
         lbl_status.config(text="请先连接 Switch", fg="red")
         return
 
@@ -12525,7 +12992,7 @@ BATTLE_ROWS = []        # {"item", "label", "btn", "buttons", "job", "active"}
 
 
 def battle_apply_state():
-    linked = switch_socket is not None
+    linked = is_linked()
     st = "normal" if linked else "disabled"
     for e in BATTLE_ROWS:
         kind = e["item"]["type"]
@@ -12580,7 +13047,7 @@ def battle_combo_loop(entry, ev):
 
 def battle_combo(entry):
     """组合功能（如秒杀）：启用写 on 并锁定，关闭写回 off"""
-    if switch_socket is None:
+    if not is_linked():
         lbl_status.config(text="请先连接 Switch", fg="red")
         return
 
@@ -12614,7 +13081,7 @@ def battle_combo(entry):
 
 def battle_set_option(entry):
     """下拉型（如天气）：选中就写一次"""
-    if switch_socket is None:
+    if not is_linked():
         lbl_status.config(text="请先连接 Switch", fg="red")
         return
 
@@ -12691,7 +13158,7 @@ def battle_verify_worker(item):
 
 def battle_click(entry):
     """lock / shot 两种类型共用"""
-    if switch_socket is None:
+    if not is_linked():
         lbl_status.config(text="请先连接 Switch", fg="red")
         return
 
@@ -12741,7 +13208,7 @@ def battle_click(entry):
 
 def battle_toggle(entry):
     """toggle 型：ROM 补丁（+4AD0）只写一次；只有 RAM 值才持续回写"""
-    if switch_socket is None:
+    if not is_linked():
         lbl_status.config(text="请先连接 Switch", fg="red")
         return
 
@@ -12780,7 +13247,7 @@ def battle_toggle(entry):
 
 def battle_pick(entry, label, val):
     """pick 型：选中就锁定该值；关闭（val=None）只停锁定"""
-    if switch_socket is None:
+    if not is_linked():
         lbl_status.config(text="请先连接 Switch", fg="red")
         return
 
@@ -12884,7 +13351,7 @@ BATTLE_COMBO_W = 145      # 招式 / 状态下拉框宽度（像素）
 
 def battle_mon_read(key):
     """一次 peek 读完整块，填满当前这一页"""
-    if switch_socket is None:
+    if not is_linked():
         lbl_status.config(text="请先连接 Switch", fg="red")
         return
     spec = BATTLE_MON_UI.get(key)
@@ -12949,7 +13416,7 @@ def battle_mon_read(key):
 
 def battle_mon_write_hp(key):
     """HP：输入 0~256，写 +0x28 的 2 字节"""
-    if switch_socket is None:
+    if not is_linked():
         lbl_status.config(text="请先连接 Switch", fg="red")
         return
     spec = BATTLE_MON_UI.get(key)
@@ -12979,7 +13446,7 @@ def battle_mon_write_hp(key):
 
 def battle_mon_set_move(key, i):
     """招式下拉：选中就写这一格的 2 字节招式 ID"""
-    if switch_socket is None:
+    if not is_linked():
         lbl_status.config(text="请先连接 Switch", fg="red")
         return
     spec = BATTLE_MON_UI.get(key)
@@ -13012,7 +13479,7 @@ def battle_mon_set_move(key, i):
 
 def battle_mon_write_pp(key):
     """四个 PP 连着写（+0x24..+0x27）"""
-    if switch_socket is None:
+    if not is_linked():
         lbl_status.config(text="请先连接 Switch", fg="red")
         return
     spec = BATTLE_MON_UI.get(key)
@@ -13049,7 +13516,7 @@ def battle_mon_write_pp(key):
 
 def battle_mon_set_status(key):
     """下拉选异常状态：单次写入，不做锁定"""
-    if switch_socket is None:
+    if not is_linked():
         lbl_status.config(text="请先连接 Switch", fg="red")
         return
     spec = BATTLE_MON_UI.get(key)
@@ -13077,7 +13544,7 @@ def battle_mon_set_status(key):
 
 
 def battle_mon_apply_state():
-    linked = switch_socket is not None
+    linked = is_linked()
     st = "normal" if linked else "disabled"
     for spec in BATTLE_MON_UI.values():
         spec["refresh"].config(state=st)
@@ -13427,7 +13894,7 @@ def party_show(i, ek):
 
 
 def party_read():
-    if switch_socket is None:
+    if not is_linked():
         lbl_status.config(text="请先连接 Switch", fg="red")
         return
     if PARTY_UI["win"] is None:
@@ -13495,9 +13962,20 @@ def center_over_root(win, w=None, h=None):
 _UI_THREAD = threading.main_thread()
 
 
+def _wrap_for(text):
+    """弹窗换行宽度＝最长那一行的实际宽度（封顶 420）：
+    短句就不会白撑一大块，长句才折成多行。"""
+    try:
+        widest = max((FONT_UI.measure(ln) for ln in str(text).split("\n")), default=0)
+    except Exception:
+        widest = 360
+    return max(160, min(widest + 2, 420))
+
+
 def _ui_dialog(title, text, ask=False):
     """自绘模态对话框：居中于主窗口，按 Esc 取消 / 回车确定"""
     win = tk.Toplevel(root)
+    win._no_fit = True      # 尺寸按文本自己算，别被 _fit_toplevel 拉回 320×200
     win.title(title)
     win.configure(bg=BG_WIN)
     win.transient(root)
@@ -13505,8 +13983,8 @@ def _ui_dialog(title, text, ask=False):
     win.resizable(False, False)
 
     tk.Label(win, text=text, bg=BG_WIN, fg=FG_TEXT, font=FONT_UI,
-             justify="left", anchor="w", wraplength=360).pack(
-        padx=18, pady=(14, 10))
+             justify="left", anchor="w", wraplength=_wrap_for(text)).pack(
+        padx=16, pady=(12, 8))
 
     row = tk.Frame(win, bg=BG_WIN)
     row.pack(pady=(0, 12))
@@ -13557,11 +14035,45 @@ def ui_ask(title, text):
     return _ui_dialog(title, text, ask=True)
 
 
+# 训练家队伍弹窗：各列字符宽度（英文名字/特性/招式明显更长）
+_PARTY_COL_W = {
+    "zh": {"nature": 8, "name": 8, "ability": 8, "move": 8},
+    "ja": {"nature": 10, "name": 10, "ability": 12, "move": 14},
+    "en": {"nature": 9, "name": 11, "ability": 13, "move": 14},
+}
+
+
+def _party_widths():
+    return _PARTY_COL_W.get(LANG) or _PARTY_COL_W["zh"]
+
+
+def _tune_party():
+    """按语言给队伍弹窗的各列定宽；窗口开着就顺手重排一次"""
+    rows = (globals().get("PARTY_UI") or {}).get("rows") or []
+    if not rows:
+        return
+    w = _party_widths()
+    try:
+        for r in rows:
+            r["nature"].configure(width=w["nature"])
+            r["name"].configure(width=w["name"])
+            r["ability"].configure(width=w["ability"])
+            for mv in r["moves"]:
+                mv.configure(width=w["move"])
+        win = PARTY_UI.get("win")
+        if win is not None and win.winfo_exists():
+            win.update_idletasks()
+            ww = max(750, win.winfo_reqwidth())
+            center_over_root(win, ww, max(200, win.winfo_reqheight()))
+    except Exception:
+        pass
+
+
 def open_party_window():
     if PARTY_UI["win"] is not None:
         PARTY_UI["win"].lift()
         return
-    if switch_socket is None:
+    if not is_linked():
         lbl_status.config(text="请先连接 Switch", fg="red")
         return
 
@@ -13604,10 +14116,10 @@ def open_party_window():
         name_box = tk.Frame(line, bg=BG_WIN)
         name_box.pack(side=tk.LEFT, padx=(0, 16))
         nature = tk.Label(name_box, text="-", bg=BG_WIN, fg=FG_DIM, font=FONT_UI,
-                          anchor="w", width=8)
+                          anchor="w", width=_party_widths()["nature"])
         nature.pack(anchor="w")
         name = tk.Label(name_box, text="-", bg=BG_WIN, fg=FG_TEXT, font=FONT_UI,
-                        anchor="w", width=8)
+                        anchor="w", width=_party_widths()["name"])
         name.pack(anchor="w")
 
         # 特性
@@ -13615,7 +14127,7 @@ def open_party_window():
         ab_box.pack(side=tk.LEFT, padx=(0, 16))
         tk.Label(ab_box, text="特性", bg=BG_WIN, fg=FG_DIM, font=FONT_UI).pack(anchor="w")
         ability = tk.Label(ab_box, text="-", bg=BG_WIN, fg=FG_TEXT, font=FONT_UI,
-                           anchor="w", width=8)
+                           anchor="w", width=_party_widths()["ability"])
         ability.pack(anchor="w")
 
         # 六项数值
@@ -13638,7 +14150,7 @@ def open_party_window():
         move_vals = []
         for k in range(4):
             v = tk.Label(moves_box, text="-", bg=BG_WIN, fg=FG_TEXT, font=FONT_UI,
-                         anchor="w", width=8)
+                         anchor="w", width=_party_widths()["move"])
             v.grid(row=k // 2, column=k % 2, sticky="w", padx=(0, 6))
             move_vals.append(v)
 
@@ -13663,8 +14175,9 @@ def open_party_window():
     PARTY_UI["win"] = win
 
     # 按内容算高度，摆到主窗口中间
+    win._fixed_w = 750          # 切语言时由 _fit_toplevel 保证不小于 750
     win.update_idletasks()
-    w = 750
+    w = max(750, win.winfo_reqwidth())
     h = max(200, win.winfo_reqheight())
     center_over_root(win, w, h)
     win.resizable(False, False)
@@ -13915,7 +14428,7 @@ def box_current_base():
 
 
 def box_read():
-    if switch_socket is None:
+    if not is_linked():
         lbl_status.config(text="请先连接 Switch", fg="red")
         return
     t0 = time.perf_counter()
@@ -13960,7 +14473,7 @@ def team_show(i, ek):
 
 def team_read():
     """读 6 只队伍精灵（地址按版本）"""
-    if switch_socket is None:
+    if not is_linked():
         lbl_status.config(text="请先连接 Switch", fg="red")
         return
     base = get_final_address(team_base_expr())
@@ -14005,7 +14518,7 @@ def team_load_to_editor(i):
 
 def team_write_to_slot(i, ask=True):
     """把编辑器当前精灵写入队伍第 i 只（0x50 加密块 + 保留尾部 0x14）"""
-    if switch_socket is None:
+    if not is_linked():
         lbl_status.config(text="请先连接 Switch", fg="red")
         return
     plain = box_build_from_editor()
@@ -14060,7 +14573,7 @@ def team_write_to_slot(i, ask=True):
 
 
 def team_clear_slot(i):
-    if switch_socket is None:
+    if not is_linked():
         lbl_status.config(text="请先连接 Switch", fg="red")
         return
     ek = TEAM_UI.get("raw", {}).get(i)
@@ -14199,7 +14712,7 @@ def ed_refresh_form():
     w = EDIT["widgets"]
     idx = w["species"].current()
     sid = SPECIES_KEYS[idx - 1] if idx > 0 else 0
-    linked = switch_socket is not None
+    linked = is_linked()
     if sid == 201:
         w["form"].config(state="readonly" if linked else "disabled")
     else:
@@ -14516,7 +15029,7 @@ def box_load_to_editor(i):
     w["gender"].current({0: 0, 1: 1, 2: 2}.get(info["gender"], 0))
     rate = GENDER_RATE.get(base_sid, 127)
     w["gender"].config(state="readonly" if rate not in (0, 254, 255)
-                       and switch_socket is not None else "disabled")
+                       and is_linked() else "disabled")
 
     nidx = next((k for k, nm in enumerate(NATURE_NAMES) if nm == info["nature"]), 0)
     w["nature"].current(nidx)
@@ -14711,7 +15224,7 @@ def box_build_from_editor():
 
 
 def box_write_to_slot(i, ask=True):
-    if switch_socket is None:
+    if not is_linked():
         lbl_status.config(text="请先连接 Switch", fg="red")
         return
 
@@ -14761,7 +15274,7 @@ def box_write_to_slot(i, ask=True):
 
 
 def box_clear_slot(i):
-    if switch_socket is None:
+    if not is_linked():
         lbl_status.config(text="请先连接 Switch", fg="red")
         return
     ek = BOX_UI["raw"].get(i)
@@ -14843,7 +15356,7 @@ def box_export(i):
 
 
 def box_apply_state():
-    linked = switch_socket is not None
+    linked = is_linked()
     st = "normal" if linked else "disabled"
     cs = "readonly" if linked else "disabled"
     es = "normal" if linked else "disabled"
@@ -14923,7 +15436,7 @@ def bag_offsets(slots):
 def bag_pairs(idx):
     """口袋的下拉选项：首项「（空）」，其余只列这个口袋允许的分类"""
     cat = BAG_POCKETS[idx].get("cat")
-    src = [(name, hx) for hx, name, c in ITEMS] if cat is None else items_of(cat)
+    src = [(name, hx) for hx, name, _c in ITEMS] if cat is None else items_of(cat)
     out = [("（空）", "0000")]
     seen = {"0000"}
     for name, hx in src:
@@ -15113,6 +15626,15 @@ def bag_build_rows(idx):
                         validate="key", validatecommand=vcmd)
         btn = ttk.Button(box, text="写入", width=5, style="Compact.TButton",
                          state="disabled")
+        # 这个口袋可能是切语言之后才第一次建的：按钮文字也要补上翻译
+        _ORIG_TEXT[str(btn)] = "写入"
+        _ORIG_WIDTH[str(btn)] = 5
+        if LANG != "zh":
+            try:
+                _HOOK_ORIG(btn, text=tr("写入"))
+                _fit_width(btn, tr("写入"))
+            except Exception:
+                pass
 
         icon.grid(row=i + 1, column=0, padx=(0, 4), pady=1)
         holder.grid(row=i + 1, column=1, sticky="ew", pady=1)
@@ -15164,7 +15686,7 @@ def bag_show_page(idx, auto_read=True):
     bag_apply_state()
 
     if auto_read:
-        if switch_socket is None:
+        if not is_linked():
             lbl_status.config(text="请先连接 Switch，再点分类读取", fg=FG_HINT)
         else:
             lbl_status.config(text=f"正在读取 {p['label']} …", fg=FG_DIM)
@@ -15181,7 +15703,7 @@ def bag_refresh_count():
 
 
 def bag_read_pocket(idx=None):
-    if switch_socket is None:
+    if not is_linked():
         lbl_status.config(text="请先连接 Switch", fg="red")
         return
 
@@ -15240,7 +15762,7 @@ def bag_read_pocket(idx=None):
 
 def bag_write_row(idx, rd):
     """单格写入：只改这一格的 ID + 数量"""
-    if switch_socket is None:
+    if not is_linked():
         lbl_status.config(text="请先连接 Switch", fg="red")
         return
 
@@ -15285,7 +15807,7 @@ def bag_write_row(idx, rd):
 
 
 def bag_apply_state():
-    linked = switch_socket is not None
+    linked = is_linked()
     st = "normal" if linked else "disabled"
     cst = "normal" if linked else "disabled"      # 可输入 = 能打字搜索
     for v in BAG_STATE["views"].values():
@@ -15298,7 +15820,7 @@ def bag_apply_state():
 # ---------- 培育屋：单点发送 ----------
 def breed_shot(item):
     """点一次发一次，不锁定"""
-    if switch_socket is None:
+    if not is_linked():
         lbl_status.config(text="请先连接 Switch", fg="red")
         return
 
@@ -15315,7 +15837,7 @@ def breed_shot(item):
 
 # ---------- 老虎机：赔付（单次发送） ----------
 def slot_payout_send(row):
-    if switch_socket is None:
+    if not is_linked():
         lbl_status.config(text="请先连接 Switch", fg="red")
         return
 
@@ -15363,7 +15885,7 @@ def dex_icon(num):
 
 def open_dex_editor():
     """单列显示 386 只，逐只打勾；滚轮浏览"""
-    if switch_socket is None:
+    if not is_linked():
         lbl_status.config(text="请先连接 Switch", fg="red")
         return
 
@@ -15633,7 +16155,7 @@ def open_dex_editor():
 # ---------- 解密 ----------
 def detect_decrypt():
     """读内存判断是否已解密：两处都等于「开」值就算已解密"""
-    if switch_socket is None:
+    if not is_linked():
         return False
     for p in DECRYPT_PATCHES:
         addr = get_final_address(p["expr"])
@@ -15654,12 +16176,12 @@ def apply_decrypt_state():
     if decrypt_done["done"]:
         btn_decrypt.pack_forget()
         lbl_decrypted.pack()
-        lbl_decrypted.config(fg=DECRYPT_GREEN if switch_socket else FG_DIM)
+        lbl_decrypted.config(fg=DECRYPT_GREEN if is_linked() else FG_DIM)
     else:
         lbl_decrypted.pack_forget()
         btn_decrypt.pack()
         btn_decrypt.config(text="解密", style="TButton",
-                           state="normal" if switch_socket else "disabled")
+                           state="normal" if is_linked() else "disabled")
 
     for entry in ENC_ROWS:
         if entry["item"].get("requires"):
@@ -15667,12 +16189,12 @@ def apply_decrypt_state():
 
     if STARTER_TOGGLE_BTNS:
         starter_toggle_sync_state()
-        set_toggles_enabled(switch_socket is not None)
+        set_toggles_enabled(is_linked())
 
     # 分页着色 + 解密页控件的可用性
     refresh_tab_bar()
     if "VALUE_WIDGETS" in globals():
-        st = "normal" if switch_socket else "disabled"
+        st = "normal" if is_linked() else "disabled"
         for _w in VALUE_WIDGETS.values():
             _w["entry"].config(state=st)
             _w["read"].config(state=st)
@@ -15693,7 +16215,7 @@ def apply_decrypt_state():
         box_apply_state()
 
     # 断开/失去解密后，不能停在锁着的页上
-    if current_tab["key"] != "base" and not decrypt_done["done"] and switch_socket is None:
+    if current_tab["key"] != "base" and not decrypt_done["done"] and not is_linked():
         switch_tab("base")
     # 美版没有 E+ 卡：如果正停在那页就退回基础页
     if current_tab["key"] == "ecard" and is_us():
@@ -15703,7 +16225,7 @@ def on_decrypt():
     threading.Thread(target=decrypt_run, daemon=True).start()
 
 def decrypt_run():
-    if switch_socket is None:
+    if not is_linked():
         ui_warn("提示", "请先连接 Switch！")
         return
 
@@ -15736,6 +16258,7 @@ def connect_switch():
     ip = ip_entry.get().strip()     # 在主线程取完再传进去
     lbl_status.config(text="正在连接…", fg=FG_DIM)
     btn_conn.config(state="disabled")
+    btn_emu.config(state="disabled")   # 两种连法互斥：走 sys-botbase 时不能再去点模拟器
     threading.Thread(target=connect_worker, args=(ip,), daemon=True).start()
 
 def connect_worker(ip):
@@ -15746,9 +16269,10 @@ def connect_worker(ip):
         lbl_status.config(text=f"连接出错：{e}", fg="red")
     finally:
         connecting["on"] = False
-        if switch_socket is None:
+        if not is_linked():
             try:
                 btn_conn.config(state="normal")
+                btn_emu.config(state="normal")
                 btn_disconn.config(state="disabled")
             except Exception:
                 pass
@@ -15766,6 +16290,13 @@ def _connect_body(ip):
         except: pass
         switch_socket = None
 
+    # 旧模拟器会话也一起清掉（两种连法只能有一个）
+    if EMU.get("gdb") is not None:
+        try: EMU["gdb"].close()
+        except Exception: pass
+        EMU["gdb"] = None
+    EMU["on"] = False
+
     try:
         switch_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         switch_socket.settimeout(3)
@@ -15776,6 +16307,7 @@ def _connect_body(ip):
         switch_socket = None
         connecting["on"] = False
         btn_conn.config(state="normal")
+        btn_emu.config(state="normal")
         lbl_status.config(text=f"连接失败：{e}", fg="red")
         return
 
@@ -15805,9 +16337,18 @@ def _connect_body(ip):
     # 往返延迟：直接拿刚才那条命令的实际耗时，不再多发一次探测
     connect_ms = (time.perf_counter() - t_conn) * 1000
 
+    _after_connect_ok()
+
+    connecting["on"] = False
+    lbl_status.config(
+        text=f"已连接【{version_label()}】（{connect_ms:.0f}ms，往返 {rtt_ms:.1f}ms，"
+             f"指针命令 {tr('开') if pointer_ok else tr('关')}）", fg="green")
+
+def _after_connect_ok():
+    """连上之后的公共收尾：清功能状态、开按钮、读初始数据（Switch / 模拟器共用）"""
     btn_conn.config(state="disabled")
     btn_disconn.config(state="normal")
-    
+
     for i in range(len(FEATURES)):
         feature_states[i] = False
         apply_feature_state(i)
@@ -15828,20 +16369,109 @@ def _connect_body(ip):
         entry["active"] = False
         apply_enc_state(entry)
 
-    connecting["on"] = False
+# ---------- 连接模拟器（GDB Stub） ----------
+def connect_emulator():
+    """点「连接模拟器」：直接走模拟器的 GDB Stub（固定 127.0.0.1:6543）"""
+    if connecting["on"]:
+        return
+    connecting["on"] = True
+    port = GDB_PORT
+    lbl_status.config(text="正在连接模拟器…", fg=FG_DIM)
+    btn_conn.config(state="disabled")      # 禁用 sys-botbase 的「连接」
+    btn_emu.config(state="disabled")
+    threading.Thread(target=connect_emu_worker, args=(GDB_HOST, port),
+                     daemon=True).start()
+
+def connect_emu_worker(host, port):
+    try:
+        _connect_emu_body(host, port)
+    except Exception as e:
+        lbl_status.config(text=f"模拟器连接失败：{e}", fg="red")
+    finally:
+        connecting["on"] = False
+        if not EMU.get("on"):
+            try:
+                btn_conn.config(state="normal")
+                btn_emu.config(state="normal")
+                btn_disconn.config(state="disabled")
+            except Exception:
+                pass
+
+def _connect_emu_body(host, port):
+    global main_base, switch_socket, pointer_ok
+    stop_all_locks()
+
+    if switch_socket:
+        try: switch_socket.close()
+        except Exception: pass
+        switch_socket = None
+    if EMU.get("gdb") is not None:
+        try: EMU["gdb"].close()
+        except Exception: pass
+        EMU["gdb"] = None
+    EMU["on"] = False
+    pointer_ok = False
+
+    t0 = time.perf_counter()
+    g = EmuGdb(host, port, timeout=6.0)
+    try:
+        g.connect()
+        try:
+            g.qsupported()
+        except Exception:
+            pass
+        try:
+            g.stop_reason()
+        except Exception:
+            pass
+        g.continue_()          # 模拟器开 stub 时停在入口，先放行
+
+        lbl_status.config(text=f"已连上 GDB，等待游戏加载（最长 {GDB_READY_TIMEOUT:.0f} 秒）…",
+                          fg=FG_DIM)
+        main_new = g.wait_ready()
+    except Exception:
+        try: g.close()
+        except Exception: pass
+        raise
+
+    EMU["gdb"] = g
+    EMU["on"] = True
+    main_base = main_new
+    lbl_main.config(text=f"0x{main_new:X}")
+    lbl_tid.config(text=g.program_id())
+    try:
+        lbl_bid.config(text=g.build_id())
+    except Exception:
+        lbl_bid.config(text="-")
+    try:
+        heap = g.heap_base()
+        lbl_heap.config(text=f"0x{heap:X}" if heap else "-")
+    except Exception:
+        lbl_heap.config(text="-")
+
+    _after_connect_ok()
+
+    ms = (time.perf_counter() - t0) * 1000
     lbl_status.config(
-        text=f"已连接【{version_label()}】（{connect_ms:.0f}ms，往返 {rtt_ms:.1f}ms，"
-             f"指针命令 {tr('开') if pointer_ok else tr('关')}）", fg="green")
+        text=f"已连接模拟器【{version_label()}】"
+             f"（{ms:.0f}ms，GDB {host}:{port}，main 0x{main_new:X}）", fg="green")
 
 def disconnect_switch():
-    global switch_socket
+    global switch_socket, main_base
     stop_all_locks()          # 断开前必须停掉回写线程
     if switch_socket:
         try: switch_socket.close()
         except: pass
         switch_socket = None
-    
+    if EMU.get("gdb") is not None:
+        try: EMU["gdb"].close()
+        except Exception: pass
+        EMU["gdb"] = None
+    EMU["on"] = False
+    main_base = 0
+
     btn_conn.config(state="normal")
+    btn_emu.config(state="normal")
     btn_disconn.config(state="disabled")
 
     for i in range(len(FEATURES)):
@@ -16079,7 +16709,7 @@ def make_group(parent, title=""):
 # ---------- GUI 布局 ----------
 root = tk.Tk()
 root.withdraw()          # 先藏起来，尺寸和位置都算好再显示，避免闪一下
-root.title("Switch 口袋妖怪 火红/叶绿(JP/EN)修改器 by露易娘 for sys-botbase")
+root.title(TITLE_DEFAULT)
 root.geometry("600x800")
 root.configure(bg=BG_WIN)
 root.resizable(False, False)
@@ -16204,6 +16834,11 @@ btn_conn.pack(side=tk.LEFT, padx=1)
 btn_disconn = ttk.Button(frame_conn, text="断开", width=6, command=disconnect_switch, state="disabled")
 btn_disconn.pack(side=tk.LEFT, padx=1)
 
+# 模拟器直连（GDB Stub）：放在「断开」和「解密」中间，只有一个按钮，端口固定 6543
+btn_emu = ttk.Button(frame_conn, text="连接模拟器", command=connect_emulator)
+btn_emu.pack(side=tk.LEFT, padx=1)
+make_info_mark(frame_conn, "模拟器开启GDB端口设置6543", padx=(2, 0))
+
 # 解密位：未解密显示按钮；解密后换成绿色文字（不可点）
 dec_slot = tk.Frame(frame_conn, bg=BG_WIN)
 dec_slot.pack(side=tk.LEFT, padx=1)
@@ -16222,7 +16857,7 @@ _b_title = ttk.Button(frame_conn, text="跳过标题", width=7, state="disabled"
 _b_title.pack(side=tk.LEFT, padx=(4, 0))
 
 # 禁用 R 键帮助：接在「跳过标题」后面
-_b_rhelp = ttk.Button(frame_conn, text="删除帮助", width=7, state="disabled",
+_b_rhelp = ttk.Button(frame_conn, text="移除帮助", width=7, state="disabled",
                       style="Compact.TButton", command=lambda: on_r_help())
 _b_rhelp.pack(side=tk.LEFT, padx=(4, 0))
 
@@ -16477,15 +17112,34 @@ frame_enc = make_group(page_enc, "遭遇定制")
 frame_enc.pack(fill="x", padx=PAD_X, pady=(4, 4))
 # 捕获/钓鱼 4 项：两列
 enc_place_grid(frame_enc.inner, ENCOUNTER_FEATURES, 2)
-# 全局遭遇 5 项：三列
-# 需求：LV 和「遭遇种族」同一行（中列下面一格）；性格/性别在右列，性别在上、性格在下
+# 全局遭遇：闪光独占一行；下面两列「遭遇种族 | 性别」「LV | 性格」
 _gen = ENCOUNTER_TABS[0]["items"]
 _by_name = {it["name"]: it for it in _gen}
-_order = ["闪光", "遭遇种族", None, "LV", "性别", "性格"]
-_cells = [_by_name[_n] if _n else None for _n in _order if (_n is None or _n in _by_name)]
-# 以后新加的条目接在后面，不会因为没写进 _order 而丢失
-_cells += [it for it in _gen if it["name"] not in _order]
-enc_place_grid(frame_enc.inner, _cells, 2)
+
+_enc_box = tk.Frame(frame_enc.inner, bg=BG_WIN)
+_enc_box.pack(fill="x", padx=8, pady=(2, 4))
+for _c in range(2):
+    _enc_box.columnconfigure(_c, weight=1, uniform="encg2")
+
+_enc_slots = [("闪光", 0, 0), ("遭遇种族", 1, 0), ("性别", 1, 1),
+              ("LV", 2, 0), ("性格", 2, 1)]
+_used = set()
+for _nm, _r, _c in _enc_slots:
+    _it = _by_name.get(_nm)
+    if _it is None:
+        continue
+    _used.add(_nm)
+    _cell = tk.Frame(_enc_box, bg=BG_WIN)
+    _cell.grid(row=_r, column=_c, sticky="ew", pady=1,
+               padx=(0, 10) if _c == 0 else (10, 0))
+    enc_make_row(_cell, _it)
+
+# 以后新加的条目接在后面，不会丢
+for _i, _it in enumerate(it for it in _gen if it["name"] not in _used):
+    _cell = tk.Frame(_enc_box, bg=BG_WIN)
+    _cell.grid(row=3 + _i // 2, column=_i % 2, sticky="ew", pady=1,
+               padx=(0, 10) if _i % 2 == 0 else (10, 0))
+    enc_make_row(_cell, _it)
 
 frame_cave = make_group(page_enc, "洞窟遭遇")
 frame_cave.pack(fill="x", padx=PAD_X, pady=(0, 4))
@@ -16564,10 +17218,8 @@ p_caught.grid(row=1, column=2, sticky="w", padx=(30, 0), pady=3)
 tk.Label(p_caught, text="精灵捕获总数", bg=BG_WIN, fg=FG_DIM,
          font=FONT_UI).pack(side=tk.LEFT)
 make_info_mark(p_caught,
-               "名人堂后捕获数不足 60 可修改这里\n"
-               "然后和大木博士对话获得正式的全国图鉴\n"
-               "历代的全国图鉴金手指指向的是这个地址\n"
-               "用法就是要通关后对话获得全国图鉴",
+               "名人堂后捕获数不足 60 可在这里修改\n"
+               "以便获得正式全国图鉴Flag",
                padx=(4, 6))
 
 caught_entry = ttk.Entry(p_caught, width=11, justify="center", state="disabled",
@@ -16691,7 +17343,7 @@ def other_cell(label_text):
     return cell, lbl, ctrl
 
 def build_value_row(f):
-    cell, lbl, ctrl = other_cell(f["label"])
+    _, lbl, ctrl = other_cell(f["label"])
 
     # 硬限制：不能超过该字段的上限（金钱 999999 / 代币 9999）
     maxv = f.get("max", 999999)
@@ -16711,7 +17363,7 @@ def build_value_row(f):
     VALUE_WIDGETS[f["key"]] = {"entry": entry, "read": br, "write": bw}
 
 def build_lock_row(lf):
-    cell, lbl, ctrl = other_cell(lf["name"])
+    _, lbl, ctrl = other_cell(lf["name"])
     btn = ttk.Button(ctrl, text="开启", width=BTN_W, state="disabled", style="Compact.TButton")
     btn.pack(side=tk.LEFT)
 
@@ -16722,7 +17374,7 @@ def build_lock_row(lf):
 
 def build_block_row(idx):
     bf = BLOCK_FEATURES[idx]
-    cell, lbl, ctrl = other_cell(bf["label"])
+    _, lbl, ctrl = other_cell(bf["label"])
 
     bk = ttk.Button(ctrl, text="备份", width=BTN_W, state="disabled", style="Compact.TButton",
                     command=lambda: threading.Thread(target=block_export, args=(idx,), daemon=True).start())
@@ -17400,7 +18052,7 @@ def box_switch(i):
         cell["img"] = None
     BOX_UI["raw"].clear()
     box_log_write([("dim", f"已切换到箱子 {i + 1}，读取一只后显示检查结果")])
-    if switch_socket is not None:
+    if is_linked():
         threading.Thread(target=box_read, daemon=True).start()
     else:
         lbl_status.config(text=f"已切换到箱子 {i + 1}（连接后点「读取箱子」载入）",
@@ -18213,7 +18865,7 @@ def ecard_data(name):
 
 def ecard_apply_state():
     """写过一个模式后，其它三个灰掉，只剩「还原」可点"""
-    connected = switch_socket is not None
+    connected = is_linked()
     if not connected:
         ECARD_ACTIVE["name"] = None
     cur = ECARD_ACTIVE["name"]
@@ -18232,7 +18884,7 @@ def ecard_apply_state():
 
 def ecard_worker(name):
     """name=None 表示还原（整段填 FF）；只写不读"""
-    if switch_socket is None:
+    if not is_linked():
         lbl_status.config(text="请先连接 Switch", fg="red")
         return
 
@@ -18323,7 +18975,7 @@ def on_r_help():
 
 def r_help_worker():
     """开启 = 写 00000000（掉指令），关闭 = 写回原指令"""
-    if switch_socket is None:
+    if not is_linked():
         lbl_status.config(text="请先连接 Switch", fg="red")
         return
 
@@ -18365,7 +19017,7 @@ def on_title_skip():
 
 def title_skip_worker():
     """两处地址一起换（长度按字符串自己算：3 字节 / 4 字节）"""
-    if switch_socket is None:
+    if not is_linked():
         lbl_status.config(text="请先连接 Switch", fg="red")
         return
 
@@ -18506,6 +19158,11 @@ def on_close():
         try: switch_socket.close()
         except: pass
         switch_socket = None
+    if EMU.get("gdb") is not None:
+        try: EMU["gdb"].close()
+        except Exception: pass
+        EMU["gdb"] = None
+    EMU["on"] = False
     root.destroy()
 
 root.protocol("WM_DELETE_WINDOW", on_close)
