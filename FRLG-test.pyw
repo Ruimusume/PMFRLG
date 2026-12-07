@@ -9564,6 +9564,7 @@ _OPEN_TOPS = []
 _DEX_RETRANS = []      # 图鉴编辑器的重译回调（切语言时刷新行文字）
 _ORIG_TITLES = {}
 _TITLE_SRC = ""
+_STATUS_SRC = {"text": None}      # 状态栏最后一次的中文原文（切语言时重译）
 _MSG_WRAPPED = False
 _LANG_MENU = ("简体中文", "日本語", "English")   # 语言按钮固定原文，不翻译
 _HOOK_ORIG = None
@@ -9853,6 +9854,29 @@ def tr(s):
     return res
 
 
+def tr_status(s):
+    """状态栏专用翻译：模板照常翻，占位符里的中文数据也一起翻
+
+    例：「全国图鉴 已开启（3 处，0.8ms）」→ 日文模板 + 「全国図鑑」，
+    这样切语言后整条消息不会夹着中文。
+    """
+    if LANG == "zh" or not isinstance(s, str) or not s:
+        return s
+    hit = _lang_lookup(s)
+    if hit:
+        return hit
+    for rx, tgt in _LANG_TEMPLATES:
+        m = rx.match(s)
+        if not m:
+            continue
+        out = tgt
+        for g in m.groups():
+            gg = tr(g) if (g and _CJK.search(g)) else g
+            out = re.sub(r"\{[^}]*\}", lambda _m, gg=gg: gg, out, count=1)
+        return out
+    return tr_dynamic(s)
+
+
 def build_lang_templates():
     """把带 {xxx} 的句子编成正则，运行时消息才能按模板翻译"""
     if LANG == "zh":
@@ -10028,7 +10052,8 @@ def _wrap_messages():
 
         def _status_cfg(**kw):
             if "text" in kw:
-                kw["text"] = tr_dynamic(kw["text"])
+                _STATUS_SRC["text"] = kw["text"]      # 记下中文原文
+                kw["text"] = tr_status(kw["text"])
             return orig(**kw)
 
         lbl_status.config = _status_cfg
@@ -10318,6 +10343,12 @@ def switch_language_live(code):
 
     try:
         apply_window_title()
+    except Exception:
+        pass
+
+    try:
+        if _STATUS_SRC["text"]:          # 状态栏内容也跟着换语言
+            lbl_status.config(text=_STATUS_SRC["text"])
     except Exception:
         pass
 
@@ -11473,12 +11504,9 @@ def is_leafgreen():
 
 
 def version_label():
-    name = {"jp_fr": "日版火红", "jp_lg": "日版叶绿",
+    """返回中文名；显示时由 tr_status / tr 统一翻译（状态栏要能跟着切语言）"""
+    return {"jp_fr": "日版火红", "jp_lg": "日版叶绿",
             "us_fr": "美版火红", "us_lg": "美版叶绿"}.get(game_version(), "未知版本")
-    try:
-        return tr(name)
-    except Exception:
-        return name
 
 def clear_game_info():
     INFO_VALUES.clear()
@@ -11874,8 +11902,8 @@ def on_teleport_select(event=None):
     value = teleport_value()
     if value is None:
         return
-    shown = teleport_name() if LANG == "zh" else tr(teleport_name())
-    lbl_status.config(text=tr_dynamic(f"已选择 {shown}（{value}）"), fg=FG_DIM)
+    # 名字保持中文，交给状态栏统一翻译（这样切语言时整条能重译）
+    lbl_status.config(text=f"已选择 {teleport_name()}（{value}）", fg=FG_DIM)
     # 正在锁定中的话，换成新地点立即生效（不用再点一次启用）
     if teleport_job.get("event") is not None:
         threading.Thread(target=teleport_enable, daemon=True).start()
@@ -16342,7 +16370,7 @@ def _connect_body(ip):
     connecting["on"] = False
     lbl_status.config(
         text=f"已连接【{version_label()}】（{connect_ms:.0f}ms，往返 {rtt_ms:.1f}ms，"
-             f"指针命令 {tr('开') if pointer_ok else tr('关')}）", fg="green")
+             f"指针命令 {'开' if pointer_ok else '关'}）", fg="green")
 
 def _after_connect_ok():
     """连上之后的公共收尾：清功能状态、开按钮、读初始数据（Switch / 模拟器共用）"""
