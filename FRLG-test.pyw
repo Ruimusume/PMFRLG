@@ -2,7 +2,6 @@ import socket
 import re
 import sys
 import struct
-import hashlib
 import webbrowser
 from tkinter import filedialog
 import time
@@ -184,7 +183,8 @@ FEATURES = [
 ]
 
 # ---------- 传送门 ----------
-TELEPORT_EXPR = "[[main+041F8688]+49A0]+31CEC"   # 当前所在地图
+TELEPORT_EXPR = "[[main+041F8688]+49A0]+31CEC"       # 传送门写入地址（锁定目标）
+TELEPORT_CUR_EXPR = "[[main+041F8688]+49A0]+3F318"   # 当前地区（只读显示；美版见 US_PTR）
 TELEPORT_SIZE = 2                                 # 2 字节
 
 # 列表里的数值怎么理解：
@@ -338,7 +338,7 @@ TELEPORT_RAW = """
 0902	训练家之塔 8F
 0A02	训练家之塔 B1前台
 0B02	训练家之塔 电梯
-0C02	不归之穴
+0C02	不归之穴 1F
 0D02	不归之穴 盛明
 0E02	不归之穴
 0F02	不归之穴
@@ -446,6 +446,7 @@ TELEPORT_RAW = """
 3B03	绿之步道
 3C03	水之步道
 3D03	遗迹山谷
+3E03	训练家之塔 外
 3F03	溪谷入口
 4003	七宝溪谷
 4103	阿斯卡纳遗迹
@@ -9514,6 +9515,47 @@ BG_BAR_HOVER = "#e5f3fb"
 FG_BAR_HOVER = "#000000"
 
 # ---------- 配置文件读写 ----------
+
+def _sha1_hex(data):
+    """纯 Python SHA1（小写十六进制）。
+
+    备份/图鉴存档只做完整性校验，用自带的实现可以不带 OpenSSL
+    （libcrypto-3.dll ≈ 5.7MB），打包体积小一截。
+    """
+    if isinstance(data, str):
+        data = data.encode("utf-8")
+    h0, h1, h2, h3, h4 = 0x67452301, 0xEFCDAB89, 0x98BADCFE, 0x10325476, 0xC3D2E1F0
+    ml = len(data) * 8
+    data = data + b"\x80" + b"\x00" * ((56 - (len(data) + 1) % 64) % 64) + ml.to_bytes(8, "big")
+    for off in range(0, len(data), 64):
+        w = [int.from_bytes(data[off + i:off + i + 4], "big") for i in range(0, 64, 4)]
+        for i in range(16, 80):
+            x = w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16]
+            w.append(((x << 1) | (x >> 31)) & 0xFFFFFFFF)
+        a, b, c, d, e = h0, h1, h2, h3, h4
+        for i in range(80):
+            if i < 20:
+                f = (b & c) | ((~b) & d)
+                k = 0x5A827999
+            elif i < 40:
+                f = b ^ c ^ d
+                k = 0x6ED9EBA1
+            elif i < 60:
+                f = (b & c) | (b & d) | (c & d)
+                k = 0x8F1BBCDC
+            else:
+                f = b ^ c ^ d
+                k = 0xCA62C1D6
+            tmp = ((((a << 5) | (a >> 27)) & 0xFFFFFFFF) + f + e + k + w[i]) & 0xFFFFFFFF
+            e, d, c, b, a = d, c, ((b << 30) | (b >> 2)) & 0xFFFFFFFF, a, tmp
+        h0 = (h0 + a) & 0xFFFFFFFF
+        h1 = (h1 + b) & 0xFFFFFFFF
+        h2 = (h2 + c) & 0xFFFFFFFF
+        h3 = (h3 + d) & 0xFFFFFFFF
+        h4 = (h4 + e) & 0xFFFFFFFF
+    return "%08x%08x%08x%08x%08x" % (h0, h1, h2, h3, h4)
+
+
 def load_config():
     if os.path.exists(CONFIG_FILE):
         try:
@@ -11023,6 +11065,7 @@ US_PTR = {
         '[[main+041F8688]+49A0]+28ED4': '[[main+041F8688]+49A0]+28F74',
         '[[main+041F8688]+49A0]+2924C': '[[main+041F8688]+49A0]+29314',
         '[[main+041F8688]+49A0]+31CEC': '[[main+041F8688]+49A0]+31DB8',
+        '[[main+041F8688]+49A0]+3F318': '[[main+041F8688]+49A0]+3F3A4',
         '[[main+041F8688]+49A0]+36D9C': '[[main+041F8688]+49A0]+36E68',
         '[[main+041F8688]+49A0]+36DA0': '[[main+041F8688]+49A0]+36E6C',
         '[[main+041F8688]+49A0]+36FF2': '[[main+041F8688]+49A0]+370CC',
@@ -11202,6 +11245,7 @@ US_PTR = {
         '[[main+041F8688]+49A0]+28ED4': '[[main+041F8688]+49A0]+28F74',
         '[[main+041F8688]+49A0]+2924C': '[[main+041F8688]+49A0]+29314',
         '[[main+041F8688]+49A0]+31CEC': '[[main+041F8688]+49A0]+31DB8',
+        '[[main+041F8688]+49A0]+3F318': '[[main+041F8688]+49A0]+3F3A4',
         '[[main+041F8688]+49A0]+36D9C': '[[main+041F8688]+49A0]+36E68',
         '[[main+041F8688]+49A0]+36DA0': '[[main+041F8688]+49A0]+36E6C',
         '[[main+041F8688]+49A0]+37000': '[[main+041F8688]+49A0]+370BE',
@@ -11722,8 +11766,8 @@ def teleport_name():
     return TELEPORT_LIST[idx][0] if idx >= 0 else ""
 
 def teleport_read():
-    """读一下当前所在地图的值，保护下未连接/寻址失败的情况"""
-    addr = get_final_address(TELEPORT_EXPR)
+    """读「当前地区」的精确值（和传送门写入地址分开）"""
+    addr = get_final_address(TELEPORT_CUR_EXPR)
     return read_raw(addr, TELEPORT_SIZE) if addr is not None else None
 
 def teleport_cur_str(data):
@@ -12873,7 +12917,7 @@ def block_export(idx):
 
     manifest = {"app": APP_NAME, "key": b["key"], "label": b["label"],
                 "len": b["len"], "saved_at": time.strftime("%Y-%m-%d %H:%M:%S"),
-                "sha1": hashlib.sha1(data).hexdigest()}
+                "sha1": _sha1_hex(data)}
     mjson = json.dumps(manifest, ensure_ascii=False).encode("utf-8")
     name = f"{b['key']}_" + time.strftime("%Y%m%d_%H%M%S") + ".bin"
 
@@ -12926,7 +12970,7 @@ def block_import(idx):
     if len(data) != b["len"]:
         lbl_status.config(text=f"恢复失败：长度不符（{len(data)}）", fg="red")
         return
-    if hashlib.sha1(data).hexdigest() != man.get("sha1"):
+    if _sha1_hex(data) != man.get("sha1"):
         lbl_status.config(text="恢复失败：SHA1 校验不通过", fg="red")
         return
 
@@ -16072,7 +16116,7 @@ def open_dex_editor():
                     "build_id": lbl_bid.cget("text"),
                     "seen": dex_count(s), "caught": dex_count(c),
                     "size": len(payload),
-                    "sha1": hashlib.sha1(payload).hexdigest()}
+                    "sha1": _sha1_hex(payload)}
         mjson = json.dumps(manifest, ensure_ascii=False).encode("utf-8")
         name = "dex_" + time.strftime("%Y%m%d_%H%M%S") + ".bin"
         try:
@@ -16115,7 +16159,7 @@ def open_dex_editor():
         if len(payload) != DEX_BYTES * 2:
             update_info(f"导入失败：数据长度不符（{len(payload)}）", fg="red")
             return
-        if hashlib.sha1(payload).hexdigest() != man.get("sha1"):
+        if _sha1_hex(payload) != man.get("sha1"):
             update_info("导入失败：SHA1 校验不通过", fg="red")
             return
 
