@@ -15931,6 +15931,73 @@ def slot_payout_send(row):
     cost = (time.perf_counter() - t0) * 1000
     lbl_status.config(text=f"赔付 已发送 {val}（{cost:.1f}ms）", fg=DECRYPT_GREEN)
 
+class CheckBox(tk.Frame):
+    """自绘勾选框：白底方框 + ✓ + 文字（比 tk.Checkbutton 的小方框清楚）
+
+    用法和 Checkbutton 基本一致：
+        CheckBox(parent, text="见", variable=some_bool_var, command=fn)
+    """
+
+    BOX = 15
+
+    def __init__(self, parent, text="", variable=None, command=None,
+                 bg=None, fg=None, font=None):
+        bg = bg if bg is not None else BG_WIN
+        fg = fg if fg is not None else FG_TEXT
+        font = font if font is not None else FONT_UI
+        tk.Frame.__init__(self, parent, bg=bg, bd=0, highlightthickness=0)
+        self.var = variable if variable is not None else tk.BooleanVar(value=False)
+        self.command = command
+
+        self.cv = tk.Canvas(self, width=self.BOX, height=self.BOX, bg=bg,
+                            highlightthickness=0, bd=0, cursor="hand2")
+        self.cv.pack(side=tk.LEFT, pady=1)
+        self._rect = self.cv.create_rectangle(
+            1, 1, self.BOX - 1, self.BOX - 1,
+            outline="#6b6b6b", fill="#ffffff", width=1)
+        self._tick = self.cv.create_text(
+            self.BOX / 2, self.BOX / 2 + 0.5, text="\u2713", fill=fg,
+            font=(font.actual("family"), 8, "bold"), state="hidden")
+
+        self.lbl = tk.Label(self, text=text, bg=bg, fg=fg, font=font,
+                            bd=0, padx=0, pady=0, cursor="hand2", anchor="w")
+        self.lbl.pack(side=tk.LEFT, padx=(5, 0))
+
+        for w in (self.cv, self.lbl):
+            w.bind("<Button-1>", self._toggle)
+        self.var.trace_add("write", lambda *a: self._paint())
+        self._paint()
+
+    def _paint(self):
+        try:
+            self.cv.itemconfigure(self._tick,
+                                  state=("normal" if self.var.get() else "hidden"))
+        except Exception:
+            pass
+
+    def _toggle(self, event=None):
+        self.var.set(not bool(self.var.get()))
+        if self.command:
+            try:
+                self.command()
+            except Exception:
+                pass
+
+    # 兼容个别地方可能调 config(state=...)：整体变色表示禁用
+    def config(self, **kw):
+        st = kw.get("state")
+        if st is not None:
+            on = (st != "disabled")
+            col = FG_TEXT if on else "#b9b9b9"
+            try:
+                self.lbl.config(fg=col)
+            except Exception:
+                pass
+        return tk.Frame.config(self, **{k: v for k, v in kw.items() if k != "state"})
+
+    configure = config
+
+
 # ---------- 图鉴编辑弹窗 ----------
 _DEX_ICONS = {}
 
@@ -16059,6 +16126,7 @@ def open_dex_editor():
     # 分批渲染：窗口先出来，行内容每次 60 行补上
     build_state = {"next": 1}
     _dex_rows = {}
+    _dex_checks = []      # [(CheckBox, 中文原文)]
 
     def _dex_text(sp):
         return f"{sp:03d} {tr_dynamic(species_name(sp))}"
@@ -16070,6 +16138,11 @@ def open_dex_editor():
         for sp, lbl in list(_dex_rows.items()):
             try:
                 lbl.config(text=_dex_text(sp), anchor=anchor)
+            except Exception:
+                pass
+        for cb, zh in list(_dex_checks):
+            try:
+                cb.lbl.config(text=(zh if LANG == "zh" else tr(zh)))
             except Exception:
                 pass
         try:
@@ -16090,14 +16163,16 @@ def open_dex_editor():
                            font=FONT_UI, anchor=("w" if LANG == "zh" else "center"))
             _nm.grid(row=i, column=1, sticky="ew", padx=(2, 4))
             _dex_rows[sp] = _nm
-            tk.Checkbutton(inner, text="见", variable=seen_vars[i], bg=BG_WIN,
-                           font=FONT_UI, activebackground=BG_WIN, bd=0,
-                           command=make_toggle("seen", seen_vars[i])
-                           ).grid(row=i, column=2, padx=(0, 2))
-            tk.Checkbutton(inner, text="捕", variable=caught_vars[i], bg=BG_WIN,
-                           font=FONT_UI, activebackground=BG_WIN, bd=0,
-                           command=make_toggle("caught", caught_vars[i])
-                           ).grid(row=i, column=3, padx=(0, 6))
+            _cb = CheckBox(inner, text=("见" if LANG == "zh" else tr("见")),
+                           variable=seen_vars[i],
+                           command=make_toggle("seen", seen_vars[i]))
+            _cb.grid(row=i, column=2, padx=(0, 2), pady=1)
+            _dex_checks.append((_cb, "见"))
+            _cb = CheckBox(inner, text=("捕" if LANG == "zh" else tr("捕")),
+                           variable=caught_vars[i],
+                           command=make_toggle("caught", caught_vars[i]))
+            _cb.grid(row=i, column=3, padx=(0, 6), pady=1)
+            _dex_checks.append((_cb, "捕"))
 
         build_state["next"] = end_sp + 1
         inner.update_idletasks()
@@ -17981,9 +18056,7 @@ _metloc.grid(row=12, column=3, sticky="w", pady=3)
 
 # 第 13 行：命中注定
 _fateful = tk.BooleanVar(value=False)
-_cb_fateful = tk.Checkbutton(_ed, text="命中注定相遇", variable=_fateful,
-                             bg=BG_WIN, font=FONT_UI, anchor="w",
-                             activebackground=BG_WIN)
+_cb_fateful = CheckBox(_ed, text="命中注定相遇", variable=_fateful)
 _cb_fateful.grid(row=13, column=0, columnspan=4, sticky="w", pady=(7, 0))
 
 # 第 14 行：训练家名 / 性别（与上面字段同一组列，左对齐）
