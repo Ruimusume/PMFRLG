@@ -7115,6 +7115,11 @@
 "en": "Ruin Valley",
 "src": "table"
 },
+"训练家之塔 外": {
+"ja": "トレーナータワー　外",
+"en": "TRAINER TOWER OUTSIDE",
+"src": "table"
+},
 "溪谷入口": {
 "ja": "けいこくいりぐち",
 "en": "Canyon Entrance",
@@ -9922,7 +9927,7 @@
 "en": "Ally Pokémon",
 "src": "user"
 },
-"抓训练家宝可梦": {
+"捕获训练家精灵": {
 "ja": "トレのポケモンを捕獲",
 "en": "Catch Trainer's Pokémon",
 "src": "user"
