@@ -247,177 +247,178 @@ No.	Area_id	分列1	分列2	hex	JP_name	EN_name	CN_name
 246	3-59	3	59	3B03	みどりのさんぽみち	GREEN PATH	绿之步道
 247	3-60	3	60	3C03	みずのさんぽみち	WATER PATH	水之步道
 248	3-61	3	61	3D03	いせきのたに	RUIN VALLEY	遗迹山谷
-249	3-63	3	63	3F03	けいこくいりぐち	CANYON ENTRANCE	溪谷入口
-250	3-64	3	64	4003	しっぽうけいこく	SEVAULT CANYON	七宝溪谷
-251	3-65	3	65	4103	アスカナいせき	TANOBY RUINS	阿斯卡纳遗迹
-252	4-0	4	0	0004	自分の家	OWN HOME	主角家
-253	4-1	4	1	0104	自分の部屋	OWN ROOM	主角房间
-254	4-2	4	2	0204	相手の家	RIVALS HOUSE	对手家
-255	4-3	4	3	0304	オーキド研究所	PROFESSOR OAK'S LABORATORY	大木研究所
-256	5-0	5	0	0005	トキワシティ　住民の家	VIRIDIAN HOUSE	常青市房子
-257	5-1	5	1	0105	トキワジム	VIRIDIAN GYM	常青道馆
-258	5-2	5	2	0205	トキワシティ学校	VIRIDIAN SCHOOL	常青市学校
-259	5-3	5	3	0305	トキワシティ　フレンドリィショップ	VIRIDIAN POKé MART	常青市友好商店
-260	5-4	5	4	0405	トキワシティ　ポケモンセンター	VIRIDIAN POKéCENTER	常青市精灵中心
-261	5-5	5	5	0505	トキワシティ　ポケモンセンター 2F	VIRIDIAN POKéCENTER 2F	常青市精灵中心 2F
-262	6-0	6	0	0006	ニビ　かがく　はくぶつかん 1F	PEWTER MUSEUM 1F	深灰科学博物馆 1F
-263	6-1	6	1	0106	ニビ　かがく　はくぶつかん 2F	PEWTER MUSEUM 2F	深灰科学博物馆 2F
-264	6-2	6	2	0206	ニビジム	PEWTER GYM	深灰道馆
-265	6-3	6	3	0306	トキワシティ　フレンドリィショップ	PEWTER POKé MART	深灰市友好商店
-266	6-4	6	4	0406	ニビシティ　住民の家 1	PEWTER HOUSE  1	深灰市房子 1
-267	6-5	6	5	0506	ニビシティ　ポケモンセンター	PEWTER POKéCENTER	深灰市精灵中心
-268	6-6	6	6	0606	ニビシティ　ポケモンセンター 2F	PEWTER POKéCENTER 2F	深灰市精灵中心 2F
-269	6-7	6	7	0706	ニビシティ　住民の家 2	PEWTER HOUSE  2	深灰市房子 2
-270	7-0	7	0	0007	ハナダシティ　住民の家 1	CERULEAN HOUSE 1	华蓝市房子 1
-271	7-1	7	1	0107	ハナダシティ　侵入された家	THE INVADED HOUSE	华蓝市入侵的房子
-272	7-2	7	2	0207	ハナダシティ　住民の家（ルージュラ）	CERULEAN HOUSE (Jynx)	华蓝市房子（迷唇姐）
-273	7-3	7	3	0307	ハナダシティ　ポケモンセンター	CERULEAN POKéCENTER	华蓝市精灵中心
-274	7-4	7	4	0407	ハナダシティ　ポケモンセンター 2F	CERULEAN POKéCENTER 2F	华蓝市精灵中心 2F
-275	7-5	7	5	0507	ハナダジム	CERULEAN GYM	华蓝道馆
-276	7-6	7	6	0607	ミラクル・サイクル	MIRACLE CYCLE	奇迹自行车店
-277	7-7	7	7	0707	ハナダシティ　フレンドリィショップ	CERULEAN POKé MART	华蓝市友好商店
-278	7-8	7	8	0807	ハナダシティ　住民の家 2	CERULEAN HOUSE 2	华蓝市房子 2
-279	7-9	7	9	0907	ハナダシティ　住民の家 3	CERULEAN HOUSE 3	华蓝市房子 3
-280	8-0	8	0	0008	シオンタウン　ポケモンセンター	LAVENDER POKéCENTER	紫苑镇精灵中心
-281	8-1	8	1	0108	シオンタウン　ポケモンセンター 2F	LAVENDER POKéCENTER 2F	紫苑镇精灵中心 2F
-282	8-2	8	2	0208	あいのボランティア　ポケモンハウス	Lavender Volunteer Pokémon House	爱的义工 精灵之家
-283	8-3	8	3	0308	シオンタウン　住民の家 2	LAVENDER HOUSE 2	紫苑镇房子 2
-284	8-4	8	4	0408	シオンタウン　ニックネーム変えた家	POKéMON RENICKNAME HOUSE	紫苑镇精灵改名房子
-285	8-5	8	5	0508	シオンタウン　フレンドリィショップ	LAVENDER POKé MART	紫苑镇友好商店
-286	9-0	9	0	0009	クチバシティ　住民の家（ボロのつりざお）	VERMILION HOUSE (Old Rod)	枯叶市房子（破旧钓竿）
-287	9-1	9	1	0109	クチバシティ　ポケモンセンター	VERMILION POKéCENTER	枯叶市精灵中心
-288	9-2	9	2	0209	クチバシティ　ポケモンセンター 2F	VERMILION POKéCENTER 2F	枯叶市精灵中心 2F
-289	9-3	9	3	0309	ポケモン　だいすき　クラブ	POKéMON LOVER'S CLUB	精灵爱好者俱乐部
-290	9-4	9	4	0409	クチバシティ　住民の家（カモネギ）	VERMILION HOUSE (Farfetch'd)	枯叶市房子（大葱鸭）
-291	9-5	9	5	0509	クチバシティ　フレンドリィショップ	VERMILION POKé MART	枯叶市友好商店
-292	9-6	9	6	0609	クチバジム	VERMILION GYM	枯叶道馆
-293	9-7	9	7	0709	クチバシティ　住民の家 3	VERMILION HOUSE 3	枯叶市房子 3
-294	10-0	10	0	000A	タマムシデパート 1F	CELADON DEPARTMENT STORE 1F	玉虹百货公司 1F
-295	10-1	10	1	010A	タマムシデパート 2F	CELADON DEPARTMENT STORE 2F	玉虹百货公司 2F
-296	10-2	10	2	020A	タマムシデパート 3F	CELADON DEPARTMENT STORE 3F	玉虹百货公司 3F
-297	10-3	10	3	030A	タマムシデパート 4F	CELADON DEPARTMENT STORE 4F	玉虹百货公司 4F
-298	10-4	10	4	040A	タマムシデパート 5F	CELADON DEPARTMENT STORE 5F	玉虹百货公司 5F
-299	10-5	10	5	050A	タマムシデパート 6F	CELADON DEPARTMENT STORE 6F	玉虹百货公司 6F
-300	10-6	10	6	060A	タマムシデパート　エレベーター	CELADON DEPARTMENT STORE ELEVATOR	玉虹百货公司 电梯
-301	10-7	10	7	070A	タマムシ　マンション 1F	CELADON CONDOMINIUMS 1F	玉虹大厦 1F
-302	10-8	10	8	080A	タマムシ　マンション 2F	CELADON CONDOMINIUMS 2F	玉虹大厦 2F
-303	10-9	10	9	090A	タマムシ　マンション 3F	CELADON CONDOMINIUMS 3F	玉虹大厦 3F
-304	10-10	10	10	0A0A	タマムシ　マンション 4F	CELADON CONDOMINIUMS 4F	玉虹大厦 4F
-305	10-11	10	11	0B0A	タマムシ　マンション 5F	CELADON CONDOMINIUMS 5F	玉虹大厦 5F
-306	10-12	10	12	0C0A	タマムシシティ　ポケモンセンター	CELEDON POKéCENTER	玉虹市精灵中心
-307	10-13	10	13	0D0A	タマムシシティ　ポケモンセンター 2F	CELEDON POKéCENTER 2F	玉虹市精灵中心 2F
-308	10-14	10	14	0E0A	ロケット　ゲーム　コーナー	ROCKET GAME CORNER	火箭游戏城
-309	10-15	10	15	0F0A	ロケット　ゲーム　コーナー　こうかんしつ	ROCKET GAME CORNER REDEMPTION ROOM	火箭游戏城兑奖室
-310	10-16	10	16	100A	タマムシジム	CELADON GYM	玉虹道馆
-311	10-17	10	17	110A	タマムシシティ　レストラン	CELEDON DINER	玉虹市餐厅
-312	10-18	10	18	120A	タマムシシティ　住民の家 1	CELEDON HOUSE 1	玉虹市房子 1
-313	10-19	10	19	130A	タマムシシティ　りょかん	CELEDON HOTEL	玉虹市旅馆
-314	11-0	11	0	000B	サファリゾーン　ゲート	SAFARI ZONE GATE	狩猎地带入口处
-315	11-1	11	1	010B	セキチクシティ　フレンドリィショップ	FUCHSIA POKé MART	浅红市友好商店
-316	11-2	11	2	020B	セキチクシティ 部屋	FUCHSIA ROOM	浅红市房间
-317	11-3	11	3	030B	セキチクジム	FUCHSIA GYM	浅红道馆
-318	11-4	11	4	040B	セキチクシティ　住民の家 1	FUCHSIA HOUSE 1	浅红市房子 1
-319	11-5	11	5	050B	セキチクシティ　ポケモンセンター	FUCHSIA POKéCENTER	浅红市精灵中心
-320	11-6	11	6	060B	セキチクシティ　ポケモンセンター 2F	FUCHSIA POKéCENTER 2F	浅红市精灵中心 2F
-321	11-7	11	7	070B	セキチクシティ　えんちょうの　いえ	FUCHSIA WARDEN'S HOME	浅红市园长的家
-322	11-8	11	8	080B	セキチクシティ　住民の家 2	FUCHSIA HOUSE 2	浅红市房子 2
-323	11-9	11	9	090B	セキチクシティ　住民の家 3	FUCHSIA HOUSE 3	浅红市房子 3
-324	12-0	12	0	000C	グレンジム	CINNABAR GYM	红莲道馆
-325	12-1	12	1	010C	ポケモン　けんきゅうじょ	POKéMON LAB	精灵研究所
-326	12-2	12	2	020C	ポケモン　ラボ　おうせつしつ	POKéMON LAB Meeting Room	精灵研究所 接待室
-327	12-3	12	3	030C	ポケモン　ラボ　けんきゅうしつ	POKéMON LAB R & D Room	精灵研究所 研究室
-328	12-4	12	4	040C	ポケモン　ラボ　じっけんしつ	POKéMON LAB Testing Room	精灵研究所 实验室
-329	12-5	12	5	050C	グレンじま　ポケモンセンター	CINNABAR POKéCENTER	红莲岛精灵中心
-330	12-6	12	6	060C	グレンじま　ポケモンセンター 2F	CINNABAR POKéCENTER 2F	红莲岛精灵中心 2F
-331	12-7	12	7	070C	グレンじま　フレンドリィショップ	CINNABAR POKé MART	红莲岛友好商店
-332	13-0	13	0	000D	ポケモンリーグ	POKéMON LEAGUE	精灵联盟
-333	13-1	13	1	010D	ポケモンリーグ 2F	POKéMON LEAGUE 2F	精灵联盟 2F
-334	14-0	14	0	000E	ヤマブキシティ　住民の家 1	SAFFRON HOUSE 1	金黄市房子 1
-335	14-1	14	1	010E	ヤマブキシティ　住民の家 1 2F	SAFFRON HOUSE 1 2F	金黄市房子 1 2F
-336	14-2	14	2	020E	かくとう　どうじょう	FIGHTING DOJO	格斗道场
-337	14-3	14	3	030E	ヤマブキジム	SAFFRON GYM	金黄道馆
-338	14-4	14	4	040E	ヤマブキシティ　住民の家 2	SAFFRON HOUSE 2	金黄市房子 2
-339	14-5	14	5	050E	ヤマブキシティ　フレンドリィショップ	SAFFRON POKé MART	金黄市友好商店
-340	14-6	14	6	060E	ヤマブキシティ　ポケモンセンター	SAFFRON POKéCENTER	金黄市精灵中心
-341	14-7	14	7	070E	ヤマブキシティ　ポケモンセンター 2F	SAFFRON POKéCENTER 2F	金黄市精灵中心 2F
-342	14-8	14	8	080E	エスパー　おやじの　いえ	MR. PSYCHIC'S HOUSE	超能力大叔的家
-343	14-9	14	9	090E	ポケモン　トレーナー　ファンクラブ	POKéMON TRAINER FAN CLUB	精灵训练家粉丝俱乐部
-344	15-0	15	0	000F	2ばん　どうろ - トキワのもり　パス	ROUTE 2 - VIRIDIAN FOREST PATH	2号道路 - 常青森林 过道
-345	15-1	15	1	010F	2ばん　どうろ　住民の家（バリヤード）	ROUTE 2 HOUSE (Mr. Mime)	2号道路房子（魔墙人偶）
-346	15-2	15	2	020F	2ばん　どうろ　右側パス	ROUTE 2 RIGHT PATH	2号道路右侧过道
-347	15-3	15	3	030F	トキワのもり - ニビシティ　パス	VIRIDIAN FOREST - PEWTER CITY PATH	常青森林 - 深灰市 过道
-348	16-0	16	0	0010	4ばん　どうろ　ポケモンセンター	ROUTE 4 POKéCENTER	2号道路精灵中心
-349	16-1	16	1	0110	4ばん　どうろ　ポケモンセンター 2F	ROUTE 4 POKéCENTER 2F	2号道路精灵中心 2F
-350	17-0	17	0	0011	5ばん　どうろ　そだてや	ROUTE 5 POKéMON DAY CARE	5号道路 培育屋
-351	17-1	17	1	0111	5ばん　どうろ - ヤマブキシティ　パス	ROUTE 5 - SAFFRON CITY PATH	5号道路 - 金黄市 过道
-352	18-0	18	0	0012	6ばん　どうろ - ヤマブキシティ　パス	ROUTE 6 - SAFFRON CITY PATH	6号道路 - 金黄市 过道
-353	18-1	18	1	0112	6ばん　どうろ無人住宅	ROUTE 6 UNUSED HOUSE	6号道路无人房
-354	19-0	19	0	0013	7ばん　どうろ - ヤマブキシティ　パス	ROUTE 7 - SAFFRON CITY PATH	7号道路 - 金黄市 过道
-355	20-0	20	0	0014	8ばん　どうろ - ヤマブキシティ　パス	ROUTE 8 - SAFFRON CITY PATH	8号道路 - 金黄市 过道
-356	21-0	21	0	0015	10ばん　どうろ　ポケモンセンター	ROUTE 10 POKéCENTER	10号道路精灵中心
-357	21-1	21	1	0115	10ばん　どうろ　ポケモンセンター 2F	ROUTE 10 POKéCENTER 2F	10号道路精灵中心 2F
-358	22-0	22	0	0016	11ばん　どうろ　パス　	ROUTE 11 PATH	11号道路 过道
-359	22-1	22	1	0116	11ばん　どうろ　パス 2F（ニドリーノ/ニドリーナ）	ROUTE 11 PATH 2F (Nidorino/Nidorina)	11号道路 过道 2F（尼多力诺/尼多娜）
-360	23-0	23	0	0017	12ばん　どうろ　パス　	ROUTE 12 PATH	12号道路 过道
-361	23-1	23	1	0117	12ばん　どうろ　パス 2F	ROUTE 12 PATH 3F	12号道路 过道 2F
-362	23-2	23	2	0217	12ばん　どうろ　住民の家	ROUTE 12 HOUSE	12号道路房子
-363	24-0	24	0	0018	15ばん　どうろ　パス　	ROUTE 15 PATH	15号道路 过道
-364	24-1	24	1	0118	15ばん　どうろ　パス 2F	ROUTE 15 PATH 2F	15号道路 过道 2F
-365	25-0	25	0	0019	16ばん　どうろ　住民の家	ROUTE 16 HOUSE	16号道路房子
-366	25-1	25	1	0119	16ばん　どうろ　パス　	ROUTE 16 PATH	16号道路 过道
-367	25-2	25	2	0219	16ばん　どうろ　パス 2F	ROUTE 16 PATH 2F	16号道路 过道 2F
-368	26-0	26	0	001A	18ばん　どうろ　パス　	ROUTE 18 PATH	18号道路 过道
-369	26-1	26	1	011A	18ばん　どうろ　パス 2F（ベロリンガ）	ROUTE 18 PATH 2F (Lickitung)	18号道路 过道 2F（大舌头）
-370	27-0	27	0	001B	19ばん　どうろ無人住宅	ROUTE 19 UNUSED HOUSE	19号道路无人房
-371	28-0	28	0	001C	22 - 23ばん　どうろ　パス　	ROUTE 22 - 23 PATH	23-23号道路 过道
-372	29-0	29	0	001D	23ばん　どうろ無人住宅	ROUTE 23 UNUSED HOUSE	23号道路无人房
-373	30-0	30	0	001E	235ばん　どうろ　みさきのこや	ROUTE 25 SEA COTTAGE	25号道路 海角小屋
-374	31-0	31	0	001F	7のしま　住民の家	SEVEN ISLAND HOUSE	第7岛房子
-375	31-1	31	1	011F	7のしま（箱で塞がれた部屋）	SEVEN ISLAND (Box-blocked room)	第7岛（箱子挡住的房间）
-376	31-2	31	2	021F	7のしま　フレンドリィショップ	SEVEN ISLAND POKé MART	第7岛友好商店
-377	31-3	31	3	031F	7のしま　ポケモンセンター	SEVEN ISLAND POKéCENTER	第7岛精灵中心
-378	31-4	31	4	041F	7のしま　ポケモンセンター 2F	SEVEN ISLAND POKéCENTER 2F	第7岛精灵中心 2F
-379	31-5	31	5	051F	7のしま　どうろ無人住宅	SEVEN ISLAND UNUSED HOUSE	第7岛无人房
-380	31-6	31	6	061F	7のしま　せんこう	SEVEN ISLAND SHIP PORT	第7岛船港
-381	32-0	32	0	0020	ポケモンネットワークセンター	POKéCENTER NET CENTER	精灵网络中心
-382	32-1	32	1	0120	1のしま　ポケモンセンター 2F	POKéCENTER NET CENTER 2F	精灵网络中心 2F
-383	32-2	32	2	0220	1のしま　住民の家 1	ONE ISLAND HOUSE 1	第1岛房子 1
-384	32-3	32	3	0320	1のしま　住民の家 2	ONE ISLAND HOUSE 2	第1岛房子 2
-385	32-4	32	4	0420	1のしま　せんこう	ONE ISLAND SHIP PORT	第1岛船港
-386	33-0	33	0	0021	たのしい　ゲームコーナー	JOYFUL GAME CORNER	欢乐游戏城
-387	33-1	33	1	0121	2のしま　思い出し技　へや	TWO ISLAND Relearn Move ROOM	第2岛 回忆技能房子
-388	33-2	33	2	0221	2のしま　ポケモンセンター	TWO ISLAND POKéCENTER	第2岛精灵中心
-389	33-3	33	3	0321	2のしま　ポケモンセンター 2F	TWO ISLAND POKéCENTER 2F	第2岛精灵中心 2F
-390	33-4	33	4	0421	2のしま　せんこう	TWO ISLAND SHIP PORT	第2岛船港
-391	34-0	34	0	0022	3のしま　住民の家 1	THREE ISLAND HOUSE 1	第3岛房子 1
-392	34-1	34	1	0122	3のしま　ポケモンセンター	THREE ISLAND POKéCENTER	第3岛精灵中心
-393	34-2	34	2	0222	3のしま　ポケモンセンター 2F	THREE ISLAND POKéCENTER 2F	第3岛精灵中心 2F
-394	34-3	34	3	0322	3のしま　フレンドリィショップ	THREE ISLAND POKé MART	第3岛友好商店
-395	34-4	34	4	0422	3のしま　住民の家 2	THREE ISLAND HOUSE 2	第3岛房子 2
-396	34-5	34	5	0522	3のしま　住民の家 3	THREE ISLAND HOUSE 3	第3岛房子 3
-397	34-6	34	6	0622	3のしま　住民の家 4	THREE ISLAND HOUSE 4	第3岛房子 4
-398	34-7	34	7	0722	3のしま　住民の家 5	THREE ISLAND HOUSE 5	第3岛房子 5
-399	35-0	35	0	0023	4のしま　そだてや	FOUR ISLAND POKéMON DAY CARE	第4岛 培育屋
-400	35-1	35	1	0123	4のしま　ポケモンセンター	FOUR ISLAND POKéCENTER	第4岛精灵中心
-401	35-2	35	2	0223	4のしま　ポケモンセンター 2F	FOUR ISLAND POKéCENTER 2F	第4岛精灵中心 2F
-402	35-3	35	3	0323	4のしま　住民の家 1	FOUR ISLAND HOUSE 1	第4岛房子 1
-403	35-4	35	4	0423	4のしま　カンナの　いえ	FOUR ISLAND LORELEI'S HOME	第4岛科拿的家
-404	35-5	35	5	0523	4のしま　せんこう	FOUR ISLAND SHIP PORT	第4岛船港
-405	35-6	35	6	0623	4のしま　住民の家 2	FOUR ISLAND HOUSE 2	第4岛房子 2
-406	35-7	35	7	0723	4のしま　フレンドリィショップ	FOUR ISLAND POKé MART	第4岛友好商店
-407	36-0	36	0	0024	5のしま　ポケモンセンター	FIVE ISLAND POKéCENTER	第5岛精灵中心
-408	36-1	36	1	0124	5のしま　ポケモンセンター 2F	FIVE ISLAND POKéCENTER 2F	第5岛精灵中心 2F
-409	36-2	36	2	0224	5のしま　せんこう	FIVE ISLAND SHIP PORT	第5岛船港
-410	36-3	36	3	0324	5のしま　住民の家 1	FIVE ISLAND HOUSE 1	第5岛房子 1
-411	36-4	36	4	0424	5のしま　住民の家 2	FIVE ISLAND HOUSE 2	第5岛房子 2
-412	37-0	37	0	0025	6のしま　ポケモンセンター	SIX ISLAND POKéCENTER	第6岛精灵中心
-413	37-1	37	1	0125	6のしま　ポケモンセンター 2F	SIX ISLAND POKéCENTER 2F	第6岛精灵中心 2F
-414	37-2	37	2	0225	6のしま　せんこう	SIX ISLAND SHIP PORT	第6岛船港
-415	37-3	37	3	0325	6のしま　住民の家 1	SIX ISLAND HOUSE 1	第6岛房子 1
-416	37-4	37	4	0425	6のしま　フレンドリィショップ	SIX ISLAND POKé MART	第6岛友好商店
-417	38-0	38	0	0026	3のしま　せんこう	THREE ISLAND SHIP PORT	第3岛船港
-418	39-0	39	0	0027	アキホの　おうち	SELPHY HOME	秋穗的家
-419	40-0	40	0	0028	きわのみさき　きとうし	CAPE BRINK CHANNELER	祈祷师家
-420	41-0	41	0	0029	みずのさんぽみち（ヘラクロスの高さ）	WATER PATH (Heracross Height)	水之步道（赫拉克罗斯长度）
-421	41-1	41	1	0129	みずのさんぽみち　住民の家	WATER PATH HOUSE	水之步道房子
-422	42-0	42	0	002A	しっぽうけいこく　住民の家	SEVAULT CANYON HOUSE	七宝溪谷房子
+249	3-62	3	62	3E03	トレーナータワー　外	TRAINER TOWER OUTSIDE	训练家之塔 外
+250	3-63	3	63	3F03	けいこくいりぐち	CANYON ENTRANCE	溪谷入口
+251	3-64	3	64	4003	しっぽうけいこく	SEVAULT CANYON	七宝溪谷
+252	3-65	3	65	4103	アスカナいせき	TANOBY RUINS	阿斯卡纳遗迹
+253	4-0	4	0	0004	自分の家	OWN HOME	主角家
+254	4-1	4	1	0104	自分の部屋	OWN ROOM	主角房间
+255	4-2	4	2	0204	相手の家	RIVALS HOUSE	对手家
+256	4-3	4	3	0304	オーキド研究所	PROFESSOR OAK'S LABORATORY	大木研究所
+257	5-0	5	0	0005	トキワシティ　住民の家	VIRIDIAN HOUSE	常青市房子
+258	5-1	5	1	0105	トキワジム	VIRIDIAN GYM	常青道馆
+259	5-2	5	2	0205	トキワシティ学校	VIRIDIAN SCHOOL	常青市学校
+260	5-3	5	3	0305	トキワシティ　フレンドリィショップ	VIRIDIAN POKé MART	常青市友好商店
+261	5-4	5	4	0405	トキワシティ　ポケモンセンター	VIRIDIAN POKéCENTER	常青市精灵中心
+262	5-5	5	5	0505	トキワシティ　ポケモンセンター 2F	VIRIDIAN POKéCENTER 2F	常青市精灵中心 2F
+263	6-0	6	0	0006	ニビ　かがく　はくぶつかん 1F	PEWTER MUSEUM 1F	深灰科学博物馆 1F
+264	6-1	6	1	0106	ニビ　かがく　はくぶつかん 2F	PEWTER MUSEUM 2F	深灰科学博物馆 2F
+265	6-2	6	2	0206	ニビジム	PEWTER GYM	深灰道馆
+266	6-3	6	3	0306	トキワシティ　フレンドリィショップ	PEWTER POKé MART	深灰市友好商店
+267	6-4	6	4	0406	ニビシティ　住民の家 1	PEWTER HOUSE  1	深灰市房子 1
+268	6-5	6	5	0506	ニビシティ　ポケモンセンター	PEWTER POKéCENTER	深灰市精灵中心
+269	6-6	6	6	0606	ニビシティ　ポケモンセンター 2F	PEWTER POKéCENTER 2F	深灰市精灵中心 2F
+270	6-7	6	7	0706	ニビシティ　住民の家 2	PEWTER HOUSE  2	深灰市房子 2
+271	7-0	7	0	0007	ハナダシティ　住民の家 1	CERULEAN HOUSE 1	华蓝市房子 1
+272	7-1	7	1	0107	ハナダシティ　侵入された家	THE INVADED HOUSE	华蓝市入侵的房子
+273	7-2	7	2	0207	ハナダシティ　住民の家（ルージュラ）	CERULEAN HOUSE (Jynx)	华蓝市房子（迷唇姐）
+274	7-3	7	3	0307	ハナダシティ　ポケモンセンター	CERULEAN POKéCENTER	华蓝市精灵中心
+275	7-4	7	4	0407	ハナダシティ　ポケモンセンター 2F	CERULEAN POKéCENTER 2F	华蓝市精灵中心 2F
+276	7-5	7	5	0507	ハナダジム	CERULEAN GYM	华蓝道馆
+277	7-6	7	6	0607	ミラクル・サイクル	MIRACLE CYCLE	奇迹自行车店
+278	7-7	7	7	0707	ハナダシティ　フレンドリィショップ	CERULEAN POKé MART	华蓝市友好商店
+279	7-8	7	8	0807	ハナダシティ　住民の家 2	CERULEAN HOUSE 2	华蓝市房子 2
+280	7-9	7	9	0907	ハナダシティ　住民の家 3	CERULEAN HOUSE 3	华蓝市房子 3
+281	8-0	8	0	0008	シオンタウン　ポケモンセンター	LAVENDER POKéCENTER	紫苑镇精灵中心
+282	8-1	8	1	0108	シオンタウン　ポケモンセンター 2F	LAVENDER POKéCENTER 2F	紫苑镇精灵中心 2F
+283	8-2	8	2	0208	あいのボランティア　ポケモンハウス	Lavender Volunteer Pokémon House	爱的义工 精灵之家
+284	8-3	8	3	0308	シオンタウン　住民の家 2	LAVENDER HOUSE 2	紫苑镇房子 2
+285	8-4	8	4	0408	シオンタウン　ニックネーム変えた家	POKéMON RENICKNAME HOUSE	紫苑镇精灵改名房子
+286	8-5	8	5	0508	シオンタウン　フレンドリィショップ	LAVENDER POKé MART	紫苑镇友好商店
+287	9-0	9	0	0009	クチバシティ　住民の家（ボロのつりざお）	VERMILION HOUSE (Old Rod)	枯叶市房子（破旧钓竿）
+288	9-1	9	1	0109	クチバシティ　ポケモンセンター	VERMILION POKéCENTER	枯叶市精灵中心
+289	9-2	9	2	0209	クチバシティ　ポケモンセンター 2F	VERMILION POKéCENTER 2F	枯叶市精灵中心 2F
+290	9-3	9	3	0309	ポケモン　だいすき　クラブ	POKéMON LOVER'S CLUB	精灵爱好者俱乐部
+291	9-4	9	4	0409	クチバシティ　住民の家（カモネギ）	VERMILION HOUSE (Farfetch'd)	枯叶市房子（大葱鸭）
+292	9-5	9	5	0509	クチバシティ　フレンドリィショップ	VERMILION POKé MART	枯叶市友好商店
+293	9-6	9	6	0609	クチバジム	VERMILION GYM	枯叶道馆
+294	9-7	9	7	0709	クチバシティ　住民の家 3	VERMILION HOUSE 3	枯叶市房子 3
+295	10-0	10	0	000A	タマムシデパート 1F	CELADON DEPARTMENT STORE 1F	玉虹百货公司 1F
+296	10-1	10	1	010A	タマムシデパート 2F	CELADON DEPARTMENT STORE 2F	玉虹百货公司 2F
+297	10-2	10	2	020A	タマムシデパート 3F	CELADON DEPARTMENT STORE 3F	玉虹百货公司 3F
+298	10-3	10	3	030A	タマムシデパート 4F	CELADON DEPARTMENT STORE 4F	玉虹百货公司 4F
+299	10-4	10	4	040A	タマムシデパート 5F	CELADON DEPARTMENT STORE 5F	玉虹百货公司 5F
+300	10-5	10	5	050A	タマムシデパート　おくじょう	CELADON DEPARTMENT STORE　ROOF	玉虹百货公司 楼顶
+301	10-6	10	6	060A	タマムシデパート　エレベーター	CELADON DEPARTMENT STORE ELEVATOR	玉虹百货公司 电梯
+302	10-7	10	7	070A	タマムシ　マンション 1F	CELADON CONDOMINIUMS 1F	玉虹大厦 1F
+303	10-8	10	8	080A	タマムシ　マンション 2F	CELADON CONDOMINIUMS 2F	玉虹大厦 2F
+304	10-9	10	9	090A	タマムシ　マンション 3F	CELADON CONDOMINIUMS 3F	玉虹大厦 3F
+305	10-10	10	10	0A0A	タマムシ　マンション 4F	CELADON CONDOMINIUMS 4F	玉虹大厦 4F
+306	10-11	10	11	0B0A	タマムシ　マンション 5F	CELADON CONDOMINIUMS 5F	玉虹大厦 5F
+307	10-12	10	12	0C0A	タマムシシティ　ポケモンセンター	CELEDON POKéCENTER	玉虹市精灵中心
+308	10-13	10	13	0D0A	タマムシシティ　ポケモンセンター 2F	CELEDON POKéCENTER 2F	玉虹市精灵中心 2F
+309	10-14	10	14	0E0A	ロケット　ゲーム　コーナー	ROCKET GAME CORNER	火箭游戏城
+310	10-15	10	15	0F0A	ロケット　ゲーム　コーナー　こうかんしつ	ROCKET GAME CORNER REDEMPTION ROOM	火箭游戏城兑奖室
+311	10-16	10	16	100A	タマムシジム	CELADON GYM	玉虹道馆
+312	10-17	10	17	110A	タマムシシティ　レストラン	CELEDON DINER	玉虹市餐厅
+313	10-18	10	18	120A	タマムシシティ　住民の家 1	CELEDON HOUSE 1	玉虹市房子 1
+314	10-19	10	19	130A	タマムシシティ　りょかん	CELEDON HOTEL	玉虹市旅馆
+315	11-0	11	0	000B	サファリゾーン　ゲート	SAFARI ZONE GATE	狩猎地带入口处
+316	11-1	11	1	010B	セキチクシティ　フレンドリィショップ	FUCHSIA POKé MART	浅红市友好商店
+317	11-2	11	2	020B	セキチクシティ 部屋	FUCHSIA ROOM	浅红市房间
+318	11-3	11	3	030B	セキチクジム	FUCHSIA GYM	浅红道馆
+319	11-4	11	4	040B	セキチクシティ　住民の家 1	FUCHSIA HOUSE 1	浅红市房子 1
+320	11-5	11	5	050B	セキチクシティ　ポケモンセンター	FUCHSIA POKéCENTER	浅红市精灵中心
+321	11-6	11	6	060B	セキチクシティ　ポケモンセンター 2F	FUCHSIA POKéCENTER 2F	浅红市精灵中心 2F
+322	11-7	11	7	070B	セキチクシティ　えんちょうの　いえ	FUCHSIA WARDEN'S HOME	浅红市园长的家
+323	11-8	11	8	080B	セキチクシティ　住民の家 2	FUCHSIA HOUSE 2	浅红市房子 2
+324	11-9	11	9	090B	セキチクシティ　住民の家 3	FUCHSIA HOUSE 3	浅红市房子 3
+325	12-0	12	0	000C	グレンジム	CINNABAR GYM	红莲道馆
+326	12-1	12	1	010C	ポケモン　けんきゅうじょ	POKéMON LAB	精灵研究所
+327	12-2	12	2	020C	ポケモン　ラボ　おうせつしつ	POKéMON LAB Meeting Room	精灵研究所 接待室
+328	12-3	12	3	030C	ポケモン　ラボ　けんきゅうしつ	POKéMON LAB R & D Room	精灵研究所 研究室
+329	12-4	12	4	040C	ポケモン　ラボ　じっけんしつ	POKéMON LAB Testing Room	精灵研究所 实验室
+330	12-5	12	5	050C	グレンじま　ポケモンセンター	CINNABAR POKéCENTER	红莲岛精灵中心
+331	12-6	12	6	060C	グレンじま　ポケモンセンター 2F	CINNABAR POKéCENTER 2F	红莲岛精灵中心 2F
+332	12-7	12	7	070C	グレンじま　フレンドリィショップ	CINNABAR POKé MART	红莲岛友好商店
+333	13-0	13	0	000D	ポケモンリーグ	POKéMON LEAGUE	精灵联盟
+334	13-1	13	1	010D	ポケモンリーグ 2F	POKéMON LEAGUE 2F	精灵联盟 2F
+335	14-0	14	0	000E	ヤマブキシティ　住民の家 1	SAFFRON HOUSE 1	金黄市房子 1
+336	14-1	14	1	010E	ヤマブキシティ　住民の家 1 2F	SAFFRON HOUSE 1 2F	金黄市房子 1 2F
+337	14-2	14	2	020E	かくとう　どうじょう	FIGHTING DOJO	格斗道场
+338	14-3	14	3	030E	ヤマブキジム	SAFFRON GYM	金黄道馆
+339	14-4	14	4	040E	ヤマブキシティ　住民の家 2	SAFFRON HOUSE 2	金黄市房子 2
+340	14-5	14	5	050E	ヤマブキシティ　フレンドリィショップ	SAFFRON POKé MART	金黄市友好商店
+341	14-6	14	6	060E	ヤマブキシティ　ポケモンセンター	SAFFRON POKéCENTER	金黄市精灵中心
+342	14-7	14	7	070E	ヤマブキシティ　ポケモンセンター 2F	SAFFRON POKéCENTER 2F	金黄市精灵中心 2F
+343	14-8	14	8	080E	エスパー　おやじの　いえ	MR. PSYCHIC'S HOUSE	超能力大叔的家
+344	14-9	14	9	090E	ポケモン　トレーナー　ファンクラブ	POKéMON TRAINER FAN CLUB	精灵训练家粉丝俱乐部
+345	15-0	15	0	000F	2ばん　どうろ - トキワのもり　パス	ROUTE 2 - VIRIDIAN FOREST PATH	2号道路 - 常青森林 过道
+346	15-1	15	1	010F	2ばん　どうろ　住民の家（バリヤード）	ROUTE 2 HOUSE (Mr. Mime)	2号道路房子（魔墙人偶）
+347	15-2	15	2	020F	2ばん　どうろ　右側パス	ROUTE 2 RIGHT PATH	2号道路右侧过道
+348	15-3	15	3	030F	トキワのもり - ニビシティ　パス	VIRIDIAN FOREST - PEWTER CITY PATH	常青森林 - 深灰市 过道
+349	16-0	16	0	0010	4ばん　どうろ　ポケモンセンター	ROUTE 4 POKéCENTER	2号道路精灵中心
+350	16-1	16	1	0110	4ばん　どうろ　ポケモンセンター 2F	ROUTE 4 POKéCENTER 2F	2号道路精灵中心 2F
+351	17-0	17	0	0011	5ばん　どうろ　そだてや	ROUTE 5 POKéMON DAY CARE	5号道路 培育屋
+352	17-1	17	1	0111	5ばん　どうろ - ヤマブキシティ　パス	ROUTE 5 - SAFFRON CITY PATH	5号道路 - 金黄市 过道
+353	18-0	18	0	0012	6ばん　どうろ - ヤマブキシティ　パス	ROUTE 6 - SAFFRON CITY PATH	6号道路 - 金黄市 过道
+354	18-1	18	1	0112	6ばん　どうろ無人住宅	ROUTE 6 UNUSED HOUSE	6号道路无人房
+355	19-0	19	0	0013	7ばん　どうろ - ヤマブキシティ　パス	ROUTE 7 - SAFFRON CITY PATH	7号道路 - 金黄市 过道
+356	20-0	20	0	0014	8ばん　どうろ - ヤマブキシティ　パス	ROUTE 8 - SAFFRON CITY PATH	8号道路 - 金黄市 过道
+357	21-0	21	0	0015	10ばん　どうろ　ポケモンセンター	ROUTE 10 POKéCENTER	10号道路精灵中心
+358	21-1	21	1	0115	10ばん　どうろ　ポケモンセンター 2F	ROUTE 10 POKéCENTER 2F	10号道路精灵中心 2F
+359	22-0	22	0	0016	11ばん　どうろ　パス　	ROUTE 11 PATH	11号道路 过道
+360	22-1	22	1	0116	11ばん　どうろ　パス 2F（ニドリーノ/ニドリーナ）	ROUTE 11 PATH 2F (Nidorino/Nidorina)	11号道路 过道 2F（尼多力诺/尼多娜）
+361	23-0	23	0	0017	12ばん　どうろ　パス　	ROUTE 12 PATH	12号道路 过道
+362	23-1	23	1	0117	12ばん　どうろ　パス 2F	ROUTE 12 PATH 3F	12号道路 过道 2F
+363	23-2	23	2	0217	12ばん　どうろ　住民の家	ROUTE 12 HOUSE	12号道路房子
+364	24-0	24	0	0018	15ばん　どうろ　パス　	ROUTE 15 PATH	15号道路 过道
+365	24-1	24	1	0118	15ばん　どうろ　パス 2F	ROUTE 15 PATH 2F	15号道路 过道 2F
+366	25-0	25	0	0019	16ばん　どうろ　住民の家	ROUTE 16 HOUSE	16号道路房子
+367	25-1	25	1	0119	16ばん　どうろ　パス　	ROUTE 16 PATH	16号道路 过道
+368	25-2	25	2	0219	16ばん　どうろ　パス 2F	ROUTE 16 PATH 2F	16号道路 过道 2F
+369	26-0	26	0	001A	18ばん　どうろ　パス　	ROUTE 18 PATH	18号道路 过道
+370	26-1	26	1	011A	18ばん　どうろ　パス 2F（ベロリンガ）	ROUTE 18 PATH 2F (Lickitung)	18号道路 过道 2F（大舌头）
+371	27-0	27	0	001B	19ばん　どうろ無人住宅	ROUTE 19 UNUSED HOUSE	19号道路无人房
+372	28-0	28	0	001C	22 - 23ばん　どうろ　パス　	ROUTE 22 - 23 PATH	23-23号道路 过道
+373	29-0	29	0	001D	23ばん　どうろ無人住宅	ROUTE 23 UNUSED HOUSE	23号道路无人房
+374	30-0	30	0	001E	235ばん　どうろ　みさきのこや	ROUTE 25 SEA COTTAGE	25号道路 海角小屋
+375	31-0	31	0	001F	7のしま　住民の家	SEVEN ISLAND HOUSE	第7岛房子
+376	31-1	31	1	011F	7のしま（箱で塞がれた部屋）	SEVEN ISLAND (Box-blocked room)	第7岛（箱子挡住的房间）
+377	31-2	31	2	021F	7のしま　フレンドリィショップ	SEVEN ISLAND POKé MART	第7岛友好商店
+378	31-3	31	3	031F	7のしま　ポケモンセンター	SEVEN ISLAND POKéCENTER	第7岛精灵中心
+379	31-4	31	4	041F	7のしま　ポケモンセンター 2F	SEVEN ISLAND POKéCENTER 2F	第7岛精灵中心 2F
+380	31-5	31	5	051F	7のしま　どうろ無人住宅	SEVEN ISLAND UNUSED HOUSE	第7岛无人房
+381	31-6	31	6	061F	7のしま　せんこう	SEVEN ISLAND SHIP PORT	第7岛船港
+382	32-0	32	0	0020	ポケモンネットワークセンター	POKéCENTER NET CENTER	精灵网络中心
+383	32-1	32	1	0120	1のしま　ポケモンセンター 2F	POKéCENTER NET CENTER 2F	精灵网络中心 2F
+384	32-2	32	2	0220	1のしま　住民の家 1	ONE ISLAND HOUSE 1	第1岛房子 1
+385	32-3	32	3	0320	1のしま　住民の家 2	ONE ISLAND HOUSE 2	第1岛房子 2
+386	32-4	32	4	0420	1のしま　せんこう	ONE ISLAND SHIP PORT	第1岛船港
+387	33-0	33	0	0021	たのしい　ゲームコーナー	JOYFUL GAME CORNER	欢乐游戏城
+388	33-1	33	1	0121	2のしま　思い出し技　へや	TWO ISLAND Relearn Move ROOM	第2岛 回忆技能房子
+389	33-2	33	2	0221	2のしま　ポケモンセンター	TWO ISLAND POKéCENTER	第2岛精灵中心
+390	33-3	33	3	0321	2のしま　ポケモンセンター 2F	TWO ISLAND POKéCENTER 2F	第2岛精灵中心 2F
+391	33-4	33	4	0421	2のしま　せんこう	TWO ISLAND SHIP PORT	第2岛船港
+392	34-0	34	0	0022	3のしま　住民の家 1	THREE ISLAND HOUSE 1	第3岛房子 1
+393	34-1	34	1	0122	3のしま　ポケモンセンター	THREE ISLAND POKéCENTER	第3岛精灵中心
+394	34-2	34	2	0222	3のしま　ポケモンセンター 2F	THREE ISLAND POKéCENTER 2F	第3岛精灵中心 2F
+395	34-3	34	3	0322	3のしま　フレンドリィショップ	THREE ISLAND POKé MART	第3岛友好商店
+396	34-4	34	4	0422	3のしま　住民の家 2	THREE ISLAND HOUSE 2	第3岛房子 2
+397	34-5	34	5	0522	3のしま　住民の家 3	THREE ISLAND HOUSE 3	第3岛房子 3
+398	34-6	34	6	0622	3のしま　住民の家 4	THREE ISLAND HOUSE 4	第3岛房子 4
+399	34-7	34	7	0722	3のしま　住民の家 5	THREE ISLAND HOUSE 5	第3岛房子 5
+400	35-0	35	0	0023	4のしま　そだてや	FOUR ISLAND POKéMON DAY CARE	第4岛 培育屋
+401	35-1	35	1	0123	4のしま　ポケモンセンター	FOUR ISLAND POKéCENTER	第4岛精灵中心
+402	35-2	35	2	0223	4のしま　ポケモンセンター 2F	FOUR ISLAND POKéCENTER 2F	第4岛精灵中心 2F
+403	35-3	35	3	0323	4のしま　住民の家 1	FOUR ISLAND HOUSE 1	第4岛房子 1
+404	35-4	35	4	0423	4のしま　カンナの　いえ	FOUR ISLAND LORELEI'S HOME	第4岛科拿的家
+405	35-5	35	5	0523	4のしま　せんこう	FOUR ISLAND SHIP PORT	第4岛船港
+406	35-6	35	6	0623	4のしま　住民の家 2	FOUR ISLAND HOUSE 2	第4岛房子 2
+407	35-7	35	7	0723	4のしま　フレンドリィショップ	FOUR ISLAND POKé MART	第4岛友好商店
+408	36-0	36	0	0024	5のしま　ポケモンセンター	FIVE ISLAND POKéCENTER	第5岛精灵中心
+409	36-1	36	1	0124	5のしま　ポケモンセンター 2F	FIVE ISLAND POKéCENTER 2F	第5岛精灵中心 2F
+410	36-2	36	2	0224	5のしま　せんこう	FIVE ISLAND SHIP PORT	第5岛船港
+411	36-3	36	3	0324	5のしま　住民の家 1	FIVE ISLAND HOUSE 1	第5岛房子 1
+412	36-4	36	4	0424	5のしま　住民の家 2	FIVE ISLAND HOUSE 2	第5岛房子 2
+413	37-0	37	0	0025	6のしま　ポケモンセンター	SIX ISLAND POKéCENTER	第6岛精灵中心
+414	37-1	37	1	0125	6のしま　ポケモンセンター 2F	SIX ISLAND POKéCENTER 2F	第6岛精灵中心 2F
+415	37-2	37	2	0225	6のしま　せんこう	SIX ISLAND SHIP PORT	第6岛船港
+416	37-3	37	3	0325	6のしま　住民の家 1	SIX ISLAND HOUSE 1	第6岛房子 1
+417	37-4	37	4	0425	6のしま　フレンドリィショップ	SIX ISLAND POKé MART	第6岛友好商店
+418	38-0	38	0	0026	3のしま　せんこう	THREE ISLAND SHIP PORT	第3岛船港
+419	39-0	39	0	0027	アキホの　おうち	SELPHY HOME	秋穗的家
+420	40-0	40	0	0028	きわのみさき　きとうし	CAPE BRINK CHANNELER	祈祷师家
+421	41-0	41	0	0029	みずのさんぽみち（ヘラクロスの高さ）	WATER PATH (Heracross Height)	水之步道（赫拉克罗斯长度）
+422	41-1	41	1	0129	みずのさんぽみち　住民の家	WATER PATH HOUSE	水之步道房子
+423	42-0	42	0	002A	しっぽうけいこく　住民の家	SEVAULT CANYON HOUSE	七宝溪谷房子
